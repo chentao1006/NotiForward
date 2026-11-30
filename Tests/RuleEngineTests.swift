@@ -33,20 +33,32 @@ import Testing
 
     @Test func keywordsMatchCaseInsensitivelyAndIgnoreBlankLines() {
         var rules = RuleConfiguration.initial
-        rules.keywordFilteringEnabled = true
-        rules.keywords = ["", "  ", "SHIPPED"]
+        rules.setKeywordConfiguration(KeywordFilterConfiguration(
+            enabled: true,
+            rules: [
+                KeywordFilterRule(keyword: ""),
+                KeywordFilterRule(keyword: "  "),
+                KeywordFilterRule(keyword: "SHIPPED")
+            ]
+        ))
         #expect(RuleEngine.evaluate(notification(), rules: rules) == .blockedByKeyword)
-        rules.keywordMode = .allowed
+        #expect(RuleEngine.evaluate(notification(title: "Hello", body: "No match"), rules: rules) == .forward)
+        rules.setKeywordConfiguration(KeywordFilterConfiguration(
+            enabled: true,
+            rules: [KeywordFilterRule(keyword: "shipped", mode: .allowed)]
+        ))
         #expect(RuleEngine.evaluate(notification(), rules: rules) == .forward)
         #expect(RuleEngine.evaluate(notification(body: "Hello"), rules: rules) == .blockedByKeyword)
     }
 
     @Test func appKeywordRulesOverrideTheDefaultIndependently() {
         var rules = RuleConfiguration.initial
-        rules.keywordFilteringEnabled = true
-        rules.keywords = ["invoice"]
+        rules.setKeywordConfiguration(KeywordFilterConfiguration(
+            enabled: true,
+            rules: [KeywordFilterRule(keyword: "invoice")]
+        ))
         rules.setKeywordConfiguration(
-            KeywordFilterConfiguration(enabled: true, mode: .allowed, keywords: ["shipped"]),
+            KeywordFilterConfiguration(enabled: true, rules: [KeywordFilterRule(keyword: "shipped", mode: .allowed)]),
             forBundleID: "Com.Example.Mail"
         )
 
@@ -57,8 +69,10 @@ import Testing
 
     @Test func disabledAppKeywordRuleOverridesEnabledDefault() {
         var rules = RuleConfiguration.initial
-        rules.keywordFilteringEnabled = true
-        rules.keywords = ["invoice"]
+        rules.setKeywordConfiguration(KeywordFilterConfiguration(
+            enabled: true,
+            rules: [KeywordFilterRule(keyword: "invoice")]
+        ))
         rules.setKeywordConfiguration(
             KeywordFilterConfiguration(),
             forBundleID: "com.example.mail"
@@ -69,11 +83,12 @@ import Testing
 
     @Test func keywordAppRulesAreIndependentOfAppForwardingList() {
         var rules = RuleConfiguration.initial
-        rules.keywordFilteringEnabled = true
-        rules.keywordMode = .allowed
-        rules.keywords = ["invoice"]
+        rules.setKeywordConfiguration(KeywordFilterConfiguration(
+            enabled: true,
+            rules: [KeywordFilterRule(keyword: "invoice", mode: .allowed)]
+        ))
         rules.setKeywordConfiguration(
-            KeywordFilterConfiguration(enabled: true, mode: .blocked, keywords: ["order"]),
+            KeywordFilterConfiguration(enabled: true, rules: [KeywordFilterRule(keyword: "order")]),
             forBundleID: "com.example.mail"
         )
 
@@ -83,11 +98,12 @@ import Testing
 
     @Test func appBlockedKeywordsOverrideDefaultAllowRule() {
         var rules = RuleConfiguration.initial
-        rules.keywordFilteringEnabled = true
-        rules.keywordMode = .allowed
-        rules.keywords = ["invoice"]
+        rules.setKeywordConfiguration(KeywordFilterConfiguration(
+            enabled: true,
+            rules: [KeywordFilterRule(keyword: "invoice", mode: .allowed)]
+        ))
         rules.setKeywordConfiguration(
-            KeywordFilterConfiguration(enabled: true, mode: .blocked, keywords: ["order"]),
+            KeywordFilterConfiguration(enabled: true, rules: [KeywordFilterRule(keyword: "order")]),
             forBundleID: "com.example.mail"
         )
 
@@ -98,8 +114,10 @@ import Testing
 
     @Test func addingKeywordAppStartsDisabledAndRemovingItRestoresDefault() {
         var rules = RuleConfiguration.initial
-        rules.keywordFilteringEnabled = true
-        rules.keywords = ["invoice"]
+        rules.setKeywordConfiguration(KeywordFilterConfiguration(
+            enabled: true,
+            rules: [KeywordFilterRule(keyword: "invoice")]
+        ))
         rules.addKeywordApp(bundleID: "com.example.mail")
 
         #expect(rules.keywordAppBundleIDs == ["com.example.mail"])
@@ -111,20 +129,55 @@ import Testing
         #expect(RuleEngine.evaluate(notification(), rules: rules) == .blockedByKeyword)
     }
 
+    @Test func excludedKeywordsTakePrecedenceRegardlessOfRuleOrder() {
+        var rules = RuleConfiguration.initial
+        let includeRule = KeywordFilterRule(keyword: "invoice", mode: .allowed)
+        let excludeRule = KeywordFilterRule(keyword: "order", mode: .blocked)
+        for keywordRules in [[includeRule, excludeRule], [excludeRule, includeRule]] {
+            rules.setKeywordConfiguration(KeywordFilterConfiguration(enabled: true, rules: keywordRules))
+            #expect(RuleEngine.evaluate(notification(), rules: rules) == .blockedByKeyword)
+        }
+    }
+
+    @Test func unmatchedNotificationIsBlockedWhenAnyAllowRuleExists() {
+        var rules = RuleConfiguration.initial
+        rules.setKeywordConfiguration(KeywordFilterConfiguration(
+            enabled: true,
+            rules: [KeywordFilterRule(keyword: "invoice", mode: .allowed)]
+        ))
+        #expect(RuleEngine.evaluate(notification(title: "Hello", body: "Unrelated"), rules: rules) == .blockedByKeyword)
+    }
+
     @Test func appKeywordRulesAreBackwardCompatibleAndRoundTrip() throws {
         let legacy = Data("""
         {"appMode":"allExceptBlocked","appBundleIDs":[],"keywordFilteringEnabled":true,"keywordMode":"blocked","keywords":["invoice"],"updatedAt":"2025-01-01T00:00:00Z"}
         """.utf8)
         let decoded = try JSONDecoder.notiForward.decode(RuleConfiguration.self, from: legacy)
         #expect(decoded.appKeywordRules.isEmpty)
-        #expect(decoded.keywordConfiguration() == KeywordFilterConfiguration(enabled: true, mode: .blocked, keywords: ["invoice"]))
+        #expect(decoded.keywordConfiguration().enabled)
+        #expect(decoded.keywordConfiguration().rules.map(\.keyword) == ["invoice"])
+        #expect(decoded.keywordConfiguration().rules.map(\.mode) == [.blocked])
 
         var updated = decoded
         updated.setKeywordConfiguration(
-            KeywordFilterConfiguration(enabled: true, mode: .allowed, keywords: ["shipped"]),
+            KeywordFilterConfiguration(
+                enabled: true,
+                rules: [KeywordFilterRule(keyword: "shipped", mode: .allowed)]
+            ),
             forBundleID: "com.example.mail"
         )
         let encoded = try JSONEncoder.notiForward.encode(updated)
         #expect(try JSONDecoder.notiForward.decode(RuleConfiguration.self, from: encoded) == updated)
+    }
+
+    @Test func legacyPerAppKeywordStrategyMigratesToEachKeyword() throws {
+        let legacy = Data("""
+        {"appKeywordRules":{"com.example.mail":{"enabled":true,"mode":"allowed","keywords":["invoice","order"]}}}
+        """.utf8)
+        let decoded = try JSONDecoder.notiForward.decode(RuleConfiguration.self, from: legacy)
+        let migrated = decoded.keywordConfiguration(forBundleID: "com.example.mail")
+        #expect(migrated.enabled)
+        #expect(migrated.rules.map(\.keyword) == ["invoice", "order"])
+        #expect(migrated.rules.map(\.mode) == [.allowed, .allowed])
     }
 }

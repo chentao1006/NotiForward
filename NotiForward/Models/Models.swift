@@ -10,18 +10,64 @@ enum KeywordFilterMode: String, Codable, CaseIterable, Sendable {
     case allowed
 }
 
+struct KeywordFilterRule: Codable, Equatable, Identifiable, Sendable {
+    var id = UUID()
+    var keyword: String
+    var mode: KeywordFilterMode = .blocked
+
+    private enum CodingKeys: String, CodingKey {
+        case id, keyword, mode
+    }
+
+    init(keyword: String = "", mode: KeywordFilterMode = .blocked) {
+        self.keyword = keyword
+        self.mode = mode
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        keyword = try container.decodeIfPresent(String.self, forKey: .keyword) ?? ""
+        mode = try container.decodeIfPresent(KeywordFilterMode.self, forKey: .mode) ?? .blocked
+    }
+}
+
 struct KeywordFilterConfiguration: Codable, Equatable, Sendable {
     var enabled = false
-    var mode: KeywordFilterMode = .blocked
-    var keywords: [String] = []
+    var rules: [KeywordFilterRule] = []
+
+    private enum CodingKeys: String, CodingKey {
+        case enabled, rules, mode, keywords
+    }
+
+    init(enabled: Bool = false, rules: [KeywordFilterRule] = []) {
+        self.enabled = enabled
+        self.rules = rules
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? false
+        if let rules = try container.decodeIfPresent([KeywordFilterRule].self, forKey: .rules) {
+            self.rules = rules
+        } else {
+            let legacyMode = try container.decodeIfPresent(KeywordFilterMode.self, forKey: .mode) ?? .blocked
+            let legacyKeywords = try container.decodeIfPresent([String].self, forKey: .keywords) ?? []
+            rules = legacyKeywords.map { KeywordFilterRule(keyword: $0, mode: legacyMode) }
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(enabled, forKey: .enabled)
+        try container.encode(rules, forKey: .rules)
+    }
 }
 
 struct RuleConfiguration: Codable, Equatable, Sendable {
     var appMode: AppFilterMode = .allExceptBlocked
     var appBundleIDs: Set<String> = []
-    var keywordFilteringEnabled = false
-    var keywordMode: KeywordFilterMode = .blocked
-    var keywords: [String] = []
+    var defaultKeywordConfiguration = KeywordFilterConfiguration()
     var appKeywordRules: [String: KeywordFilterConfiguration] = [:]
     var updatedAt = Date()
 
@@ -40,7 +86,7 @@ struct RuleConfiguration: Codable, Equatable, Sendable {
                 return configuration
             }
         }
-        return KeywordFilterConfiguration(enabled: keywordFilteringEnabled, mode: keywordMode, keywords: keywords)
+        return defaultKeywordConfiguration
     }
 
     mutating func addKeywordApp(bundleID: String) {
@@ -56,9 +102,7 @@ struct RuleConfiguration: Codable, Equatable, Sendable {
 
     mutating func setKeywordConfiguration(_ configuration: KeywordFilterConfiguration, forBundleID bundleID: String? = nil) {
         guard let bundleID else {
-            keywordFilteringEnabled = configuration.enabled
-            keywordMode = configuration.mode
-            keywords = configuration.keywords
+            defaultKeywordConfiguration = configuration
             return
         }
         let normalizedBundleID = bundleID.lowercased()
@@ -69,16 +113,25 @@ struct RuleConfiguration: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case appMode, appBundleIDs, keywordFilteringEnabled, keywordMode, keywords, appKeywordRules, updatedAt
+        case appMode, appBundleIDs, defaultKeywordConfiguration, keywordFilteringEnabled, keywordMode, keywords
+        case appKeywordRules, updatedAt
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         appMode = try container.decodeIfPresent(AppFilterMode.self, forKey: .appMode) ?? .allExceptBlocked
         appBundleIDs = try container.decodeIfPresent(Set<String>.self, forKey: .appBundleIDs) ?? []
-        keywordFilteringEnabled = try container.decodeIfPresent(Bool.self, forKey: .keywordFilteringEnabled) ?? false
-        keywordMode = try container.decodeIfPresent(KeywordFilterMode.self, forKey: .keywordMode) ?? .blocked
-        keywords = try container.decodeIfPresent([String].self, forKey: .keywords) ?? []
+        if let configuration = try container.decodeIfPresent(KeywordFilterConfiguration.self, forKey: .defaultKeywordConfiguration) {
+            defaultKeywordConfiguration = configuration
+        } else {
+            let legacyMode = try container.decodeIfPresent(KeywordFilterMode.self, forKey: .keywordMode) ?? .blocked
+            defaultKeywordConfiguration = KeywordFilterConfiguration(
+                enabled: try container.decodeIfPresent(Bool.self, forKey: .keywordFilteringEnabled) ?? false,
+                rules: try container.decodeIfPresent([String].self, forKey: .keywords)?.map {
+                    KeywordFilterRule(keyword: $0, mode: legacyMode)
+                } ?? []
+            )
+        }
         appKeywordRules = try container.decodeIfPresent([String: KeywordFilterConfiguration].self, forKey: .appKeywordRules) ?? [:]
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
     }
@@ -87,9 +140,7 @@ struct RuleConfiguration: Codable, Equatable, Sendable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(appMode, forKey: .appMode)
         try container.encode(appBundleIDs, forKey: .appBundleIDs)
-        try container.encode(keywordFilteringEnabled, forKey: .keywordFilteringEnabled)
-        try container.encode(keywordMode, forKey: .keywordMode)
-        try container.encode(keywords, forKey: .keywords)
+        try container.encode(defaultKeywordConfiguration, forKey: .defaultKeywordConfiguration)
         try container.encode(appKeywordRules, forKey: .appKeywordRules)
         try container.encode(updatedAt, forKey: .updatedAt)
     }

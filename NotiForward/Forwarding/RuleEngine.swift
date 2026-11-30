@@ -26,19 +26,23 @@ enum RuleEngine {
 
         let keywordConfiguration = rules.keywordConfiguration(forBundleID: bundleID)
         guard keywordConfiguration.enabled else { return .forward }
-        let normalizedKeywords = keywordConfiguration.keywords
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
         let searchable = [notification.title, notification.subtitle, notification.body]
             .joined(separator: "\n")
-        let matched = normalizedKeywords.contains { searchable.localizedCaseInsensitiveContains($0) }
-
-        switch keywordConfiguration.mode {
-        case .blocked:
-            return matched ? .blockedByKeyword : .forward
-        case .allowed:
-            return matched ? .forward : .blockedByKeyword
+        let keywordRules = keywordConfiguration.rules.filter {
+            !$0.keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
+        func matches(_ rule: KeywordFilterRule) -> Bool {
+            searchable.localizedCaseInsensitiveContains(rule.keyword.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+
+        if keywordRules.contains(where: { $0.mode == .blocked && matches($0) }) {
+            return .blockedByKeyword
+        }
+        let includedRules = keywordRules.filter { $0.mode == .allowed }
+        if !includedRules.isEmpty && !includedRules.contains(where: matches) {
+            return .blockedByKeyword
+        }
+        return .forward
     }
 }
 

@@ -92,7 +92,7 @@ struct RulesSettingsView: View {
 
             Section {
                 VStack(spacing: 0) {
-                    keywordProfileRow(title: L("Default"), app: nil)
+                    keywordProfileRow(title: L("All Apps"), app: nil)
                     ForEach(keywordApps) { app in
                         keywordProfileRow(title: app.name, app: app, isSelected: selectedKeywordAppID == app.bundleID)
                     }
@@ -158,7 +158,7 @@ struct RulesSettingsView: View {
             }
         }
         .confirmationDialog(
-            "\(L("Remove")) “\(pendingAppRemovalName)”?",
+            L("\(L("Remove")) “\(pendingAppRemovalName)”?"),
             isPresented: Binding(
                 get: { pendingAppRemoval != nil },
                 set: { if !$0 { pendingAppRemoval = nil } }
@@ -234,11 +234,7 @@ struct RulesSettingsView: View {
             }
 
             Spacer(minLength: 8)
-            Text(configuration.enabled
-                 ? (configuration.mode == .blocked
-                    ? L("Block matches")
-                    : L("Forward matches only"))
-                 : L("Disabled"))
+            Text(keywordConfigurationSummary(configuration))
                 .font(.caption)
                 .foregroundStyle(configuration.enabled ? Color.accentColor : Color.secondary)
                 .lineLimit(1)
@@ -255,6 +251,18 @@ struct RulesSettingsView: View {
         .padding(.horizontal, 4)
         .padding(.vertical, 2)
         .background(isSelected ? Color.accentColor.opacity(0.18) : Color.clear)
+    }
+
+    private func keywordConfigurationSummary(_ configuration: KeywordFilterConfiguration) -> String {
+        guard configuration.enabled else { return L("Disabled") }
+        let count = configuration.rules.filter {
+            !$0.keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }.count
+        switch count {
+        case 0: return L("No keywords")
+        case 1: return L("1 keyword")
+        default: return L("\(String(count)) keywords")
+        }
     }
 
     private var appFilterSelectionBinding: Binding<Set<String>> {
@@ -317,31 +325,45 @@ private struct KeywordSettingsSheet: View {
 
             Toggle(L("Enable keyword filtering"), isOn: $configuration.enabled)
 
-            VStack(alignment: .leading, spacing: 8) {
-                Picker(L("Keyword strategy"), selection: $configuration.mode) {
-                    Text(L("Block matching notifications")).tag(KeywordFilterMode.blocked)
-                    Text(L("Only forward matching notifications")).tag(KeywordFilterMode.allowed)
-                }
-                ZStack(alignment: .topLeading) {
-                    TextEditor(text: Binding(
-                        get: { configuration.keywords.joined(separator: "\n") },
-                        set: { configuration.keywords = $0.components(separatedBy: .newlines) }
-                    ))
-                    .font(.body)
-                    if configuration.keywords.joined().isEmpty {
-                        Text(L("One keyword per line"))
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .allowsHitTesting(false)
+            Text(L("Exclude matches always block. If Include keywords are set, only matching notifications are forwarded."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            List {
+                ForEach($configuration.rules) { $rule in
+                    HStack(spacing: 8) {
+                        TextField(L("Keyword"), text: $rule.keyword)
+                        Picker("", selection: $rule.mode) {
+                            Text(L("Include")).tag(KeywordFilterMode.allowed)
+                            Text(L("Exclude")).tag(KeywordFilterMode.blocked)
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 150)
+                        .accessibilityLabel(L("Keyword strategy"))
+                        Button(role: .destructive) {
+                            configuration.rules.removeAll { $0.id == rule.id }
+                        } label: {
+                            Image(systemName: "minus.circle")
+                                .foregroundStyle(.red)
+                        }
+                        .buttonStyle(.borderless)
+                        .help(L("Remove"))
+                        .accessibilityLabel(L("Remove"))
                     }
+                    .padding(.vertical, 4)
                 }
-                .frame(minHeight: 100, maxHeight: 180)
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.secondary.opacity(0.35)))
             }
+            .listStyle(.plain)
+            .frame(minHeight: 100, maxHeight: 190)
             .disabled(!configuration.enabled)
 
             HStack {
+                Button {
+                    configuration.rules.append(KeywordFilterRule())
+                } label: {
+                    Label(L("Add Keyword"), systemImage: "plus")
+                }
+                .disabled(!configuration.enabled)
                 Spacer()
                 Button(L("Done")) { dismiss() }
                     .keyboardShortcut(.defaultAction)
