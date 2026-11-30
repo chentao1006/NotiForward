@@ -10,15 +10,89 @@ enum KeywordFilterMode: String, Codable, CaseIterable, Sendable {
     case allowed
 }
 
+struct KeywordFilterConfiguration: Codable, Equatable, Sendable {
+    var enabled = false
+    var mode: KeywordFilterMode = .blocked
+    var keywords: [String] = []
+}
+
 struct RuleConfiguration: Codable, Equatable, Sendable {
     var appMode: AppFilterMode = .allExceptBlocked
     var appBundleIDs: Set<String> = []
     var keywordFilteringEnabled = false
     var keywordMode: KeywordFilterMode = .blocked
     var keywords: [String] = []
+    var appKeywordRules: [String: KeywordFilterConfiguration] = [:]
     var updatedAt = Date()
 
     static let initial = RuleConfiguration()
+
+    var keywordAppBundleIDs: Set<String> { Set(appKeywordRules.keys) }
+
+    init() {}
+
+    func keywordConfiguration(forBundleID bundleID: String? = nil) -> KeywordFilterConfiguration {
+        if let bundleID {
+            let normalizedBundleID = bundleID.lowercased()
+            if let configuration = appKeywordRules.first(where: {
+                $0.key.lowercased() == normalizedBundleID
+            })?.value {
+                return configuration
+            }
+        }
+        return KeywordFilterConfiguration(enabled: keywordFilteringEnabled, mode: keywordMode, keywords: keywords)
+    }
+
+    mutating func addKeywordApp(bundleID: String) {
+        let normalizedBundleID = bundleID.lowercased()
+        guard !appKeywordRules.keys.contains(where: { $0.lowercased() == normalizedBundleID }) else { return }
+        appKeywordRules[bundleID] = KeywordFilterConfiguration()
+    }
+
+    mutating func removeKeywordApp(bundleID: String) {
+        let normalizedBundleID = bundleID.lowercased()
+        appKeywordRules = appKeywordRules.filter { $0.key.lowercased() != normalizedBundleID }
+    }
+
+    mutating func setKeywordConfiguration(_ configuration: KeywordFilterConfiguration, forBundleID bundleID: String? = nil) {
+        guard let bundleID else {
+            keywordFilteringEnabled = configuration.enabled
+            keywordMode = configuration.mode
+            keywords = configuration.keywords
+            return
+        }
+        let normalizedBundleID = bundleID.lowercased()
+        appKeywordRules = appKeywordRules.filter {
+            $0.key.lowercased() != normalizedBundleID
+        }
+        appKeywordRules[bundleID] = configuration
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case appMode, appBundleIDs, keywordFilteringEnabled, keywordMode, keywords, appKeywordRules, updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        appMode = try container.decodeIfPresent(AppFilterMode.self, forKey: .appMode) ?? .allExceptBlocked
+        appBundleIDs = try container.decodeIfPresent(Set<String>.self, forKey: .appBundleIDs) ?? []
+        keywordFilteringEnabled = try container.decodeIfPresent(Bool.self, forKey: .keywordFilteringEnabled) ?? false
+        keywordMode = try container.decodeIfPresent(KeywordFilterMode.self, forKey: .keywordMode) ?? .blocked
+        keywords = try container.decodeIfPresent([String].self, forKey: .keywords) ?? []
+        appKeywordRules = try container.decodeIfPresent([String: KeywordFilterConfiguration].self, forKey: .appKeywordRules) ?? [:]
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(appMode, forKey: .appMode)
+        try container.encode(appBundleIDs, forKey: .appBundleIDs)
+        try container.encode(keywordFilteringEnabled, forKey: .keywordFilteringEnabled)
+        try container.encode(keywordMode, forKey: .keywordMode)
+        try container.encode(keywords, forKey: .keywords)
+        try container.encode(appKeywordRules, forKey: .appKeywordRules)
+        try container.encode(updatedAt, forKey: .updatedAt)
+    }
 }
 
 enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {

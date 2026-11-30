@@ -4,12 +4,22 @@ import SwiftUI
 struct RulesSettingsView: View {
     @ObservedObject var model: AppModel
     @State private var isChoosingApps = false
+    @State private var isChoosingKeywordApps = false
     @State private var selectedAppID: String?
-    @State private var pendingAppRemovalID: String?
+    @State private var selectedKeywordAppID: String?
+    @State private var pendingAppRemoval: PendingAppRemoval?
+    @State private var pendingKeywordEditor: KeywordEditorTarget?
+    @State private var keywordEditor: KeywordEditorTarget?
 
     /// Selected apps, including ones not found in the scanned folders.
     private var selectedApps: [CatalogApp] {
         model.rules.appBundleIDs
+            .map { id in model.catalog.first { $0.bundleID == id } ?? CatalogApp.resolve(bundleID: id) }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    private var keywordApps: [CatalogApp] {
+        model.rules.keywordAppBundleIDs
             .map { id in model.catalog.first { $0.bundleID == id } ?? CatalogApp.resolve(bundleID: id) }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
@@ -23,24 +33,26 @@ struct RulesSettingsView: View {
                 }
                 .onChange(of: model.rules.appMode) { _ in model.saveSettings() }
                 VStack(spacing: 0) {
-                    List(selectedApps) { app in
-                        HStack(spacing: 10) {
-                            AppIconView(app: app, size: 22)
-                            Text(app.name)
-                            Spacer()
+                    if selectedApps.isEmpty {
+                        Text(L("No apps selected."))
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    } else {
+                        ForEach(selectedApps) { app in
+                            HStack(spacing: 10) {
+                                AppIconView(app: app, size: 22)
+                                Text(app.name)
+                                Spacer()
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(selectedAppID == app.bundleID ? Color.accentColor.opacity(0.18) : Color.clear)
+                            .contentShape(Rectangle())
+                            .onTapGesture { selectedAppID = app.bundleID }
                         }
-                        .contentShape(Rectangle())
-                        .onTapGesture { selectedAppID = app.bundleID }
-                        .listRowBackground(selectedAppID == app.bundleID ? Color.accentColor.opacity(0.18) : Color.clear)
                     }
-                    .listStyle(.plain)
-                    .overlay {
-                        if selectedApps.isEmpty {
-                            Text(L("No apps selected."))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(height: min(220, max(86, CGFloat(selectedApps.count) * 34)))
 
                     Divider()
 
@@ -54,7 +66,7 @@ struct RulesSettingsView: View {
 
                         Button {
                             guard let selectedAppID, hasValidAppSelection else { return }
-                            pendingAppRemovalID = selectedAppID
+                            pendingAppRemoval = .appFilter(selectedAppID)
                         } label: {
                             Image(systemName: "minus").frame(width: 28, height: 26)
                         }
@@ -64,12 +76,6 @@ struct RulesSettingsView: View {
                         Spacer()
                     }
                     .buttonStyle(.plain)
-                }
-                .background(.background)
-                .clipShape(RoundedRectangle(cornerRadius: 7))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 7)
-                        .stroke(.quaternary)
                 }
             } header: {
                 Text(L("Apps"))
@@ -85,56 +91,92 @@ struct RulesSettingsView: View {
             }
 
             Section {
-                Toggle(L("Enable keyword filtering"), isOn: $model.rules.keywordFilteringEnabled)
-                    .onChange(of: model.rules.keywordFilteringEnabled) { _ in model.saveSettings() }
-                Group {
-                    Picker(L("Keyword strategy"), selection: $model.rules.keywordMode) {
-                        Text(L("Block matching notifications")).tag(KeywordFilterMode.blocked)
-                        Text(L("Only forward matching notifications")).tag(KeywordFilterMode.allowed)
+                VStack(spacing: 0) {
+                    keywordProfileRow(title: L("Default"), app: nil)
+                    ForEach(keywordApps) { app in
+                        keywordProfileRow(title: app.name, app: app, isSelected: selectedKeywordAppID == app.bundleID)
                     }
-                    .onChange(of: model.rules.keywordMode) { _ in model.saveSettings() }
-                    ZStack(alignment: .topLeading) {
-                        TextEditor(text: Binding(
-                            get: { model.rules.keywords.joined(separator: "\n") },
-                            set: { model.rules.keywords = $0.components(separatedBy: .newlines); model.saveSettings() }
-                        ))
-                        .font(.body)
-                        if model.rules.keywords.joined().isEmpty {
-                            Text(L("One keyword per line"))
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1)
-                                .allowsHitTesting(false)
+
+                    Divider()
+
+                    HStack(spacing: 0) {
+                        Button { isChoosingKeywordApps = true } label: {
+                            Image(systemName: "plus").frame(width: 28, height: 26)
                         }
+                        .help(L("Choose Apps…"))
+
+                        Divider().frame(height: 20)
+
+                        Button {
+                            guard let selectedKeywordAppID, hasValidKeywordAppSelection else { return }
+                            pendingAppRemoval = .keywordFilter(selectedKeywordAppID)
+                        } label: {
+                            Image(systemName: "minus").frame(width: 28, height: 26)
+                        }
+                        .disabled(!hasValidKeywordAppSelection)
+                        .help(L("Remove"))
+
+                        Spacer()
                     }
-                    .frame(minHeight: 78, maxHeight: 150)
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.secondary.opacity(0.35)))
+                    .buttonStyle(.plain)
                 }
-                .disabled(!model.rules.keywordFilteringEnabled)
             } header: {
-                Text(L("Keywords"))
+                Text(L("App Keyword Strategy"))
+            } footer: {
+                Text(L("The default applies to apps without their own keyword settings. App settings override the default."))
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
-        .sheet(isPresented: $isChoosingApps) { AppPickerView(model: model) }
+        .sheet(isPresented: $isChoosingApps) {
+            AppPickerView(model: model, selectedBundleIDs: appFilterSelectionBinding)
+        }
+        .sheet(isPresented: $isChoosingKeywordApps, onDismiss: presentPendingKeywordEditor) {
+            AppPickerView(
+                model: model,
+                selectedBundleIDs: keywordAppSelectionBinding,
+                onAppAdded: { bundleID in
+                    let title = keywordApps.first(where: { $0.bundleID == bundleID })?.name ?? bundleID
+                    pendingKeywordEditor = KeywordEditorTarget(title: title, bundleID: bundleID)
+                    isChoosingKeywordApps = false
+                }
+            )
+        }
+        .sheet(item: $keywordEditor) { target in
+            KeywordSettingsSheet(
+                title: target.title,
+                configuration: keywordConfigurationBinding(for: target.bundleID)
+            )
+        }
         .onChange(of: selectedApps.map(\.bundleID)) { appIDs in
             if selectedAppID.map(appIDs.contains) != true {
                 selectedAppID = nil
             }
         }
+        .onChange(of: keywordApps.map(\.bundleID)) { appIDs in
+            if selectedKeywordAppID.map(appIDs.contains) != true {
+                selectedKeywordAppID = nil
+            }
+        }
         .confirmationDialog(
             "\(L("Remove")) “\(pendingAppRemovalName)”?",
             isPresented: Binding(
-                get: { pendingAppRemovalID != nil },
-                set: { if !$0 { pendingAppRemovalID = nil } }
+                get: { pendingAppRemoval != nil },
+                set: { if !$0 { pendingAppRemoval = nil } }
             ),
             titleVisibility: .visible
         ) {
             Button(L("Remove"), role: .destructive) {
-                guard let pendingAppRemovalID else { return }
-                model.rules.appBundleIDs.remove(pendingAppRemovalID)
+                guard let pendingAppRemoval else { return }
+                switch pendingAppRemoval {
+                case .appFilter(let bundleID):
+                    model.rules.appBundleIDs.remove(bundleID)
+                    selectedAppID = nil
+                case .keywordFilter(let bundleID):
+                    model.rules.removeKeywordApp(bundleID: bundleID)
+                    selectedKeywordAppID = nil
+                }
                 model.saveSettings()
-                selectedAppID = nil
-                self.pendingAppRemovalID = nil
+                self.pendingAppRemoval = nil
             }
         }
     }
@@ -144,14 +186,176 @@ struct RulesSettingsView: View {
         return selectedApps.contains { $0.bundleID == selectedAppID }
     }
 
+    private var hasValidKeywordAppSelection: Bool {
+        guard let selectedKeywordAppID else { return false }
+        return keywordApps.contains { $0.bundleID == selectedKeywordAppID }
+    }
+
     private var pendingAppRemovalName: String {
-        guard let pendingAppRemovalID else { return "" }
-        return selectedApps.first(where: { $0.bundleID == pendingAppRemovalID })?.name ?? pendingAppRemovalID
+        guard let pendingAppRemoval else { return "" }
+        let bundleID: String
+        let apps: [CatalogApp]
+        switch pendingAppRemoval {
+        case .appFilter(let id):
+            bundleID = id
+            apps = selectedApps
+        case .keywordFilter(let id):
+            bundleID = id
+            apps = keywordApps
+        }
+        return apps.first(where: { $0.bundleID == bundleID })?.name ?? bundleID
+    }
+
+    private func presentPendingKeywordEditor() {
+        guard let pendingKeywordEditor else { return }
+        self.pendingKeywordEditor = nil
+        keywordEditor = pendingKeywordEditor
+    }
+
+    @ViewBuilder
+    private func keywordProfileRow(title: String, app: CatalogApp?, isSelected: Bool = false) -> some View {
+        let configuration = model.rules.keywordConfiguration(forBundleID: app?.bundleID)
+        HStack(spacing: 10) {
+            HStack(spacing: 10) {
+                if let app {
+                    AppIconView(app: app, size: 22)
+                } else {
+                    Image(systemName: "globe")
+                        .frame(width: 22, height: 22)
+                        .foregroundStyle(.secondary)
+                }
+                Text(title)
+                    .lineLimit(1)
+                Spacer()
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if let app { selectedKeywordAppID = app.bundleID }
+            }
+
+            Spacer(minLength: 8)
+            Text(configuration.enabled
+                 ? (configuration.mode == .blocked
+                    ? L("Block matches")
+                    : L("Forward matches only"))
+                 : L("Disabled"))
+                .font(.caption)
+                .foregroundStyle(configuration.enabled ? Color.accentColor : Color.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(maxWidth: 150, alignment: .trailing)
+            Button {
+                keywordEditor = KeywordEditorTarget(title: title, bundleID: app?.bundleID)
+            } label: {
+                Image(systemName: "slider.horizontal.3")
+            }
+            .buttonStyle(.borderless)
+            .help(L("Configure Keywords"))
+        }
+        .padding(.horizontal, 4)
+        .padding(.vertical, 2)
+        .background(isSelected ? Color.accentColor.opacity(0.18) : Color.clear)
+    }
+
+    private var appFilterSelectionBinding: Binding<Set<String>> {
+        Binding(
+            get: { model.rules.appBundleIDs },
+            set: {
+                model.rules.appBundleIDs = $0
+                model.saveSettings()
+            }
+        )
+    }
+
+    private var keywordAppSelectionBinding: Binding<Set<String>> {
+        Binding(
+            get: { model.rules.keywordAppBundleIDs },
+            set: { selectedIDs in
+                let currentIDs = model.rules.keywordAppBundleIDs
+                for bundleID in currentIDs.subtracting(selectedIDs) {
+                    model.rules.removeKeywordApp(bundleID: bundleID)
+                }
+                for bundleID in selectedIDs.subtracting(currentIDs) {
+                    model.rules.addKeywordApp(bundleID: bundleID)
+                }
+                model.saveSettings()
+            }
+        )
+    }
+
+    private func keywordConfigurationBinding(for bundleID: String?) -> Binding<KeywordFilterConfiguration> {
+        Binding(
+            get: { model.rules.keywordConfiguration(forBundleID: bundleID) },
+            set: {
+                model.rules.setKeywordConfiguration($0, forBundleID: bundleID)
+                model.saveSettings()
+            }
+        )
+    }
+}
+
+private enum PendingAppRemoval {
+    case appFilter(String)
+    case keywordFilter(String)
+}
+
+private struct KeywordEditorTarget: Identifiable {
+    let title: String
+    let bundleID: String?
+    var id: String { bundleID ?? "default" }
+}
+
+private struct KeywordSettingsSheet: View {
+    let title: String
+    @Binding var configuration: KeywordFilterConfiguration
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title)
+                .font(.headline)
+
+            Toggle(L("Enable keyword filtering"), isOn: $configuration.enabled)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Picker(L("Keyword strategy"), selection: $configuration.mode) {
+                    Text(L("Block matching notifications")).tag(KeywordFilterMode.blocked)
+                    Text(L("Only forward matching notifications")).tag(KeywordFilterMode.allowed)
+                }
+                ZStack(alignment: .topLeading) {
+                    TextEditor(text: Binding(
+                        get: { configuration.keywords.joined(separator: "\n") },
+                        set: { configuration.keywords = $0.components(separatedBy: .newlines) }
+                    ))
+                    .font(.body)
+                    if configuration.keywords.joined().isEmpty {
+                        Text(L("One keyword per line"))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .frame(minHeight: 100, maxHeight: 180)
+                .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.secondary.opacity(0.35)))
+            }
+            .disabled(!configuration.enabled)
+
+            HStack {
+                Spacer()
+                Button(L("Done")) { dismiss() }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 460, height: 340)
     }
 }
 
 private struct AppPickerView: View {
     @ObservedObject var model: AppModel
+    @Binding var selectedBundleIDs: Set<String>
+    var onAppAdded: ((String) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
 
@@ -234,11 +438,17 @@ private struct AppPickerView: View {
 
     private func binding(for bundleID: String) -> Binding<Bool> {
         Binding(
-            get: { model.rules.appBundleIDs.contains(bundleID) },
+            get: { selectedBundleIDs.contains(bundleID) },
             set: { selected in
-                if selected { model.rules.appBundleIDs.insert(bundleID) }
-                else { model.rules.appBundleIDs.remove(bundleID) }
-                model.saveSettings()
+                var ids = selectedBundleIDs
+                if selected {
+                    let isNew = ids.insert(bundleID).inserted
+                    selectedBundleIDs = ids
+                    if isNew { onAppAdded?(bundleID) }
+                    return
+                }
+                ids.remove(bundleID)
+                selectedBundleIDs = ids
             }
         )
     }

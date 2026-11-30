@@ -1706,71 +1706,6 @@
         }
       }
     },
-    "Forwarding to Bark" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiterleitung an Bark aktiv"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forwarding to Bark"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reenviando a Bark"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transfert vers Bark actif"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inoltro a Bark attivo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bark へ転送中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bark로 전달 중"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encaminhando para o Bark"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在转发到 Bark"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在轉送到 Bark"
-          }
-        }
-      }
-    },
     "General" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2226,67 +2161,67 @@
         }
       }
     },
-    "Keywords" : {
+    "App Keyword Strategy" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stichwörter"
+            "value" : "Stichwortstrategie für Apps"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keywords"
+            "value" : "App Keyword Strategy"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palabras clave"
+            "value" : "Estrategia de palabras clave por app"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mots-clés"
+            "value" : "Stratégie de mots-clés des apps"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parole chiave"
+            "value" : "Strategia parole chiave app"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "キーワード"
+            "value" : "アプリごとのキーワード設定"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키워드"
+            "value" : "앱 키워드 전략"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palavras-chave"
+            "value" : "Estratégia de palavras-chave por app"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关键词"
+            "value" : "应用关键词策略"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關鍵字"
+            "value" : "應用關鍵字策略"
           }
         }
       }
@@ -3587,6 +3522,246 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已暫停"
+          }
+        }
+      }
+    },
+    "Configure Keywords" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stichwörter konfigurieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure Keywords"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar palabras clave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer les mots-clés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura parole chiave"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーワードを設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키워드 구성"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar palavras-chave"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配置关键词"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定關鍵字"
+          }
+        }
+      }
+    },
+    "Default" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predeterminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par défaut"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predefinito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본값"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Padrão"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設"
+          }
+        }
+      }
+    },
+    "Disabled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Deaktiviert" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Disabled" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Desactivado" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Désactivé" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Disattivato" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "無効" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사용 안 함" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Desativado" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已关闭" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "已關閉" } }
+      }
+    },
+    "Block matches" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Treffer blockieren" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Block matches" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Bloquear coincidencias" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Bloquer les correspondances" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Blocca corrispondenze" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一致をブロック" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일치 항목 차단" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Bloquear correspondências" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "屏蔽匹配项" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "封鎖符合項目" } }
+      }
+    },
+    "Forward matches only" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Nur Treffer weiterleiten" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Forward matches only" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Reenviar solo coincidencias" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Transférer uniquement les correspondances" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Inoltra solo le corrispondenze" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一致した通知のみ転送" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일치하는 항목만 전달" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Encaminhar somente correspondências" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "仅转发匹配项" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "僅轉送符合項目" } }
+      }
+    },
+    "The default applies to apps without their own keyword settings. App settings override the default." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Standardeinstellung gilt für Apps ohne eigene Stichworteinstellungen. App-Einstellungen haben Vorrang."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The default applies to apps without their own keyword settings. App settings override the default."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración predeterminada se aplica a las apps sin ajustes propios de palabras clave. Los ajustes de cada app tienen prioridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuration par défaut s’applique aux apps sans réglages de mots-clés propres. Les réglages de chaque app remplacent la valeur par défaut."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’impostazione predefinita si applica alle app senza regole proprie per le parole chiave. Le impostazioni dell’app sostituiscono quelle predefinite."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個別のキーワード設定がないアプリにはデフォルトが適用されます。アプリごとの設定はデフォルトより優先されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키워드 설정이 없는 앱에는 기본 설정이 적용됩니다. 앱별 설정은 기본 설정보다 우선합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O padrão se aplica a apps sem configurações próprias de palavras-chave. As configurações de cada app substituem o padrão."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认规则适用于未单独配置关键词的应用。应用的单独设置会覆盖默认规则。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設規則適用於未個別設定關鍵字的 App。App 的個別設定會覆蓋預設規則。"
           }
         }
       }
@@ -4954,6 +5129,51 @@
             "value" : "造訪 Bark 官網"
           }
         }
+      }
+    },
+    "Forwarding to one device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Weiterleitung an 1 Gerät" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Forwarding to 1 device" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Reenviando a 1 dispositivo" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Transfert vers 1 appareil" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Inoltro a 1 dispositivo" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "1 台のデバイスに転送中" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "기기 1대로 전달 중" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Encaminhando para 1 dispositivo" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在转发到 1 台设备" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "正在轉送到 1 台裝置" } }
+      }
+    },
+    "Forwarding to %@ devices" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Weiterleitung an %@ Geräte" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Forwarding to %@ devices" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Reenviando a %@ dispositivos" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Transfert vers %@ appareils" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Inoltro a %@ dispositivi" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ 台のデバイスに転送中" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "기기 %@대로 전달 중" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Encaminhando para %@ dispositivos" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在转发到 %@ 台设备" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "正在轉送到 %@ 台裝置" } }
+      }
+    },
+    "No devices are configured" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine Geräte konfiguriert" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No devices are configured" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No hay dispositivos configurados" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aucun appareil n’est configuré" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Nessun dispositivo configurato" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "デバイスが設定されていません" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "구성된 기기가 없습니다" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhum dispositivo configurado" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "尚未配置设备" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "尚未設定裝置" } }
       }
     },
     "Hide %@" : {

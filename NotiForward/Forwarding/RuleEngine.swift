@@ -24,15 +24,16 @@ enum RuleEngine {
             break
         }
 
-        guard rules.keywordFilteringEnabled else { return .forward }
-        let normalizedKeywords = rules.keywords
+        let keywordConfiguration = rules.keywordConfiguration(forBundleID: bundleID)
+        guard keywordConfiguration.enabled else { return .forward }
+        let normalizedKeywords = keywordConfiguration.keywords
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
         let searchable = [notification.title, notification.subtitle, notification.body]
             .joined(separator: "\n")
         let matched = normalizedKeywords.contains { searchable.localizedCaseInsensitiveContains($0) }
 
-        switch rules.keywordMode {
+        switch keywordConfiguration.mode {
         case .blocked:
             return matched ? .blockedByKeyword : .forward
         case .allowed:

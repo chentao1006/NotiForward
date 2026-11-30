@@ -41,9 +41,10 @@ struct MenuContentView: View {
         case .permissionRequired: return L("Notification folder access is required")
         case .failed(let message): return message
         case .running:
-            if !model.general.isBarkConfigured { return L("Bark device key is not set") }
+            if !model.general.isBarkConfigured { return L("No devices are configured") }
             if model.isPaused { return L("Forwarding is paused") }
-            return L("Forwarding to Bark")
+            let count = model.general.configuredBarkDevices.count
+            return count == 1 ? L("Forwarding to one device") : L("Forwarding to \(String(count)) devices")
         }
     }
 
