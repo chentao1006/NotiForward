@@ -18,7 +18,9 @@ final class LoginItemAppDelegate: NSObject, NSApplicationDelegate {
         configuration.addsToRecentItems = false
         configuration.arguments = ["--notiforward-login-item"]
         NSWorkspace.shared.openApplication(at: mainAppURL, configuration: configuration) { _, _ in
-            NSApplication.shared.terminate(nil)
+            Task { @MainActor in
+                NSApplication.shared.terminate(nil)
+            }
         }
     }
 }
