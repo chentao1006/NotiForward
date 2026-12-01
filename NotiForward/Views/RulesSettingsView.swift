@@ -68,7 +68,9 @@ struct RulesSettingsView: View {
                             guard let selectedAppID, hasValidAppSelection else { return }
                             pendingAppRemoval = .appFilter(selectedAppID)
                         } label: {
-                            Image(systemName: "minus").frame(width: 28, height: 26)
+                            Image(systemName: "minus")
+                                .frame(width: 32, height: 32)
+                                .contentShape(Rectangle())
                         }
                         .disabled(!hasValidAppSelection)
                         .help(L("Remove"))
@@ -111,7 +113,9 @@ struct RulesSettingsView: View {
                             guard let selectedKeywordAppID, hasValidKeywordAppSelection else { return }
                             pendingAppRemoval = .keywordFilter(selectedKeywordAppID)
                         } label: {
-                            Image(systemName: "minus").frame(width: 28, height: 26)
+                            Image(systemName: "minus")
+                                .frame(width: 32, height: 32)
+                                .contentShape(Rectangle())
                         }
                         .disabled(!hasValidKeywordAppSelection)
                         .help(L("Remove"))
