@@ -3,6 +3,14 @@
     <channel>
         <title>NotiForward</title>
         <item>
+            <title>1.4.2</title>
+            <pubDate>Thu, 03 Dec 2026 00:16:27 +0800</pubDate>
+            <sparkle:version>17</sparkle:version>
+            <sparkle:shortVersionString>1.4.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/chentao1006/NotiForward/releases/download/v1.4.2/NotiForward.dmg" length="2480194" type="application/octet-stream" sparkle:edSignature="wciE5O+ODd74Nq1/Um7YlLO4z3/poLJEDHCeICqezACzkSKeJ9JqNkrLIXhhKu+SNl0htfEdPc3sx97E15NPDA=="/>
+        </item>
+        <item>
             <title>1.4.1</title>
             <pubDate>Tue, 01 Dec 2026 14:11:56 +0800</pubDate>
             <sparkle:version>16</sparkle:version>
@@ -17,14 +25,6 @@
             <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
             <enclosure url="https://github.com/chentao1006/NotiForward/releases/download/v1.4.0/NotiForward.dmg" length="2353340" type="application/octet-stream" sparkle:edSignature="j2rSYr8QBPKSLa2niVgWayYx03yCmEod7YykYpsWR1nS/Q7CxAWk4DO5D5dESIMgqKfhlVg/4mikEqBcwT0SDA=="/>
-        </item>
-        <item>
-            <title>1.4.0</title>
-            <pubDate>Mon, 30 Nov 2026 23:13:00 +0800</pubDate>
-            <sparkle:version>14</sparkle:version>
-            <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/chentao1006/NotiForward/releases/download/v1.4.0/NotiForward.dmg" length="2335098" type="application/octet-stream" sparkle:edSignature="6kRZE4ZyL0rJCEG5RJZiOHERUVT4xHG2a3zF5bj6kIBNsGMN0W/My3sIW/EUxMkEGqpIXCbGjGh/c0rhGiLjCw=="/>
         </item>
         <item>
             <title>1.2.0</title>
