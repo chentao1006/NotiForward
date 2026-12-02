@@ -17,7 +17,6 @@ enum BarkError: Error, LocalizedError {
         }
     }
 }
-
 struct BarkMessage: Encodable, Sendable {
     var title: String
     var subtitle: String
@@ -137,3 +136,78 @@ struct BarkClient: Sendable {
         }
     }
 }
+
+struct ClientSender: Sendable {
+    var session: URLSession = .shared
+
+    func send(_ notification: CapturedNotification, to client: ClientConfiguration) async throws {
+        switch client {
+        case .bark(let configuration):
+            try await BarkClient(session: session).send(
+                BarkMessage(notification, configuration: configuration), configuration: configuration)
+        case .telegram(let configuration), .ntfy(let configuration),
+             .gotify(let configuration), .pushDeer(let configuration),
+             .pushPlus(let configuration), .serverChan(let configuration),
+             .pushover(let configuration), .webhook(let configuration):
+            try await ExternalClient(session: session).send(notification: notification, configuration: configuration)
+        }
+    }
+}
+
+struct ExternalClient: Sendable {
+    var session: URLSession = .shared
+
+    func send(notification: CapturedNotification, configuration: ExternalClientConfiguration) async throws {
+        let title = notification.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let resolvedTitle = title.isEmpty ? notification.sourceAppName : "\(notification.sourceAppName) · \(title)"
+        let body = notification.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? resolvedTitle : notification.body
+        var request = try request(configuration: configuration, title: resolvedTitle, body: body)
+        request.timeoutInterval = 15
+        let (_, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { throw BarkError.invalidResponse }
+    }
+
+    func request(configuration c: ExternalClientConfiguration, title: String, body: String) throws -> URLRequest {
+        func endpoint(_ value: String) throws -> URL { guard ExternalClientConfiguration.isURL(value), let url = URL(string: value) else { throw BarkError.invalidServerURL }; return url }
+        func json(_ value: String, _ object: [String: Any]) throws -> URLRequest { var r = URLRequest(url: try endpoint(value)); r.httpMethod = "POST"; r.setValue("application/json", forHTTPHeaderField: "Content-Type"); r.httpBody = try JSONSerialization.data(withJSONObject: object); return r }
+        switch c.kind {
+        case .webhook:
+            let options = c.webhook ?? WebhookOptions()
+            guard options.isValid else { throw CocoaError(.propertyListReadCorrupt) }
+            var request = URLRequest(url: try endpoint(c.serviceURL))
+            request.httpMethod = options.method
+            if options.method != "GET" {
+                let template = try JSONSerialization.jsonObject(with: Data(options.body.utf8))
+                // Replace inside parsed string values, then serialize to escape notification text safely.
+                func render(_ value: Any) -> Any {
+                    if let string = value as? String {
+                        let regex = try! NSRegularExpression(pattern: "\\{\\{(title|body)\\}\\}")
+                        let result = NSMutableString(string: string)
+                        for match in regex.matches(in: string, range: NSRange(string.startIndex..., in: string)).reversed() {
+                            let key = (string as NSString).substring(with: match.range(at: 1))
+                            result.replaceCharacters(in: match.range, with: key == "title" ? title : body)
+                        }
+                        return result as String
+                    }
+                    if let array = value as? [Any] { return array.map(render) }
+                    if let object = value as? [String: Any] { return object.mapValues(render) }
+                    return value
+                }
+                request.httpBody = try JSONSerialization.data(withJSONObject: render(template))
+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            }
+            let headers = try JSONSerialization.jsonObject(with: Data(options.headers.utf8)) as! [String: String]
+            for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
+            return request
+        case .telegram: return try json(c.serviceURL.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/bot\(c.token)/sendMessage", ["chat_id": c.recipient, "text": "\(title)\n\(body)"])
+        case .ntfy:
+            var r = URLRequest(url: try endpoint(c.serviceURL + "/" + c.recipient.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)!)); r.httpMethod = "POST"; r.setValue(title, forHTTPHeaderField: "Title"); r.httpBody = body.data(using: .utf8); if !c.token.isEmpty { r.setValue("Bearer \(c.token)", forHTTPHeaderField: "Authorization") }; return r
+        case .gotify: return try json(c.serviceURL + "/message?token=\(c.token)", ["title": title, "message": body, "priority": 5])
+        case .pushDeer: return try json(c.serviceURL, ["pushkey": c.token, "text": title, "desp": body])
+        case .pushPlus: return try json(c.serviceURL, ["token": c.token, "title": title, "content": body])
+        case .serverChan: return try json(c.serviceURL + "/\(c.token).send", ["title": title, "desp": body])
+        case .pushover: return try json(c.serviceURL, ["user": c.token, "token": c.recipient, "title": title, "message": body])
+        }
+    }
+}
+

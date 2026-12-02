@@ -2,6 +2,186 @@ import SwiftUI
 
 struct ClientSettingsView: View {
     @ObservedObject var model: AppModel
+    @State private var selectedClient: ClientConfiguration?
+
+    var body: some View {
+        SettingsForm {
+            Section(L("Client")) {
+                List(model.clients.clients) { client in
+                    Button { selectedClient = client } label: {
+                        HStack {
+                            client.brandImage.resizable().scaledToFit()
+                                .frame(width: 32, height: 32)
+                            VStack(alignment: .leading) {
+                                Text(client.kindName)
+                                Text(client.destinationSummary)
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                        }.padding(.vertical, 8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                }.frame(minHeight: 140, maxHeight: 300)
+                HStack {
+                    Menu {
+                        Button { addAndConfigure(.bark(BarkConfiguration())) } label: {
+                            ClientMenuLabel(client: .bark(BarkConfiguration()))
+                        }
+                        ForEach(ExternalClientKind.allCases) { kind in
+                            Button { addAndConfigure(ClientConfiguration(ExternalClientConfiguration(kind: kind))) } label: {
+                                ClientMenuLabel(client: ClientConfiguration(ExternalClientConfiguration(kind: kind)))
+                            }
+                        }
+                    } label: { Label(L("Add client"), systemImage: "plus") }
+                    Spacer()
+                }
+            }
+        }
+        .sheet(item: $selectedClient) { client in
+            ClientDetailView(model: model, client: client)
+        }
+    }
+
+    private func addAndConfigure(_ client: ClientConfiguration) {
+        model.addClient(client)
+        selectedClient = client
+    }
+}
+
+private extension ClientConfiguration {
+    var brandImage: Image {
+        if let asset = brandIconAsset {
+            return Image(asset).renderingMode(.original)
+        }
+        return Image(systemName: "network")
+    }
+}
+
+private struct ClientMenuLabel: View {
+    let client: ClientConfiguration
+
+    var body: some View {
+        Label {
+            Text(client.kindName)
+        } icon: {
+            client.brandImage
+        }
+    }
+}
+
+private struct ClientDetailView: View {
+    @ObservedObject var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    @State var client: ClientConfiguration
+    @State private var testStatus: AppModel.TestStatus = .idle
+    @State private var showsRemoveConfirmation = false
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(client.kindName).font(.title2)
+            switch client {
+            case .bark(var bark):
+                TextField(L("Server"), text: Binding(get: { bark.serverURL }, set: { bark.serverURL = $0; client = .bark(bark) }))
+                TextField(L("Device token or key"), text: Binding(get: { bark.input }, set: { bark.apply(input: $0); client = .bark(bark) }))
+            case .telegram(var c), .ntfy(var c), .gotify(var c), .pushDeer(var c), .pushPlus(var c), .serverChan(var c), .pushover(var c), .webhook(var c):
+                externalFields(c)
+            }
+            HStack {
+                Button(L("Send Test Notification")) {
+                    let draft = client
+                    testStatus = .sending
+                    Task {
+                        do {
+                            try await model.sendTest(to: draft)
+                            testStatus = .succeeded
+                        } catch {
+                            testStatus = .failed(error.localizedDescription)
+                        }
+                    }
+                }
+                .disabled(!client.isConfigured || testStatus == .sending)
+                switch testStatus {
+                case .idle: EmptyView()
+                case .sending: ProgressView().controlSize(.small)
+                case .succeeded: Label(L("Sent"), systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                case .failed(let message): Text(message).font(.caption).foregroundStyle(.red)
+                }
+            }
+            Spacer()
+            HStack {
+                Button(L("Remove"), role: .destructive) { showsRemoveConfirmation = true }
+                Spacer()
+                Button(L("Cancel")) { dismiss() }
+                Button(L("Save")) { model.updateClient(client); dismiss() }.keyboardShortcut(.defaultAction)
+            }
+        }.padding().frame(width: 480, height: isWebhook ? 540 : 280)
+        .alert(L("Remove client?"), isPresented: $showsRemoveConfirmation) {
+            Button(L("Cancel"), role: .cancel) {}
+            Button(L("Remove"), role: .destructive) {
+                model.removeClient(id: client.id)
+                dismiss()
+            }
+        } message: {
+            Text(client.kindName + " · " + client.destinationSummary)
+        }
+        .onChange(of: client) { _ in
+            if testStatus != .sending { testStatus = .idle }
+        }
+    }
+
+    @ViewBuilder private func externalFields(_ c: ExternalClientConfiguration) -> some View {
+        TextField(L("Endpoint"), text: Binding(get: { c.serviceURL }, set: { setExternal(c, endpoint: $0) }))
+        if c.kind == .webhook {
+            Picker(L("HTTP method"), selection: webhookBinding(c, \.method)) {
+                ForEach(["POST", "PUT", "PATCH", "GET", "DELETE"], id: \.self) { Text($0).tag($0) }
+            }
+            Text(L("Headers (JSON)"))
+            TextEditor(text: webhookBinding(c, \.headers)).font(.system(.body, design: .monospaced)).frame(height: 70)
+            Text(L("Example: {\"Authorization\": \"Bearer YOUR_TOKEN\"}"))
+                .font(.caption).foregroundStyle(.secondary)
+            if (c.webhook ?? WebhookOptions()).method != "GET" {
+                Text(L("Request body (JSON)"))
+                TextEditor(text: webhookBinding(c, \.body)).font(.system(.body, design: .monospaced)).frame(height: 120)
+                Text(L("Use {{title}} and {{body}} inside JSON strings. URL query parameters go in the endpoint."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if !(c.webhook ?? WebhookOptions()).isValid {
+                Text(L("Enter valid JSON. Header values must be strings."))
+                    .font(.caption).foregroundStyle(.red)
+            }
+        } else {
+            TextField(L("Token"), text: Binding(get: { c.token }, set: { setExternal(c, token: $0) }))
+            TextField(L("Recipient"), text: Binding(get: { c.recipient }, set: { setExternal(c, recipient: $0) }))
+        }
+    }
+
+    private var isWebhook: Bool {
+        if case .webhook = client { return true }
+        return false
+    }
+
+    private func webhookBinding(_ configuration: ExternalClientConfiguration, _ key: WritableKeyPath<WebhookOptions, String>) -> Binding<String> {
+        Binding(get: { (configuration.webhook ?? WebhookOptions())[keyPath: key] }, set: { value in
+            var updated = configuration
+            var options = updated.webhook ?? WebhookOptions()
+            options[keyPath: key] = value
+            updated.webhook = options
+            client = ClientConfiguration(updated)
+        })
+    }
+
+    private func setExternal(_ original: ExternalClientConfiguration, name: String? = nil, endpoint: String? = nil, token: String? = nil, recipient: String? = nil) {
+        var c = original
+        if let name { c.name = name }; if let endpoint { c.endpoint = endpoint }
+        if let token { c.token = token }; if let recipient { c.recipient = recipient }
+        client = ClientConfiguration(c)
+    }
+}
+
+private struct LegacyBarkSettingsView: View {
+    @ObservedObject var model: AppModel
     @State private var selectedDeviceID: UUID?
     @State private var editingDeviceID: UUID?
     @State private var pendingDeviceRemovalID: UUID?

@@ -135,7 +135,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         menu.addItem(.separator())
         addItem(model.isPaused ? L("Resume Forwarding") : L("Pause Forwarding"), action: #selector(togglePaused),
-                enabled: model.general.isBarkConfigured, to: menu)
+                enabled: (model.configuredClientCount > 0), to: menu)
         let settings = addItem(L("Settings…"), action: #selector(showSettings), to: menu)
         settings.keyEquivalent = ","
 #if !APP_STORE
@@ -164,10 +164,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case .permissionRequired: return L("Notification folder access is required")
         case .failed(let message): return message
         case .running:
-            if !model.general.isBarkConfigured { return L("No devices are configured") }
+            if !(model.configuredClientCount > 0) { return L("No clients are configured") }
             if model.isPaused { return L("Forwarding is paused") }
-            let count = model.general.configuredBarkDevices.count
-            return count == 1 ? L("Forwarding to one device") : L("Forwarding to \(String(count)) devices")
+            let count = model.configuredClientCount
+            return count == 1 ? L("Forwarding to one client") : L("Forwarding to \(String(count)) clients")
         }
     }
 
@@ -176,7 +176,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case .starting: return "clock"
         case .permissionRequired, .failed: return "exclamationmark.triangle.fill"
         case .running:
-            if !model.general.isBarkConfigured { return "exclamationmark.triangle.fill" }
+            if !(model.configuredClientCount > 0) { return "exclamationmark.triangle.fill" }
             return model.isPaused ? "pause.circle.fill" : "checkmark.circle.fill"
         }
     }

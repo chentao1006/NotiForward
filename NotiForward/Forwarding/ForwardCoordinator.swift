@@ -5,30 +5,33 @@ actor ForwardCoordinator {
     private static let maximumPendingAge: TimeInterval = 6 * 3_600
 
     private let store: LocalStore
-    private let bark = BarkClient()
+    private let sender = ClientSender()
     private let icons = AppIconLookup()
     private var settings: GeneralSettings
     private var rules: RuleConfiguration
+    private var clients: ClientsSettings
     private var consecutiveFailures = 0
     private var retryAfter: Date?
 
-    init(store: LocalStore, settings: GeneralSettings, rules: RuleConfiguration) {
+    init(store: LocalStore, settings: GeneralSettings, rules: RuleConfiguration, clients: ClientsSettings) {
         self.store = store
         self.settings = settings
         self.rules = rules
+        self.clients = clients
     }
 
-    func update(settings: GeneralSettings, rules: RuleConfiguration) {
-        if settings.barkDevices != self.settings.barkDevices { resetBackoff() }
+    func update(settings: GeneralSettings, rules: RuleConfiguration, clients: ClientsSettings) {
+        if clients != self.clients { resetBackoff() }
         self.settings = settings
         self.rules = rules
+        self.clients = clients
     }
 
     /// Queues the notification if it passes the rules. Nothing is queued while Bark is unconfigured,
     /// and old notifications found after a long gap (e.g. the app was not running) are skipped.
     func receive(_ notification: CapturedNotification) async throws -> Bool {
         let source = "#\(notification.databaseID) \(notification.sourceBundleID)"
-        let deviceIDs = settings.configuredBarkDevices.map(\.id)
+        let deviceIDs = clients.clients.filter(\.isConfigured).map(\.id)
         guard !deviceIDs.isEmpty else {
             Log.forward.info("Skipped \(source, privacy: .public): Bark is not configured")
             return false
@@ -51,7 +54,7 @@ actor ForwardCoordinator {
     /// After a failure, delivery backs off exponentially up to one minute.
     func flush() async throws -> Int {
         try await store.purgePending(olderThan: Date().addingTimeInterval(-Self.maximumPendingAge))
-        let configuredDevices = settings.configuredBarkDevices
+        let configuredDevices = clients.clients.filter(\.isConfigured)
         guard !configuredDevices.isEmpty else { return 0 }
         if let retryAfter, retryAfter > Date() { return 0 }
         var sent = 0
@@ -63,14 +66,11 @@ actor ForwardCoordinator {
                 try await store.removePending(id: notification.id)
                 continue
             }
-            let icon = targets.contains(where: \.showsAppIcon) ? await icons.iconURL(for: notification.sourceBundleID) : nil
             let failures = await withTaskGroup(of: (UUID, String?).self, returning: [(UUID, String?)].self) { group in
                 for configuration in targets {
-                    group.addTask { [bark] in
+                    group.addTask { [sender] in
                         do {
-                            var message = BarkMessage(notification, configuration: configuration)
-                            if configuration.showsAppIcon { message.icon = icon }
-                            try await bark.send(message, configuration: configuration)
+                            try await sender.send(notification, to: configuration)
                             return (configuration.id, nil)
                         } catch {
                             return (configuration.id, error.localizedDescription)

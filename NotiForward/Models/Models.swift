@@ -4,7 +4,6 @@ enum AppFilterMode: String, Codable, CaseIterable, Sendable {
     case allExceptBlocked
     case onlyAllowed
 }
-
 enum KeywordFilterMode: String, Codable, CaseIterable, Sendable {
     case blocked
     case allowed
@@ -277,9 +276,234 @@ struct GeneralSettings: Codable, Equatable, Sendable {
     }
 }
 
+/// Non-Bark channels live in their own settings record. This is intentionally separate from
+/// `GeneralSettings`, so adding clients can never rewrite or migrate saved Bark devices.
+enum ExternalClientKind: String, Codable, CaseIterable, Identifiable, Sendable {
+    case telegram, ntfy, gotify, pushDeer, pushPlus, serverChan, pushover, webhook
+    var id: String { rawValue }
+    var name: String {
+        switch self {
+        case .telegram: return "Telegram"
+        case .ntfy: return "ntfy"
+        case .gotify: return "Gotify"
+        case .pushDeer: return "PushDeer"
+        case .pushPlus: return "PushPlus"
+        case .serverChan: return "Server Chan³"
+        case .pushover: return "Pushover"
+        case .webhook: return "Webhook"
+        }
+    }
+}
+
+struct WebhookOptions: Codable, Equatable, Sendable {
+    var method = "POST"
+    var headers = "{}"
+    var body = "{\n  \"title\": \"{{title}}\",\n  \"body\": \"{{body}}\"\n}"
+
+    var isValid: Bool {
+        guard ["GET", "POST", "PUT", "PATCH", "DELETE"].contains(method),
+              let values = try? JSONSerialization.jsonObject(with: Data(headers.utf8)) as? [String: String],
+              values.allSatisfy({ !$0.key.isEmpty && !$0.key.contains(where: { $0.isWhitespace || $0 == ":" }) && !$0.value.contains("\r") && !$0.value.contains("\n") }) else { return false }
+        return method == "GET" || (try? JSONSerialization.jsonObject(with: Data(body.utf8))) != nil
+    }
+}
+
+struct ExternalClientConfiguration: Codable, Equatable, Identifiable, Sendable {
+    var id = UUID()
+    var name = ""
+    var kind: ExternalClientKind = .webhook
+    var endpoint = ""
+    var token = ""
+    var recipient = ""
+    var enabled = true
+    // Optional so configurations saved before webhook customization still decode.
+    var webhook: WebhookOptions?
+
+    init(id: UUID = UUID(), name: String = "", kind: ExternalClientKind = .webhook,
+         endpoint: String? = nil, token: String = "", recipient: String = "", enabled: Bool = true) {
+        self.id = id
+        self.name = name
+        self.kind = kind
+        self.token = token
+        self.recipient = recipient
+        self.enabled = enabled
+        self.endpoint = endpoint ?? defaultEndpoint
+    }
+
+    var isConfigured: Bool {
+        guard enabled else { return false }
+        switch kind {
+        case .webhook: return Self.isURL(endpoint) && (webhook ?? WebhookOptions()).isValid
+        case .telegram, .pushover: return !token.trimmed.isEmpty && !recipient.trimmed.isEmpty
+        case .ntfy: return !recipient.trimmed.isEmpty
+        case .gotify, .pushDeer, .pushPlus, .serverChan: return !token.trimmed.isEmpty
+        }
+    }
+
+    static func isURL(_ value: String) -> Bool {
+        guard let url = URL(string: value.trimmed), let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme), url.host != nil else { return false }
+        return true
+    }
+
+    var serviceURL: String {
+        if !endpoint.trimmed.isEmpty { return endpoint.trimmed }
+        return defaultEndpoint
+    }
+
+    var defaultEndpoint: String {
+        switch kind {
+        case .telegram: return "https://api.telegram.org"
+        case .ntfy: return "https://ntfy.sh"
+        case .pushDeer: return "https://api2.pushdeer.com/message/push"
+        case .pushPlus: return "https://www.pushplus.plus/send"
+        case .serverChan: return "https://sctapi.ftqq.com"
+        case .pushover: return "https://api.pushover.net/1/messages.json"
+        default: return ""
+        }
+    }
+}
+
+struct ExternalClientsSettings: Codable, Equatable, Sendable {
+    /// Immutable migration copy of pre-unified Bark entries. `GeneralSettings.barkDevices`
+    /// remains the source of truth until a future explicit conversion is complete.
+    var barkClients: [BarkConfiguration] = []
+    var clients: [ExternalClientConfiguration] = []
+
+    init() {}
+    private enum CodingKeys: String, CodingKey { case barkClients, clients }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        barkClients = try c.decodeIfPresent([BarkConfiguration].self, forKey: .barkClients) ?? []
+        clients = try c.decodeIfPresent([ExternalClientConfiguration].self, forKey: .clients) ?? []
+    }
+
+    static func copyingBark(from general: GeneralSettings, into existing: ExternalClientsSettings) -> ExternalClientsSettings {
+        guard existing.barkClients.isEmpty else { return existing }
+        var result = existing
+        result.barkClients = general.barkDevices
+        return result
+    }
+}
+
+/// Every receiver occupies one row, regardless of its transport.
+enum ClientConfiguration: Codable, Equatable, Identifiable, Sendable {
+    case bark(BarkConfiguration)
+    case telegram(ExternalClientConfiguration)
+    case ntfy(ExternalClientConfiguration)
+    case gotify(ExternalClientConfiguration)
+    case pushDeer(ExternalClientConfiguration)
+    case pushPlus(ExternalClientConfiguration)
+    case serverChan(ExternalClientConfiguration)
+    case pushover(ExternalClientConfiguration)
+    case webhook(ExternalClientConfiguration)
+
+    var id: UUID {
+        switch self {
+        case .bark(let value): return value.id
+        case .telegram(let value), .ntfy(let value), .gotify(let value),
+             .pushDeer(let value), .pushPlus(let value), .serverChan(let value),
+             .pushover(let value), .webhook(let value): return value.id
+        }
+    }
+}
+
+struct ClientsSettings: Codable, Equatable, Sendable {
+    var clients: [ClientConfiguration] = []
+
+    /// Called only when the new settings record is absent. An existing empty list
+    /// represents the user's deletion and must never trigger migration again.
+    static func copyingLegacy(_ general: GeneralSettings) -> ClientsSettings {
+        ClientsSettings(clients: general.barkDevices.map(ClientConfiguration.bark))
+    }
+}
+
+extension ClientConfiguration {
+    var brandIconAsset: String? {
+        switch self {
+        case .bark: return "ClientBark"
+        case .telegram: return "ClientTelegram"
+        case .ntfy: return "ClientNtfy"
+        case .gotify: return "ClientGotify"
+        case .pushDeer: return "ClientPushDeer"
+        case .pushPlus: return "ClientPushPlus"
+        case .serverChan: return "ClientServerChan"
+        case .pushover: return "ClientPushover"
+        case .webhook: return nil
+        }
+    }
+
+    var destinationSummary: String {
+        switch self {
+        case .bark(let c):
+            let host = URL(string: c.serverURL)?.host ?? ""
+            let suffix = c.trimmedKey.isEmpty ? "" : " · ••••" + c.trimmedKey.suffix(4)
+            return host + suffix
+        case .telegram(let c), .ntfy(let c):
+            return c.recipient
+        case .gotify(let c), .pushDeer(let c), .pushPlus(let c),
+             .serverChan(let c), .pushover(let c), .webhook(let c):
+            return URL(string: c.serviceURL)?.host ?? ""
+        }
+    }
+    init(_ value: ExternalClientConfiguration) {
+        switch value.kind {
+        case .telegram: self = .telegram(value)
+        case .ntfy: self = .ntfy(value)
+        case .gotify: self = .gotify(value)
+        case .pushDeer: self = .pushDeer(value)
+        case .pushPlus: self = .pushPlus(value)
+        case .serverChan: self = .serverChan(value)
+        case .pushover: self = .pushover(value)
+        case .webhook: self = .webhook(value)
+        }
+    }
+    var isConfigured: Bool {
+        switch self {
+        case .bark(let c): return c.isConfigured
+        case .telegram(let c), .ntfy(let c), .gotify(let c), .pushDeer(let c),
+             .pushPlus(let c), .serverChan(let c), .pushover(let c), .webhook(let c): return c.isConfigured
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .bark(let c): return c.name.isEmpty ? "Bark" : c.name
+        case .telegram(let c), .ntfy(let c), .gotify(let c), .pushDeer(let c),
+             .pushPlus(let c), .serverChan(let c), .pushover(let c), .webhook(let c):
+            return c.name.isEmpty ? c.kind.name : c.name
+        }
+    }
+
+    var kindName: String {
+        switch self {
+        case .bark: return "Bark"
+        case .telegram: return "Telegram"
+        case .ntfy: return "ntfy"
+        case .gotify: return "Gotify"
+        case .pushDeer: return "PushDeer"
+        case .pushPlus: return "PushPlus"
+        case .serverChan: return "Server Chan³"
+        case .pushover: return "Pushover"
+        case .webhook: return "Webhook"
+        }
+    }
+}
+
+private extension String { var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) } }
+
 struct PendingNotification: Codable, Sendable {
     var notification: CapturedNotification
     var remainingDeviceIDs: [UUID]
+    var externalDelivered = false
+
+    private enum CodingKeys: String, CodingKey { case notification, remainingDeviceIDs, externalDelivered }
+    init(notification: CapturedNotification, remainingDeviceIDs: [UUID], externalDelivered: Bool = false) { self.notification = notification; self.remainingDeviceIDs = remainingDeviceIDs; self.externalDelivered = externalDelivered }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        notification = try c.decode(CapturedNotification.self, forKey: .notification)
+        remainingDeviceIDs = try c.decodeIfPresent([UUID].self, forKey: .remainingDeviceIDs) ?? []
+        externalDelivered = try c.decodeIfPresent(Bool.self, forKey: .externalDelivered) ?? false
+    }
 }
 
 struct CapturedNotification: Codable, Identifiable, Hashable, Sendable {
@@ -347,3 +571,4 @@ extension JSONDecoder {
         return decoder
     }
 }
+

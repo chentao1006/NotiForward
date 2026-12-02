@@ -2,6 +2,18 @@ import Foundation
 import Testing
 
 @Suite struct BarkConfigurationTests {
+    @Test func unifiedClientsCopyLegacyDevicesAndPreserveIdentity() throws {
+        var general = GeneralSettings()
+        var device = BarkConfiguration()
+        device.apply(input: "migration-fixture-key")
+        general.barkDevices = [device]
+        let original = try JSONEncoder.notiForward.encode(general)
+        let unified = ClientsSettings.copyingLegacy(general)
+        #expect(unified.clients.map(\.id) == [device.id])
+        #expect(try JSONEncoder.notiForward.encode(general) == original)
+        let restored = try JSONDecoder.notiForward.decode(ClientsSettings.self, from: JSONEncoder.notiForward.encode(unified))
+        #expect(restored == unified)
+    }
     @Test(arguments: [
         ("abcDEF123", "https://api.day.app", "abcDEF123"),
         (" https://api.day.app/abcDEF123/ ", "https://api.day.app", "abcDEF123"),
@@ -68,8 +80,29 @@ import Testing
         #expect(decoded.barkDevices[1].name == "iPad")
         #expect(decoded.isBarkConfigured)
     }
-}
 
+    @Test func externalClientsAreStoredSeparatelyFromBarkSettings() throws {
+        var bark = BarkConfiguration(); bark.apply(input: "existing-bark-key")
+        var general = GeneralSettings()
+        general.barkDevices = [bark]
+        let legacyPayload = try JSONEncoder.notiForward.encode(general)
+        var external = ExternalClientsSettings()
+        external.clients = [ExternalClientConfiguration(kind: .telegram, token: "bot", recipient: "chat")]
+        let decoded = try JSONDecoder.notiForward.decode(ExternalClientsSettings.self, from: JSONEncoder.notiForward.encode(external))
+        #expect(decoded.clients.first?.isConfigured == true)
+        let unchangedGeneral = try JSONDecoder.notiForward.decode(GeneralSettings.self, from: legacyPayload)
+        #expect(unchangedGeneral.barkDevices.map(\.trimmedKey) == ["existing-bark-key"])
+    }
+
+    @Test func copiesLegacyBarkDevicesWithoutMutatingTheirSource() {
+        var general = GeneralSettings()
+        var device = BarkConfiguration(); device.apply(input: "copied-bark-key")
+        general.barkDevices = [device]
+        let copied = ExternalClientsSettings.copyingBark(from: general, into: ExternalClientsSettings())
+        #expect(copied.barkClients.map(\.trimmedKey) == ["copied-bark-key"])
+        #expect(general.barkDevices.map(\.trimmedKey) == ["copied-bark-key"])
+    }
+}
 @Suite struct BarkMessageTests {
     private func notification(title: String = "", subtitle: String = "", body: String = "") -> CapturedNotification {
         CapturedNotification(id: UUID(), databaseID: 1, sourceBundleID: "com.example.chat", sourceAppName: "Chat",
@@ -206,5 +239,41 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
         await #expect(throws: BarkError.self) {
             try await client.send(BarkMessage(title: "T", body: "B"), configuration: bad)
         }
+    }
+}
+
+
+@Suite struct WebhookConfigurationTests {
+    @Test func legacyConfigurationStillLoads() throws {
+        let original = ExternalClientConfiguration(kind: .webhook, endpoint: "https://example.com/hook")
+        let data = try JSONEncoder().encode(original)
+        let restored = try JSONDecoder().decode(ExternalClientConfiguration.self, from: data)
+        #expect(restored.webhook == nil)
+        #expect(restored.isConfigured)
+    }
+
+    @Test func customPayloadEscapesValuesWithoutRecursiveSubstitution() throws {
+        var c = ExternalClientConfiguration(kind: .webhook, endpoint: "https://example.com/hook?key=abc")
+        c.webhook = WebhookOptions(method: "PUT", headers: #"{"Authorization":"Bearer test"}"#,
+            body: #"{"text":"{{title}}: {{body}}","nested":[{"value":"{{body}}"}],"count":2}"#)
+        let request = try ExternalClient().request(configuration: c, title: "A {{body}}", body: "quoted \"text\"\nnext")
+        #expect(request.httpMethod == "PUT")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer test")
+        let object = try JSONSerialization.jsonObject(with: #require(request.httpBody)) as! [String: Any]
+        #expect(object["text"] as? String == "A {{body}}: quoted \"text\"\nnext")
+        #expect((object["nested"] as? [[String: String]])?.first?["value"] == "quoted \"text\"\nnext")
+        let restored = try JSONDecoder().decode(ExternalClientConfiguration.self, from: JSONEncoder().encode(c))
+        #expect(restored == c)
+    }
+
+    @Test func getOmitsBodyAndInvalidJSONIsRejected() throws {
+        var c = ExternalClientConfiguration(kind: .webhook, endpoint: "https://example.com/hook")
+        c.webhook = WebhookOptions(method: "GET", headers: "{}", body: "invalid")
+        #expect(try ExternalClient().request(configuration: c, title: "T", body: "B").httpBody == nil)
+        c.webhook?.method = "POST"
+        #expect(!c.isConfigured)
+        #expect(throws: (any Error).self) { try ExternalClient().request(configuration: c, title: "T", body: "B") }
+        c.webhook = WebhookOptions(method: "POST", headers: #"{"Authorization":12}"#)
+        #expect(!c.isConfigured)
     }
 }

@@ -97,6 +97,9 @@ targets:
       - path: NotiForward/Models/Models.swift
       - path: NotiForward/Forwarding/RuleEngine.swift
       - path: NotiForward/Forwarding/BarkClient.swift
+      - path: NotiForward/Storage/LocalStore.swift
+      - path: NotiForward/Capture/NotificationFolderAccess.swift
+      - path: NotiForward/Models/Log.swift
       - path: NotiForward/Localization/LanguageBundle.swift
     settings:
       base:

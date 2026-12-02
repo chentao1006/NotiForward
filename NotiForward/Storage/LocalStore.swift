@@ -12,7 +12,6 @@ enum LocalStoreError: Error, LocalizedError {
         }
     }
 }
-
 private final class SQLiteConnection: @unchecked Sendable {
     var pointer: OpaquePointer?
     deinit { if let pointer { sqlite3_close(pointer) } }
@@ -23,7 +22,6 @@ actor LocalStore {
     private var db: OpaquePointer? { connection.pointer }
 
     init() throws {
-        let connection = SQLiteConnection()
         guard let applicationSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
             throw LocalStoreError.unavailableContainer
         }
@@ -33,6 +31,13 @@ actor LocalStore {
 #if !APP_STORE
         Self.migrateFromUnsandboxedLocation(to: url)
 #endif
+        try self.init(databaseURL: url)
+    }
+
+    /// Test-only callers can use an isolated database. Production always uses `init()`.
+    init(databaseURL url: URL) throws {
+        let connection = SQLiteConnection()
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         guard sqlite3_open_v2(url.path, &connection.pointer, SQLITE_OPEN_CREATE | SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
             throw LocalStoreError.sqlite("Unable to open local database")
         }
@@ -67,8 +72,36 @@ actor LocalStore {
         return (general, rules)
     }
 
+    func loadExternalClients() throws -> ExternalClientsSettings {
+        try decodeSetting(key: "external_clients") ?? ExternalClientsSettings()
+    }
+
+    func loadClients() throws -> ClientsSettings {
+        if let saved: ClientsSettings = try decodeSetting(key: "clients") { return saved }
+        let (general, _) = try loadSettings()
+        let previous = try loadExternalClients()
+        var copied = ClientsSettings.copyingLegacy(general)
+        for bark in previous.barkClients where !copied.clients.contains(where: { $0.id == bark.id }) {
+            copied.clients.append(.bark(bark))
+        }
+        for client in previous.clients where !copied.clients.contains(where: { $0.id == client.id }) {
+            copied.clients.append(ClientConfiguration(client))
+        }
+        // Only the new key is written; legacy records remain available for rollback.
+        try encodeSetting(key: "clients", value: copied)
+        return copied
+    }
+
+    func save(clients: ClientsSettings) throws { try encodeSetting(key: "clients", value: clients) }
+
     func save(general: GeneralSettings) throws { try encodeSetting(key: "general", value: general) }
     func save(rules: RuleConfiguration) throws { try encodeSetting(key: "rules", value: rules) }
+    func save(externalClients: ExternalClientsSettings) throws { try encodeSetting(key: "external_clients", value: externalClients) }
+
+    func generalBackups() throws -> [GeneralSettings] {
+        try blobs(sql: "SELECT value FROM settings_backups WHERE key='general' ORDER BY created_at DESC, rowid DESC")
+            .compactMap { try? JSONDecoder.notiForward.decode(GeneralSettings.self, from: $0) }
+    }
 
     func recordRecentSources(from notifications: [CapturedNotification]) throws {
         for notification in notifications {
@@ -152,9 +185,22 @@ actor LocalStore {
 
     private func encodeSetting<T: Encodable>(key: String, value: T) throws {
         let data = try JSONEncoder.notiForward.encode(value)
+        // Preserve the last known-good value before changing it. Settings contain routing
+        // credentials and rules, so an interrupted migration must always be reversible.
+        try statement("INSERT INTO settings_backups(key,value,created_at) SELECT key,value,? FROM settings WHERE key=? AND value<>?") { statement in
+            sqlite3_bind_double(statement, 1, Date().timeIntervalSince1970)
+            bind(key, at: 2, to: statement)
+            bind(data, at: 3, to: statement)
+        }
         try statement("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value") { statement in
             bind(key, at: 1, to: statement)
             bind(data, at: 2, to: statement)
+        }
+        // Keep a bounded local history per setting. SQLite's rowid keeps this compatible
+        // with databases created by every older app release.
+        try statement("DELETE FROM settings_backups WHERE key=? AND rowid NOT IN (SELECT rowid FROM settings_backups WHERE key=? ORDER BY created_at DESC, rowid DESC LIMIT 10)") { statement in
+            bind(key, at: 1, to: statement)
+            bind(key, at: 2, to: statement)
         }
     }
 
@@ -201,6 +247,7 @@ actor LocalStore {
 
     private static let schema = """
     CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value BLOB NOT NULL);
+    CREATE TABLE IF NOT EXISTS settings_backups(key TEXT NOT NULL, value BLOB NOT NULL, created_at REAL NOT NULL);
     CREATE TABLE IF NOT EXISTS pending_notifications(id TEXT PRIMARY KEY, payload BLOB NOT NULL, created_at REAL NOT NULL);
     CREATE TABLE IF NOT EXISTS recent_sources(identifier TEXT PRIMARY KEY, name TEXT NOT NULL, last_seen_at REAL NOT NULL);
     """
@@ -222,3 +269,4 @@ private func bind(_ value: Data, at index: Int32, to statement: OpaquePointer) {
 private func string(_ statement: OpaquePointer, _ index: Int32) -> String {
     sqlite3_column_text(statement, index).map { String(cString: $0) } ?? ""
 }
+

@@ -11,6 +11,7 @@
 		07266D7E901E8C78D0E618A5 /* RuleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E062B10F6DC4B25226B011CF /* RuleEngine.swift */; };
 		072ED764A7A76099A194CE86 /* AnalyticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64A51F71FCCF4883F93646F0 /* AnalyticsManager.swift */; };
 		0D955F003A81245FBDC27585 /* BarkClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04EE9383E90B9F150FF3C5A7 /* BarkClient.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* LocalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E29F6BE9A06502EF80909A97 /* LocalStore.swift */; };
 		1822289CCE05ECC5BB959422 /* GeneralSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230E5A649F5D44AEE0A484C7 /* GeneralSettingsView.swift */; };
 		1AC36F0AC73CFE4D10B22492 /* NotificationFolderAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152272F1EAACB399977087E5 /* NotificationFolderAccess.swift */; };
 		1B145A5BC2E32BF32A1C980B /* RulesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 292073D48FEC8D13B8E458F5 /* RulesSettingsView.swift */; };
@@ -23,6 +24,9 @@
 		31E54709D9B4F5768F3A2C75 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4AB008A0E2E072AF533154C /* AppModel.swift */; };
 		331A796853ED098A0AE54265 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18E006E69817F8870AFD957F /* Log.swift */; };
 		33DCC2898FE3C0B0B5F2B790 /* RuleEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A76DF583B68E5336179AA1 /* RuleEngineTests.swift */; };
+		A2B3C4D5E6F708192A3B4C5D /* LocalStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3B4C5D6E7F8091A2B3C4D5E /* LocalStoreTests.swift */; };
+		A4B5C6D7E8F9012A3B4C5D6E /* NotificationFolderAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152272F1EAACB399977087E5 /* NotificationFolderAccess.swift */; };
+		A5B6C7D8E9F0012A3B4C5D6E /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18E006E69817F8870AFD957F /* Log.swift */; };
 		39DEC99468BCABDBF385C4D8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4AB008A0E2E072AF533154C /* AppModel.swift */; };
 		3E15F1CF97C4630424152793 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40EB7ECCA2A5F320890C88BB /* Updater.swift */; };
 		43E44E278D5024D396FEEB33 /* LanguageBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0782D1BF44AE5F9468645DBF /* LanguageBundle.swift */; };
@@ -126,6 +130,7 @@
 		40EB7ECCA2A5F320890C88BB /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		4674D5D3DC536D40D05C5757 /* ForwardCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForwardCoordinator.swift; sourceTree = "<group>"; };
 		51A76DF583B68E5336179AA1 /* RuleEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleEngineTests.swift; sourceTree = "<group>"; };
+		A3B4C5D6E7F8091A2B3C4D5E /* LocalStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStoreTests.swift; sourceTree = "<group>"; };
 		5BD178F07EC3A420AFF14993 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		5C656C76FFA3BAA832E6132B /* MenuContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuContentView.swift; sourceTree = "<group>"; };
 		64A51F71FCCF4883F93646F0 /* AnalyticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsManager.swift; sourceTree = "<group>"; };
@@ -231,6 +236,7 @@
 			isa = PBXGroup;
 			children = (
 				99D2679F0737548159AF732A /* BarkTests.swift */,
+				A3B4C5D6E7F8091A2B3C4D5E /* LocalStoreTests.swift */,
 				51A76DF583B68E5336179AA1 /* RuleEngineTests.swift */,
 			);
 			path = Tests;
@@ -541,7 +547,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1B2C3D4E5F60718293A4B5C /* LocalStore.swift in Sources */,
 				F87D62AD3E7E9CA2BFDBFC61 /* BarkClient.swift in Sources */,
+				A2B3C4D5E6F708192A3B4C5D /* LocalStoreTests.swift in Sources */,
+				A4B5C6D7E8F9012A3B4C5D6E /* NotificationFolderAccess.swift in Sources */,
+				A5B6C7D8E9F0012A3B4C5D6E /* Log.swift in Sources */,
 				5440B0CC258B489FC80BEB97 /* BarkTests.swift in Sources */,
 				43E44E278D5024D396FEEB33 /* LanguageBundle.swift in Sources */,
 				6820E7F8017FCEDA134F9F1D /* Models.swift in Sources */,

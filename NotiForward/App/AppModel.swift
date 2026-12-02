@@ -12,6 +12,8 @@ final class AppModel: ObservableObject {
     enum SettingsTab: Hashable { case general, rules, client }
 
     @Published var general = GeneralSettings()
+    @Published var clients = ClientsSettings()
+    @Published var externalClients = ExternalClientsSettings()
     @Published var rules = RuleConfiguration.initial
     @Published var catalog: [CatalogApp] = []
     @Published var recentSources: [RecentNotificationSource] = []
@@ -42,7 +44,9 @@ final class AppModel: ObservableObject {
     /// Mirrors whether a Bark key is saved, readable synchronously when scenes are built at launch.
     static var isBarkConfigured: Bool { UserDefaults.standard.bool(forKey: "barkConfigured") }
 
-    var isForwarding: Bool { captureStatus == .running && !isPaused && general.isBarkConfigured }
+    var configuredClientCount: Int { clients.clients.filter(\.isConfigured).count }
+
+    var isForwarding: Bool { captureStatus == .running && !isPaused && clients.clients.contains(where: \.isConfigured) }
 
     func start() async {
         guard !hasStarted else { return }
@@ -53,18 +57,20 @@ final class AppModel: ObservableObject {
             let loaded = try await store.loadSettings()
             general = loaded.0
             rules = loaded.1
+            clients = try await store.loadClients()
+            externalClients = ExternalClientsSettings.copyingBark(from: general, into: try await store.loadExternalClients())
             if #available(macOS 13.0, *) {
                 general.launchAtLogin = SMAppService.mainApp.status == .enabled
             } else {
                 general.launchAtLogin = UserDefaults.standard.bool(forKey: Self.legacyLoginItemEnabledKey)
             }
             normalizeSharedBarkSettings()
-            // Persist generated device IDs immediately when upgrading a legacy single-key configuration.
-            try await store.save(general: general)
+            // Do not write settings merely because the app launched. A failed or partial
+            // upgrade must never turn into an on-disk empty configuration.
             language.apply(general.language)
             UserDefaults.standard.set(general.isBarkConfigured, forKey: "barkConfigured")
             registerAllIfNeeded()
-            let coordinator = ForwardCoordinator(store: store, settings: general, rules: rules)
+            let coordinator = ForwardCoordinator(store: store, settings: general, rules: rules, clients: clients)
             self.coordinator = coordinator
             monitorTask?.cancel()
             monitorTask = Task { [weak self] in await self?.runCapture(store: store, coordinator: coordinator) }
@@ -161,11 +167,47 @@ final class AppModel: ObservableObject {
         guard let store else { return }
         rules.updatedAt = Date()
         let general = general, rules = rules
+        let externalClients = externalClients
+        let clients = clients
         Task {
             try? await store.save(general: general)
             try? await store.save(rules: rules)
-            await coordinator?.update(settings: general, rules: rules)
+            try? await store.save(externalClients: externalClients)
+            try? await store.save(clients: clients)
+            await coordinator?.update(settings: general, rules: rules, clients: clients)
         }
+    }
+
+    func addExternalClient() {
+        externalClients.clients.append(ExternalClientConfiguration())
+        saveSettings()
+    }
+
+    func updateExternalClient(_ client: ExternalClientConfiguration) {
+        guard let index = externalClients.clients.firstIndex(where: { $0.id == client.id }) else { return }
+        externalClients.clients[index] = client
+        saveSettings()
+    }
+
+    func removeExternalClient(id: UUID) {
+        externalClients.clients.removeAll { $0.id == id }
+        saveSettings()
+    }
+
+    func addClient(_ client: ClientConfiguration = .webhook(ExternalClientConfiguration())) {
+        clients.clients.append(client)
+        saveSettings()
+    }
+
+    func updateClient(_ client: ClientConfiguration) {
+        guard let index = clients.clients.firstIndex(where: { $0.id == client.id }) else { return }
+        clients.clients[index] = client
+        saveSettings()
+    }
+
+    func removeClient(id: UUID) {
+        clients.clients.removeAll { $0.id == id }
+        saveSettings()
     }
 
     /// Accepts a device token, a bare key or a full Bark URL pasted from the iPhone app.
@@ -286,20 +328,22 @@ final class AppModel: ObservableObject {
     }
 
     func sendTest() {
-        let configurations = general.configuredBarkDevices
-        guard !configurations.isEmpty else { return }
+        let configuredClients = clients.clients.filter(\.isConfigured)
+        guard !configuredClients.isEmpty else { return }
         testStatus = .sending
         Task {
             let failures = await withTaskGroup(of: String?.self, returning: [String].self) { group in
-                for configuration in configurations {
+                for configuration in configuredClients {
                     group.addTask {
                         do {
-                            let message = BarkMessage(
-                                title: appName,
+                            let notification = CapturedNotification(
+                                id: UUID(), databaseID: 0,
+                                sourceBundleID: Bundle.main.bundleIdentifier ?? "com.ct106.notiforward",
+                                sourceAppName: appName, title: "", subtitle: "",
                                 body: L("Test notification from \(Host.current().localizedName ?? "Mac")"),
-                                group: configuration.groupByApp ? appName : nil
+                                originalDate: Date(), capturedDate: Date()
                             )
-                            try await BarkClient().send(message, configuration: configuration)
+                            try await ClientSender().send(notification, to: configuration)
                             return nil
                         } catch {
                             return error.localizedDescription
@@ -317,6 +361,18 @@ final class AppModel: ObservableObject {
                 testStatus = .failed(failures.joined(separator: "; "))
             }
         }
+    }
+
+    func sendTest(to client: ClientConfiguration) async throws {
+        let notification = CapturedNotification(
+            id: UUID(), databaseID: 0,
+            sourceBundleID: Bundle.main.bundleIdentifier ?? "com.ct106.notiforward",
+            sourceAppName: appName, title: "", subtitle: "",
+            body: L("Test notification from \(Host.current().localizedName ?? "Mac")"),
+            originalDate: Date(), capturedDate: Date()
+        )
+        try await ClientSender().send(notification, to: client)
+        AnalyticsManager.shared.track("test_notification_sent")
     }
 
     func togglePaused() {
