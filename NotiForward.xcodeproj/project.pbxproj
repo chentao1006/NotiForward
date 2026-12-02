@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AB1234567890123456789012 /* ForwardCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4674D5D3DC536D40D05C5757; };
 		03EFC120B12AA8A5197F9DED /* MenuContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C656C76FFA3BAA832E6132B /* MenuContentView.swift */; };
 		07266D7E901E8C78D0E618A5 /* RuleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E062B10F6DC4B25226B011CF /* RuleEngine.swift */; };
 		072ED764A7A76099A194CE86 /* AnalyticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64A51F71FCCF4883F93646F0 /* AnalyticsManager.swift */; };
@@ -550,6 +551,7 @@
 				A1B2C3D4E5F60718293A4B5C /* LocalStore.swift in Sources */,
 				F87D62AD3E7E9CA2BFDBFC61 /* BarkClient.swift in Sources */,
 				A2B3C4D5E6F708192A3B4C5D /* LocalStoreTests.swift in Sources */,
+				AB1234567890123456789012 /* ForwardCoordinator.swift in Sources */,
 				A4B5C6D7E8F9012A3B4C5D6E /* NotificationFolderAccess.swift in Sources */,
 				A5B6C7D8E9F0012A3B4C5D6E /* Log.swift in Sources */,
 				5440B0CC258B489FC80BEB97 /* BarkTests.swift in Sources */,
@@ -666,7 +668,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = U2NEAJ73J2;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -681,7 +683,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 1.4.2;
+				MARKETING_VERSION = 1.4.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = "$(inherited) -lsqlite3";
@@ -825,7 +827,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = U2NEAJ73J2;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -846,7 +848,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 1.4.2;
+				MARKETING_VERSION = 1.4.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

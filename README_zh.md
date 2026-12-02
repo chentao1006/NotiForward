@@ -2,7 +2,21 @@
 
 [English](README.md) · [官网](https://notiforward.ct106.com) · [隐私政策](https://notiforward.ct106.com/privacy.html)
 
-知会是一款 macOS 菜单栏应用，通过 [Bark](https://bark.day.app) 把你选定的 Mac 通知同时转发到一台或多台设备。不需要配套的 iOS App，也没有自建服务器：在接收设备上装好 Bark，把各设备的 Token 或密钥添加到知会，再选好要转发的 App 即可。
+知会是一款 macOS 菜单栏应用，把选定的 Mac 通知转发到多个客户端或服务。每个客户端独立配置和测试，应用与关键词规则在本机执行。
+
+## 支持的客户端
+
+- <img src="assets/clients/Bark.png" width="24" height="24" alt=""> Bark
+- <img src="assets/clients/Telegram.png" width="24" height="24" alt=""> Telegram
+- <img src="assets/clients/Ntfy.png" width="24" height="24" alt=""> ntfy
+- <img src="assets/clients/Gotify.png" width="24" height="24" alt=""> Gotify
+- <img src="assets/clients/PushDeer.png" width="24" height="24" alt=""> PushDeer
+- <img src="assets/clients/PushPlus.png" width="24" height="24" alt=""> PushPlus
+- <img src="assets/clients/ServerChan.png" width="24" height="24" alt=""> Server酱 / Server Chan³
+- <img src="assets/clients/Pushover.png" width="24" height="24" alt=""> Pushover
+- <img src="assets/clients/Webhook.svg" width="24" height="24" alt=""> Webhook
+
+内置公共接口已预填；Gotify 和自定义 Webhook 需要填写自己的地址。Webhook 支持自定义 HTTP 方法、JSON 请求头和请求体，以及 `{{title}}`、`{{body}}` 变量。
 
 ## 安装
 
@@ -16,26 +30,18 @@
 
 ## 使用
 
-1. 在需要接收通知的 iPhone 或 iPad 上安装 Bark。
-2. 打开知会。配置好 Bark 之前，设置窗口会打开在「客户端」页。
-3. 在 Key 列表中粘贴以下任意一种：
-   - Bark 的**设备 Token**：知会会向服务器注册并保存返回的密钥；
-   - Bark 服务器列表中的**密钥**；
-   - 完整地址，如 `https://api.day.app/yourkey/`，会自动拆分出服务器和密钥。
-4. 如需转发到更多设备，点击列表下方的加号继续添加 Key。服务器、通知级别、分组、图标和点击行为由所有设备共用。
-5. 在「通用 → 状态」中点击「授权访问…」并确认。面板会直接打开通知中心文件夹，这是知会唯一读取的文件夹。授权后几秒内即开始转发。
-6. 在「转发规则」中选择要转发的 App。通知来源若是 Helper、后台进程等而不在 App 列表中，可从选择器顶部的「最近来源」直接加入。最后点「发送测试通知」确认所有设备都能收到。
+1. 打开「设置 → 客户端」，点击「添加客户端」并选择服务，添加后会自动打开配置。
+2. 填写该服务的凭据和必要参数，在客户端详情中单独发送测试通知，再保存。
+3. 在「通用 → 状态」中授权读取通知中心文件夹。
+4. 在「转发规则」中选择应用和关键词；可继续添加多个客户端，同时接收匹配的通知。
 
-如使用自建的 [bark-server](https://github.com/Finb/bark-server)，可在「客户端 → 高级 → 服务器」中统一设置。
+来源与接收渠道属于同一服务时跳过该渠道，其他渠道照常接收。检测到短时间重复或异常通知量时，转发暂时暂停 5 分钟后自动恢复。
 
 ## 工作方式
 
 1. **读取**：通过内核文件事件监听通知中心数据库（`~/Library/Group Containers/group.com.apple.usernoted`），只在数据库变化时读取新记录，没有新通知时完全休眠；另有 60 秒一次的兜底检查，防止漏掉事件。读取权限来自用户在系统面板中授权的这一个文件夹（安全范围书签），不需要「完全磁盘访问权限」。
 2. **规则**：应用和关键词规则在本机执行，不符合规则的通知不会离开 Mac。最近捕获到的来源标识会保存在本机，便于把不在 App 列表中的进程加入规则。
-3. **发送**：通过规则的通知先进入本地 SQLite 队列，再同时发送到所有已配置的 Bark 设备。每条推送包含：
-   - 标题「应用 · 标题」，并按应用分组；
-   - 通过 Bundle ID 在 App Store 找到的应用图标；
-   - 由 Mac 应用的 URL Scheme 生成的点击链接（如 Telegram 的 `tg://`），在 iPhone 上点开即跳转到同一个 App。
+3. **发送**：通过规则的通知进入 SQLite 队列，再发给各个已配置的客户端。消息以来源应用、标题和正文为基础，实际展示形式由接收服务决定。Webhook 可自定义 JSON 字段。
 4. **重试**：某台设备发送失败时，只为该设备保留任务并按指数退避重试，不会让已成功的设备重复收到。重试间隔最长 1 分钟；超过 6 小时的通知直接丢弃，暂停期间到达的通知会被跳过。
 
 通知中心本身会在显示通知几秒后才把它写入数据库，所以推送通常比 Mac 上显示晚约 3–5 秒。
@@ -84,10 +90,10 @@
 
 ## 隐私
 
-- 没有账号、广告或跨 App 追踪。Aptabase 会接收匿名产品交互事件及标准技术信息，但绝不包含通知内容、Bark 凭据、App Bundle ID 或规则关键词。
+- 没有账号、广告或跨 App 追踪。Aptabase 会接收匿名产品交互事件及标准技术信息，但绝不包含通知内容、客户端凭据、App Bundle ID 或规则关键词。
 - 规则在本机执行，只有通过规则的通知会被发送。
-- 转发的内容会经过各设备所配置的 Bark 服务器和 Apple 推送服务。不希望经过 `api.day.app` 的话，请使用自建服务器。
+- 转发内容会发送到各客户端配置的服务或接口，并由对应服务继续投递；支持自建的服务可使用自己的服务器。
 - 应用图标通过 Bundle ID 在 Apple 的 App Store 查询服务中查找，不会发送任何通知内容。
-- 设置、各设备的 Bark 密钥、最近通知来源的名称与标识，以及待发送队列保存在应用的沙盒容器中；最近来源不包含通知标题或正文。
+- 设置、各客户端凭据、最近通知来源的名称与标识，以及待发送队列保存在应用的沙盒容器中；最近来源不包含通知标题或正文。
 
 完整内容见[隐私政策](https://notiforward.ct106.com/privacy.html)。

@@ -19,6 +19,8 @@ final class AppModel: ObservableObject {
     @Published var recentSources: [RecentNotificationSource] = []
     @Published var captureStatus: CaptureStatus = .starting
     @Published var isPaused = false
+    @Published var safetyPaused = false
+    private var safetyResumeTask: Task<Void, Never>?
     @Published var isMenuBarVisible = true
     @Published var lastForwardedAt: Date?
     @Published var deliveryError: String?
@@ -72,6 +74,13 @@ final class AppModel: ObservableObject {
             registerAllIfNeeded()
             let coordinator = ForwardCoordinator(store: store, settings: general, rules: rules, clients: clients)
             self.coordinator = coordinator
+            let savedDeadline = UserDefaults.standard.double(forKey: "forwardSafetyPauseUntil")
+            if savedDeadline > Date().timeIntervalSince1970 {
+                pauseForSafety(until: Date(timeIntervalSince1970: savedDeadline))
+            } else if UserDefaults.standard.bool(forKey: "forwardSafetyPaused") {
+                pauseForSafety(until: Date().addingTimeInterval(300))
+            }
+            UserDefaults.standard.removeObject(forKey: "forwardSafetyPaused")
             monitorTask?.cancel()
             monitorTask = Task { [weak self] in await self?.runCapture(store: store, coordinator: coordinator) }
             catalog = await Task.detached(priority: .utility) { AppCatalog.load() }.value
@@ -156,6 +165,8 @@ final class AppModel: ObservableObject {
                 deliveryError = nil
                 AnalyticsManager.shared.track("notification_forwarded")
             }
+        } catch is DeliverySafetyError {
+            pauseForSafety(until: Date().addingTimeInterval(300))
         } catch {
             deliveryError = error.localizedDescription
         }
@@ -375,9 +386,38 @@ final class AppModel: ObservableObject {
         AnalyticsManager.shared.track("test_notification_sent")
     }
 
+    private func pauseForSafety(until deadline: Date) {
+        safetyResumeTask?.cancel()
+        safetyPaused = true
+        isPaused = true
+        UserDefaults.standard.set(deadline.timeIntervalSince1970, forKey: "forwardSafetyPauseUntil")
+        safetyResumeTask = Task { [weak self] in
+            do {
+                try await Task.sleep(nanoseconds: UInt64(max(0, deadline.timeIntervalSinceNow) * 1_000_000_000))
+            } catch { return }
+            guard let self, self.safetyPaused else { return }
+            await self.coordinator?.resetSafety()
+            guard !Task.isCancelled else { return }
+            self.safetyPaused = false
+            self.isPaused = false
+            UserDefaults.standard.removeObject(forKey: "forwardSafetyPauseUntil")
+        }
+    }
+
     func togglePaused() {
-        isPaused.toggle()
-        AnalyticsManager.shared.track(isPaused ? "forwarding_paused" : "forwarding_resumed")
+        if isPaused {
+            safetyResumeTask?.cancel()
+            Task {
+                await coordinator?.resetSafety()
+                safetyPaused = false
+                UserDefaults.standard.removeObject(forKey: "forwardSafetyPauseUntil")
+                isPaused = false
+                AnalyticsManager.shared.track("forwarding_resumed")
+            }
+        } else {
+            isPaused = true
+            AnalyticsManager.shared.track("forwarding_paused")
+        }
     }
     func hideMenuBar() { isMenuBarVisible = false }
     func restoreMenuBar() { isMenuBarVisible = true }

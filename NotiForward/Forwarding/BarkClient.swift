@@ -141,6 +141,10 @@ struct ClientSender: Sendable {
     var session: URLSession = .shared
 
     func send(_ notification: CapturedNotification, to client: ClientConfiguration) async throws {
+        guard client.acceptsSource(notification) else {
+            Log.forward.info("Blocked same-service delivery: \(notification.sourceBundleID, privacy: .public) → \(client.kindName, privacy: .public)")
+            return
+        }
         switch client {
         case .bark(let configuration):
             try await BarkClient(session: session).send(
@@ -158,6 +162,7 @@ struct ExternalClient: Sendable {
     var session: URLSession = .shared
 
     func send(notification: CapturedNotification, configuration: ExternalClientConfiguration) async throws {
+        guard ClientConfiguration(configuration).acceptsSource(notification) else { return }
         let title = notification.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let resolvedTitle = title.isEmpty ? notification.sourceAppName : "\(notification.sourceAppName) · \(title)"
         let body = notification.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? resolvedTitle : notification.body

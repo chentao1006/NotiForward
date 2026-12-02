@@ -7,6 +7,10 @@ struct GeneralSettingsView: View {
         SettingsForm {
             Section {
                 accessRow
+                if model.safetyPaused {
+                    Text(L("Forwarding paused for 5 minutes: repeated notifications or unusually high volume detected. Forwarding will resume automatically."))
+                        .font(.callout).foregroundStyle(.orange)
+                }
                 HStack {
                     Text(L("Last forwarded"))
                     Spacer()

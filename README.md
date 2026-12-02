@@ -2,7 +2,21 @@
 
 [中文](README_zh.md) · [Website](https://notiforward.ct106.com) · [Privacy](https://notiforward.ct106.com/privacy.html)
 
-NotiForward (知会) is a macOS menu bar app that forwards the Mac notifications you choose to one or more devices through [Bark](https://bark.day.app). There is no companion iOS app and no server of our own: install Bark on each receiving device, add its token or key to NotiForward, and pick the apps to forward.
+NotiForward is a macOS menu bar app that forwards selected Mac notifications to multiple clients and services. Configure and test each client independently; app and keyword rules run locally on your Mac.
+
+## Supported clients
+
+- <img src="assets/clients/Bark.png" width="24" height="24" alt=""> Bark
+- <img src="assets/clients/Telegram.png" width="24" height="24" alt=""> Telegram
+- <img src="assets/clients/Ntfy.png" width="24" height="24" alt=""> ntfy
+- <img src="assets/clients/Gotify.png" width="24" height="24" alt=""> Gotify
+- <img src="assets/clients/PushDeer.png" width="24" height="24" alt=""> PushDeer
+- <img src="assets/clients/PushPlus.png" width="24" height="24" alt=""> PushPlus
+- <img src="assets/clients/ServerChan.png" width="24" height="24" alt=""> Server酱 / Server Chan³
+- <img src="assets/clients/Pushover.png" width="24" height="24" alt=""> Pushover
+- <img src="assets/clients/Webhook.svg" width="24" height="24" alt=""> Webhook
+
+Public endpoints are prefilled. Gotify and custom webhooks require your own URL. Webhooks support HTTP methods, JSON headers and bodies, and `{{title}}` / `{{body}}` variables.
 
 ## Install
 
@@ -16,26 +30,18 @@ Requires macOS 12 or later.
 
 ## Setup
 
-1. Install Bark on each iPhone or iPad that should receive notifications.
-2. Launch NotiForward. Settings opens on the **Client** tab until Bark is set up.
-3. In the key list, paste one of these:
-   - the **device token** from Bark. NotiForward registers it with the server and keeps the key it gets back.
-   - the **key** from Bark's server list.
-   - a full URL such as `https://api.day.app/yourkey/`. The server and key are split out automatically.
-4. Use the plus button below the list to add more keys. All devices share the server, interruption level, grouping, icon, and tap-action settings.
-5. Under **General → Status**, click **Grant Access…** and confirm. The panel opens on the Notification Center folder; this is the only folder the app reads. Forwarding starts within a few seconds.
-6. Pick the apps to forward under **Forwarding Rules**. If a notification comes from a helper or background process that is absent from the app list, add it from **Recent Sources** at the top of the picker. Then use **Send Test Notification** to confirm delivery to every device.
+1. Open **Settings → Client → Add client** and choose a service. Its configuration opens automatically.
+2. Enter the service credentials and required parameters, send a test notification from that client's details, then save.
+3. Grant access to the Notification Center folder under **General → Status**.
+4. Choose app and keyword rules under **Forwarding Rules**. Add more clients to deliver matching notifications to several services.
 
-A self-hosted [bark-server](https://github.com/Finb/bark-server) can be set once for all devices under **Client → Advanced → Server**.
+Notifications are not sent back to the same recognized service they originated from; other clients still receive them. Repeated notifications or unusually high volume temporarily pause forwarding for five minutes, then it resumes automatically.
 
 ## How it works
 
 1. **Capture.** The app watches the Notification Center database (`~/Library/Group Containers/group.com.apple.usernoted`) with kernel file events and reads new rows only when it changes, so it sleeps between notifications. A 60-second safety check covers missed events. Access comes from a security-scoped bookmark of that one folder, granted in a system open panel; no Full Disk Access is needed.
 2. **Rules.** App and keyword rules run locally. Notifications that don't match never leave the Mac. Recently captured source identifiers are kept locally so processes missing from the app catalog can be added to the rules.
-3. **Delivery.** Accepted notifications are queued in SQLite and sent concurrently to every configured Bark device. Each push carries:
-   - title `App · Title`, grouped by app;
-   - the app's icon, looked up on the App Store by bundle ID;
-   - a tap URL built from the Mac app's URL scheme (for example `tg://` for Telegram), so tapping opens the same app on iPhone.
+3. **Delivery.** Matching notifications enter a SQLite queue and are sent to configured clients. Messages include the source app, title and body; presentation depends on the receiving service. Webhook JSON fields are customizable.
 4. **Retries.** If delivery fails on one device, only that device remains queued and retries with exponential backoff, so devices that already succeeded do not receive duplicates. Retries are up to one minute apart. Notifications older than six hours are dropped rather than delivered late, and notifications that arrive while forwarding is paused are skipped.
 
 Notification Center itself commits a new notification to its database a few seconds after showing it, so pushes arrive about 3–5 seconds after the Mac shows the notification.
@@ -46,7 +52,7 @@ Notification Center itself commits a new notification to its database a few seco
 NotiForward/
   App/            entry point, menu bar, app model
   Capture/        database reader, change monitor, folder access, app catalog
-  Forwarding/     Bark client, rule engine, delivery queue, icon lookup
+  Forwarding/     delivery clients, rule engine, delivery queue, icon lookup
   Storage/        SQLite settings and queue
   Models/         settings, notification models
   Localization/   runtime language switching (L())
@@ -103,14 +109,14 @@ Before the first submission, in App Store Connect:
 
 Suggested review notes:
 
-> NotiForward forwards notifications the user chooses from their Mac to one or more of their own devices through Bark, a free open-source push app. To read notifications, the user selects the Notification Center data folder (~/Library/Group Containers/group.com.apple.usernoted) once in a standard open panel; the app keeps a read-only security-scoped bookmark to that folder and accesses nothing else. Filtering rules run on the Mac, and only matching notifications are sent, over HTTPS, to the Bark servers the user configures. To test: install Bark on an iPhone, add its device key in Settings → Client, grant folder access in Settings → General, choose an app in Forwarding Rules, and click Send Test Notification.
+> NotiForward forwards selected Mac notifications to configured clients, including Bark, Telegram, ntfy and custom webhooks. The user grants access to the Notification Center folder through a standard open panel. Rules run locally. To test, add and configure a client under Settings → Client, use its individual test button, grant folder access under General, and choose source apps under Forwarding Rules. Screenshots show the actual Mac app with illustrative configuration values.
 
 ## Privacy
 
-- There is no account, advertising, or cross-app tracking. Aptabase receives anonymous product-interaction events and standard technical context, but never notification content, Bark credentials, app bundle identifiers, or rule keywords.
+- There is no account, advertising, or cross-app tracking. Aptabase receives anonymous product-interaction events and standard technical context, but never notification content, client credentials, app bundle identifiers, or rule keywords.
 - Rules run on the Mac; only notifications that pass them are sent.
-- Forwarded text goes to each device's configured Bark server and through Apple's push service. Use a self-hosted server if you don't want it to pass through `api.day.app`.
+- Forwarded text goes to the services and endpoints configured for each client. Those services handle onward delivery; self-hosted endpoints are available where supported.
 - App icons are looked up by bundle ID on Apple's App Store lookup service; no notification content is sent there.
-- Settings, every device's Bark key, recent notification source names and identifiers, and the outgoing queue live in the app's sandbox container. Recent sources never contain notification titles or bodies.
+- Settings, client credentials, recent notification source names and identifiers, and the outgoing queue live in the app's sandbox container. Recent sources never contain notification titles or bodies.
 
 See the full [privacy policy](https://notiforward.ct106.com/privacy.html).

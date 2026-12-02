@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>知会 NotiForward - 把 Mac 通知同时转发到多台设备</title>
-    <meta name="description" content="NotiForward forwards the Mac notifications you choose to one or more devices through Bark. Rules run on your Mac, no account needed.">
+    <meta name="description" content="Forward Mac notifications to Bark, Telegram, ntfy, Gotify, PushDeer, PushPlus, Server Chan, Pushover and Webhook. Configure multiple clients with local filtering rules.">
     <link rel="icon" href="icon_1024.png">
     <link rel="stylesheet" href="index.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,9 +33,9 @@
     <header class="hero">
         <div class="container">
             <div class="hero-content">
-                <div class="badge" data-i18n="hero_badge">macOS 12+ · 通过 Bark 同时推送到多台设备</div>
+                <div class="badge" data-i18n="hero_badge">macOS 12+ · 支持多种通知客户端</div>
                 <h1 data-i18n="hero_title">Mac 上的通知，<br><span class="accent">每台设备都不错过</span></h1>
-                <p class="subtitle" data-i18n="hero_subtitle">知会是一款 macOS 菜单栏应用，把你选定的 Mac 通知通过 Bark 同时转发到一台或多台设备。添加多个 Key 即可，所有设备共用一套推送设置；规则在本机执行，无需注册账号。</p>
+                <p class="subtitle" data-i18n="hero_subtitle">把选定的 Mac 通知同时转发到 Bark、Telegram、ntfy 等多种客户端。每个客户端独立配置和测试，应用与关键词规则在本机执行。</p>
                 <div class="hero-btns">
                     <a href="https://github.com/chentao1006/NotiForward/releases/latest" class="btn btn-large btn-primary" data-i18n="hero_download">下载知会</a>
                     <a href="#how" class="btn btn-large btn-secondary" data-i18n="hero_more">如何使用</a>
@@ -64,6 +64,7 @@
         </div>
     </header>
 
+<section id="clients"><div class="container"><div class="section-header"><h2 data-i18n="clients_title">支持的客户端</h2><p data-i18n="clients_subtitle">选择你常用的服务，或通过 Webhook 接入自己的系统。</p></div><ul class="client-grid"><li><img src="assets/clients/Bark.png" width="24" height="24" alt=""> Bark</li><li><img src="assets/clients/Telegram.png" width="24" height="24" alt=""> Telegram</li><li><img src="assets/clients/Ntfy.png" width="24" height="24" alt=""> ntfy</li><li><img src="assets/clients/Gotify.png" width="24" height="24" alt=""> Gotify</li><li><img src="assets/clients/PushDeer.png" width="24" height="24" alt=""> PushDeer</li><li><img src="assets/clients/PushPlus.png" width="24" height="24" alt=""> PushPlus</li><li><img src="assets/clients/ServerChan.png" width="24" height="24" alt=""> Server酱 / Server Chan³</li><li><img src="assets/clients/Pushover.png" width="24" height="24" alt=""> Pushover</li><li><img src="assets/clients/Webhook.svg" width="24" height="24" alt=""> Webhook</li></ul></div></section>
     <section id="features">
         <div class="container">
             <div class="section-header">
@@ -78,13 +79,13 @@
                 </div>
                 <div class="feature-card">
                     <div class="icon">📲</div>
-                    <h3 data-i18n="f2_title">点开即跳转对应 App</h3>
-                    <p data-i18n="f2_desc">推送带上 App 的 URL Scheme，例如 Telegram 的 tg://，在接收设备上点一下就能打开。</p>
+                    <h3 data-i18n="f2_title">多个客户端独立配置</h3>
+                    <p data-i18n="f2_desc">每个客户端独立填写参数和测试，不同服务可以同时接收通知。</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">🖼️</div>
-                    <h3 data-i18n="f3_title">保留应用图标</h3>
-                    <p data-i18n="f3_desc">自动从 App Store 找到来源 App 的图标，并按应用分组，一眼认出是谁发来的。</p>
+                    <h3 data-i18n="f3_title">自定义 Webhook</h3>
+                    <p data-i18n="f3_desc">设置 HTTP 方法、请求头和 JSON 请求体，用标题与正文变量连接自己的系统。</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">⚡️</div>
@@ -109,18 +110,18 @@
         <div class="container">
             <div class="section-header">
                 <h2 data-i18n="how_title">三步开始使用</h2>
-                <p data-i18n="how_subtitle">无需注册，无需自建服务器。</p>
+                <p data-i18n="how_subtitle">选择服务，填写参数，再授权通知读取。</p>
             </div>
             <div class="steps">
                 <div class="step">
                     <div class="num">1</div>
-                    <h3 data-i18n="s1_title">安装 Bark</h3>
-                    <p data-i18n="s1_desc">在每台需要接收通知的 iPhone 或 iPad 上安装免费开源的 <a href="https://bark.day.app" target="_blank" rel="noopener"><u>Bark</u></a>。</p>
+                    <h3 data-i18n="s1_title">选择客户端</h3>
+                    <p data-i18n="s1_desc">在「客户端」页点击添加，选择你使用的服务。支持同时配置多个客户端。</p>
                 </div>
                 <div class="step">
                     <div class="num">2</div>
-                    <h3 data-i18n="s2_title">添加接收设备</h3>
-                    <p data-i18n="s2_desc">把每台设备的 Token、密钥或推送地址添加到知会，一次测试即可确认所有设备。</p>
+                    <h3 data-i18n="s2_title">配置并测试</h3>
+                    <p data-i18n="s2_desc">填写凭据和必要参数，在每个客户端的详情页发送测试通知。公共接口已预填。</p>
                 </div>
                 <div class="step">
                     <div class="num">3</div>
@@ -137,9 +138,9 @@
                 <h2 data-i18n="privacy_title">你的通知，你做主</h2>
             </div>
             <ul>
-                <li data-i18n="p1"><strong>没有账号，也没有我们的服务器。</strong>开发者不收集任何数据。</li>
+                <li data-i18n="p1"><strong>无需知会账号。</strong>转发直接连接你配置的服务；匿名使用统计不包含通知内容。</li>
                 <li data-i18n="p2"><strong>规则在本机执行。</strong>不符合规则的通知不会离开你的 Mac。</li>
-                <li data-i18n="p3"><strong>服务器由你选择。</strong>默认使用 Bark 官方服务器，也可以换成自建的 bark-server。</li>
+                <li data-i18n="p3"><strong>接收服务由你选择。</strong>通知发送到各客户端配置的服务或接口；支持的服务可使用自建服务器。</li>
             </ul>
         </div>
     </section>
@@ -164,56 +165,58 @@
             zh: {
                 page_title: "知会 NotiForward - 把 Mac 通知同时转发到多台设备",
                 app_name: "知会",
+                clients_title: "支持的客户端", clients_subtitle: "选择你常用的服务，或通过 Webhook 接入自己的系统。",
                 nav_features: "特性", nav_how: "使用", nav_privacy: "隐私", nav_download: "下载",
-                hero_badge: "macOS 12+ · 通过 Bark 同时推送到多台设备",
+                hero_badge: "macOS 12+ · 支持多种通知客户端",
                 hero_title: "Mac 上的通知，<br><span class=\"accent\">每台设备都不错过</span>",
-                hero_subtitle: "知会是一款 macOS 菜单栏应用，把你选定的 Mac 通知通过 Bark 同时转发到一台或多台设备。添加多个 Key 即可，所有设备共用一套推送设置；规则在本机执行，无需注册账号。",
+                hero_subtitle: "把选定的 Mac 通知同时转发到 Bark、Telegram、ntfy 等多种客户端。每个客户端独立配置和测试，应用与关键词规则在本机执行。",
                 hero_download: "下载知会", hero_more: "如何使用",
                 mock_title: "小明", mock_title_phone: "Telegram · 小明", mock_body: "今晚七点见？",
                 features_title: "只转发你在意的",
                 features_subtitle: "离开 Mac 时，重要的消息照样第一时间送到手上。",
                 f1_title: "按应用和关键词筛选", f1_desc: "只转发选定的 App，或排除不想要的；后台进程也能从最近来源加入。规则全部在 Mac 本机执行。",
-                f2_title: "点开即跳转对应 App", f2_desc: "推送带上 App 的 URL Scheme，例如 Telegram 的 tg://，在接收设备上点一下就能打开。",
-                f3_title: "保留应用图标", f3_desc: "自动从 App Store 找到来源 App 的图标，并按应用分组，一眼认出是谁发来的。",
+                f2_title: "多个客户端独立配置", f2_desc: "每个客户端独立填写参数和测试，不同服务可以同时接收通知。",
+                f3_title: "自定义 Webhook", f3_desc: "设置 HTTP 方法、请求头和 JSON 请求体，用标题与正文变量连接自己的系统。",
                 f4_title: "事件驱动，几乎零耗电", f4_desc: "监听通知数据库的文件变化，有新通知才工作，平时完全休眠，不定时轮询。",
                 f5_title: "沙盒运行，最小权限", f5_desc: "只读取你授权的通知中心文件夹，不需要“完全磁盘访问权限”。",
                 f6_title: "10 种语言", f6_desc: "简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Italiano、Português。",
-                how_title: "三步开始使用", how_subtitle: "无需注册，无需自建服务器。",
-                s1_title: "安装 Bark", s1_desc: "在每台需要接收通知的 iPhone 或 iPad 上安装免费开源的 <a href=\"https://bark.day.app\" target=\"_blank\" rel=\"noopener\"><u>Bark</u></a>。",
-                s2_title: "添加接收设备", s2_desc: "把每台设备的 Token、密钥或推送地址添加到知会，一次测试即可确认所有设备。",
+                how_title: "三步开始使用", how_subtitle: "选择服务，填写参数，再授权通知读取。",
+                s1_title: "选择客户端", s1_desc: "在「客户端」页点击添加，选择你使用的服务。支持同时配置多个客户端。",
+                s2_title: "配置并测试", s2_desc: "填写凭据和必要参数，在每个客户端的详情页发送测试通知。公共接口已预填。",
                 s3_title: "授权并选择应用", s3_desc: "授权读取通知中心文件夹，再在「转发规则」里选择要转发的 App，即可开始。",
                 privacy_title: "你的通知，你做主",
-                p1: "<strong>没有账号，也没有我们的服务器。</strong>开发者不收集任何数据。",
+                p1: "<strong>无需知会账号。</strong>转发直接连接你配置的服务；匿名使用统计不包含通知内容。",
                 p2: "<strong>规则在本机执行。</strong>不符合规则的通知不会离开你的 Mac。",
-                p3: "<strong>服务器由你选择。</strong>默认使用 Bark 官方服务器，也可以换成自建的 bark-server。",
+                p3: "<strong>接收服务由你选择。</strong>通知发送到各客户端配置的服务或接口；支持的服务可使用自建服务器。",
                 footer_privacy: "隐私政策", footer_feedback: "反馈",
                 footer_copy: "&copy; 2026 知会 NotiForward"
             },
             en: {
                 page_title: "NotiForward - Mac notifications on all your devices",
                 app_name: "NotiForward",
+                clients_title: "Supported clients", clients_subtitle: "Choose your preferred services, or connect your own system with a webhook.",
                 nav_features: "Features", nav_how: "Get Started", nav_privacy: "Privacy", nav_download: "Download",
-                hero_badge: "macOS 12+ · Delivered to multiple devices with Bark",
+                hero_badge: "macOS 12+ · Multiple notification clients",
                 hero_title: "Your Mac notifications,<br><span class=\"accent\">on every device that matters</span>",
-                hero_subtitle: "NotiForward is a menu bar app that sends the Mac notifications you choose to one or more devices through Bark. Add multiple keys and manage one shared set of delivery options; rules run on your Mac, with no account required.",
+                hero_subtitle: "Forward selected Mac notifications to Bark, Telegram, ntfy and more. Configure and test each client independently, with app and keyword rules running locally.",
                 hero_download: "Download NotiForward", hero_more: "How it works",
                 mock_title: "Alex", mock_title_phone: "Telegram · Alex", mock_body: "See you at 7 tonight?",
                 features_title: "Only what matters to you",
                 features_subtitle: "Step away from your Mac without missing the messages that count.",
                 f1_title: "Filter by app and keyword", f1_desc: "Forward only the apps you pick, or exclude a few. Helpers and background processes can be added from Recent Sources. All rules run on your Mac.",
-                f2_title: "Tap to open the app", f2_desc: "Pushes carry the app's URL scheme, such as tg:// for Telegram, so one tap opens it on the receiving device.",
-                f3_title: "Real app icons", f3_desc: "Icons are looked up on the App Store and pushes are grouped by app, so you see at a glance who it's from.",
+                f2_title: "Independent client settings", f2_desc: "Configure and test each client independently. Deliver notifications to multiple services at once.",
+                f3_title: "Custom webhooks", f3_desc: "Set the HTTP method, headers and JSON body. Use title and body variables to connect your own system.",
                 f4_title: "Event-driven, near-zero energy", f4_desc: "Watches the notification database for changes and sleeps the rest of the time. No polling.",
                 f5_title: "Sandboxed, least privilege", f5_desc: "Reads only the Notification Center folder you grant. No Full Disk Access needed.",
                 f6_title: "10 languages", f6_desc: "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português.",
-                how_title: "Three steps to start", how_subtitle: "No sign-up, no server to run.",
-                s1_title: "Install Bark", s1_desc: "Install the free, open-source <a href=\"https://bark.day.app\" target=\"_blank\" rel=\"noopener\"><u>Bark</u></a> app on every iPhone or iPad that should receive notifications.",
-                s2_title: "Add receiving devices", s2_desc: "Add each device token, key, or push URL to NotiForward, then test delivery to all devices at once.",
+                how_title: "Three steps to start", how_subtitle: "Choose a service, configure it, then grant notification access.",
+                s1_title: "Choose a client", s1_desc: "Add a service from the Client tab. You can configure several clients at once.",
+                s2_title: "Configure and test", s2_desc: "Enter credentials and required parameters, then test from each client’s details. Public endpoints are prefilled.",
                 s3_title: "Grant access, pick apps", s3_desc: "Grant access to the Notification Center folder and choose the apps to forward under Forwarding Rules.",
                 privacy_title: "Your notifications, your call",
-                p1: "<strong>No account, and no server of ours.</strong> The developer collects no data.",
+                p1: "<strong>No NotiForward account required.</strong> Delivery connects directly to your services. Anonymous usage analytics exclude notification content.",
                 p2: "<strong>Rules run on your Mac.</strong> Notifications that don't match never leave it.",
-                p3: "<strong>You choose the server.</strong> Bark's public server by default, or your own bark-server.",
+                p3: "<strong>You choose the receiving service.</strong> Notifications go to each client’s configured endpoint. Use self-hosted servers where supported.",
                 footer_privacy: "Privacy Policy", footer_feedback: "Feedback",
                 footer_copy: "&copy; 2026 NotiForward / 知会"
             }

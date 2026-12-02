@@ -36,6 +36,7 @@ struct MenuContentView: View {
     }
 
     private var statusText: String {
+        if model.safetyPaused { return L("Forwarding paused for 5 minutes: repeated notifications or unusually high volume detected. Forwarding will resume automatically.") }
         switch model.captureStatus {
         case .starting: return L("Starting…")
         case .permissionRequired: return L("Notification folder access is required")

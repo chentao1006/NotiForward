@@ -407,6 +407,57 @@ enum ClientConfiguration: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
+/// Shared routing rule: never deliver a notification back to its originating service.
+/// Match identifiers/name aliases, not notification text (which can mention unrelated services).
+extension ClientConfiguration {
+    func acceptsSource(_ notification: CapturedNotification) -> Bool {
+        // This is the same source name used before “ · ” in the delivered message title.
+        // Compare it directly with the selected channel before consulting identifier aliases.
+        let sourceName = notification.sourceAppName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if sourceName.caseInsensitiveCompare(kindName) == .orderedSame { return false }
+        let service: String?
+        switch self {
+        case .bark: service = "bark"
+        case .telegram: service = "telegram"
+        case .ntfy: service = "ntfy"
+        case .gotify: service = "gotify"
+        case .pushDeer: service = "pushdeer"
+        case .pushPlus: service = "pushplus"
+        case .serverChan: service = "serverchan"
+        case .pushover: service = "pushover"
+        case .webhook(let configuration):
+            let host = URL(string: configuration.serviceURL)?.host?.lowercased() ?? ""
+            let domains: [(String, String)] = [
+                ("day.app", "bark"), ("telegram.org", "telegram"), ("ntfy.sh", "ntfy"),
+                ("gotify.net", "gotify"), ("pushdeer.com", "pushdeer"),
+                ("pushplus.plus", "pushplus"), ("ftqq.com", "serverchan"),
+                ("pushover.net", "pushover"), ("discord.com", "discord"),
+                ("discordapp.com", "discord"), ("slack.com", "slack"),
+                ("weixin.qq.com", "wechat")
+            ]
+            service = domains.first { host == $0.0 || host.hasSuffix("." + $0.0) }?.1
+        }
+        guard let service else { return true } // A custom URL does not identify its receiving app.
+        func normalized(_ value: String) -> String {
+            value.lowercased().filter { $0.isLetter || $0.isNumber }
+        }
+        let aliases: [String: Set<String>] = [
+            "bark": ["bark"], "telegram": ["telegram", "telegramdesktop", "telegramlite", "telegra", "telegraph"],
+            "ntfy": ["ntfy"], "gotify": ["gotify"], "pushdeer": ["pushdeer"],
+            "pushplus": ["pushplus", "微信", "wechat", "weixin", "xinwechat", "xin"],
+            "serverchan": ["serverchan", "serverchan3", "serverchan³", "server酱", "server酱3", "方糖", "微信", "wechat", "weixin", "xinwechat", "xin"],
+            "pushover": ["pushover"], "discord": ["discord"], "slack": ["slack"],
+            "wechat": ["微信", "wechat", "weixin", "xinwechat", "xin"]
+        ]
+        let names = aliases[service] ?? [service]
+        let app = normalized(notification.sourceAppName)
+        let components = notification.sourceBundleID.lowercased().split(separator: ".").map { normalized(String($0)) }
+        if names.contains(app) || components.contains(where: names.contains) { return false }
+        // Telegram Desktop uses org.telegram.desktop; macOS Telegram uses ru.keepcoder.Telegram.
+        return true
+    }
+}
+
 struct ClientsSettings: Codable, Equatable, Sendable {
     var clients: [ClientConfiguration] = []
 

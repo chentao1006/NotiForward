@@ -33,6 +33,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+#if DEBUG
+        if let output = ProcessInfo.processInfo.environment["NOTIFORWARD_CAPTURE_OUTPUT"] {
+            Task { await captureStoreScreenshots(to: URL(fileURLWithPath: output)) }
+            return
+        }
+#endif
         AnalyticsManager.shared.start()
         NSApp.setActivationPolicy(.accessory)
         observeModel()
@@ -159,6 +165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private var statusText: String {
+        if model.safetyPaused { return L("Forwarding paused for 5 minutes: repeated notifications or unusually high volume detected. Forwarding will resume automatically.") }
         switch model.captureStatus {
         case .starting: return L("Starting…")
         case .permissionRequired: return L("Notification folder access is required")
@@ -214,3 +221,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         settingsWindow?.makeKeyAndOrderFront(nil)
     }
 }
+
+
+#if DEBUG
+extension AppDelegate {
+    /// Isolated documentation capture: never starts capture, storage, delivery or analytics.
+    @MainActor
+    fileprivate func captureStoreScreenshots(to output: URL) async {
+        NSApp.setActivationPolicy(.accessory)
+        NSApp.appearance = NSAppearance(named: .aqua)
+        model.captureStatus = .running
+        model.lastForwardedAt = Date()
+        var bark = BarkConfiguration(); bark.apply(input: "DEMO-KEY")
+        model.clients = ClientsSettings(clients: [
+            .bark(bark),
+            .telegram(ExternalClientConfiguration(kind: .telegram, token: "DEMO", recipient: "123456789")),
+            .ntfy(ExternalClientConfiguration(kind: .ntfy, recipient: "my-notifications")),
+            .webhook(ExternalClientConfiguration(endpoint: "https://example.com/notifications"))
+        ])
+        model.rules.appMode = .onlyAllowed
+        model.rules.appBundleIDs = ["com.apple.mail", "com.apple.iCal", "com.apple.MobileSMS"]
+        model.catalog = model.rules.appBundleIDs.map { CatalogApp.resolve(bundleID: $0) }
+        do {
+            for language in ["zh-Hans", "en"] {
+                model.language.apply(AppLanguage(rawValue: language)!)
+                let folder = output.appendingPathComponent(language)
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                for (index, tab) in [AppModel.SettingsTab.client, .rules, .general].enumerated() {
+                    model.settingsTab = tab
+                    showSettings()
+                    guard let window = settingsWindow else { continue }
+                    try await Task.sleep(nanoseconds: 1_000_000_000)
+                    let capture = Process()
+                    capture.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                    capture.arguments = ["-x", "-o", "-l", String(window.windowNumber), folder.appendingPathComponent("0\(index + 1).png").path]
+                    try capture.run()
+                    capture.waitUntilExit()
+                    guard capture.terminationStatus == 0 else { throw CocoaError(.fileWriteUnknown) }
+                    window.orderOut(nil)
+                }
+            }
+        } catch { print("Screenshot capture failed: \(error)") }
+        NSApp.terminate(nil)
+    }
+}
+#endif

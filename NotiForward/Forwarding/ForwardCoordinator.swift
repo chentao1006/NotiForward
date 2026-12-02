@@ -5,19 +5,24 @@ actor ForwardCoordinator {
     private static let maximumPendingAge: TimeInterval = 6 * 3_600
 
     private let store: LocalStore
-    private let sender = ClientSender()
-    private let icons = AppIconLookup()
+    private let send: @Sendable (CapturedNotification, ClientConfiguration) async throws -> Void
+    private var isFlushing = false
+    private var safety = DeliverySafety()
     private var settings: GeneralSettings
     private var rules: RuleConfiguration
     private var clients: ClientsSettings
     private var consecutiveFailures = 0
     private var retryAfter: Date?
 
-    init(store: LocalStore, settings: GeneralSettings, rules: RuleConfiguration, clients: ClientsSettings) {
+    init(store: LocalStore, settings: GeneralSettings, rules: RuleConfiguration, clients: ClientsSettings,
+         send: @escaping @Sendable (CapturedNotification, ClientConfiguration) async throws -> Void = {
+             try await ClientSender().send($0, to: $1)
+         }) {
         self.store = store
         self.settings = settings
         self.rules = rules
         self.clients = clients
+        self.send = send
     }
 
     func update(settings: GeneralSettings, rules: RuleConfiguration, clients: ClientsSettings) {
@@ -30,10 +35,12 @@ actor ForwardCoordinator {
     /// Queues the notification if it passes the rules. Nothing is queued while Bark is unconfigured,
     /// and old notifications found after a long gap (e.g. the app was not running) are skipped.
     func receive(_ notification: CapturedNotification) async throws -> Bool {
+        safety.refresh(now: Date())
+        guard !safety.isTripped else { throw DeliverySafetyError.paused }
         let source = "#\(notification.databaseID) \(notification.sourceBundleID)"
-        let deviceIDs = clients.clients.filter(\.isConfigured).map(\.id)
+        let deviceIDs = clients.clients.filter { $0.isConfigured && $0.acceptsSource(notification) }.map(\.id)
         guard !deviceIDs.isEmpty else {
-            Log.forward.info("Skipped \(source, privacy: .public): Bark is not configured")
+            Log.forward.info("Skipped \(source, privacy: .public): no eligible clients (unconfigured or feedback loop)")
             return false
         }
         guard notification.originalDate > Date().addingTimeInterval(-Self.maximumPendingAge) else {
@@ -53,6 +60,12 @@ actor ForwardCoordinator {
     /// Delivers queued notifications in order and returns how many were sent.
     /// After a failure, delivery backs off exponentially up to one minute.
     func flush() async throws -> Int {
+        // Actors are reentrant at await points: two flushes must not send the same pending row.
+        safety.refresh(now: Date())
+        guard !safety.isTripped else { throw DeliverySafetyError.paused }
+        guard !isFlushing else { return 0 }
+        isFlushing = true
+        defer { isFlushing = false }
         try await store.purgePending(olderThan: Date().addingTimeInterval(-Self.maximumPendingAge))
         let configuredDevices = clients.clients.filter(\.isConfigured)
         guard !configuredDevices.isEmpty else { return 0 }
@@ -61,16 +74,17 @@ actor ForwardCoordinator {
         for var pending in try await store.pendingNotifications() {
             let notification = pending.notification
             let targetIDs = pending.remainingDeviceIDs.isEmpty ? Set(configuredDevices.map(\.id)) : Set(pending.remainingDeviceIDs)
-            let targets = configuredDevices.filter { targetIDs.contains($0.id) }
+            let targets = configuredDevices.filter { targetIDs.contains($0.id) && $0.acceptsSource(notification) }
             if targets.isEmpty {
                 try await store.removePending(id: notification.id)
                 continue
             }
+            try safety.check(notification, now: Date())
             let failures = await withTaskGroup(of: (UUID, String?).self, returning: [(UUID, String?)].self) { group in
                 for configuration in targets {
-                    group.addTask { [sender] in
+                    group.addTask { [send] in
                         do {
-                            try await sender.send(notification, to: configuration)
+                            try await send(notification, configuration)
                             return (configuration.id, nil)
                         } catch {
                             return (configuration.id, error.localizedDescription)
@@ -99,8 +113,45 @@ actor ForwardCoordinator {
         return sent
     }
 
+    func resetSafety() { safety = DeliverySafety() }
+
     private func resetBackoff() {
         consecutiveFailures = 0
         retryAfter = nil
+    }
+}
+
+
+enum DeliverySafetyError: Error { case paused }
+
+/// Channel-independent circuit breaker. A repeated preview is a suspicion, not proof of a loop.
+/// Stop before the sixth identical notification or the 31st notification in a rolling minute.
+struct DeliverySafety {
+    private struct Sample {
+        let id: UUID
+        let fingerprint: [String]
+        let date: Date
+    }
+    private var samples: [Sample] = []
+    private(set) var pausedUntil: Date?
+    var isTripped: Bool { pausedUntil != nil }
+
+    mutating func refresh(now: Date) {
+        if let pausedUntil, now >= pausedUntil { self = DeliverySafety() }
+    }
+
+    mutating func check(_ notification: CapturedNotification, now: Date) throws {
+        refresh(now: now)
+        guard !isTripped else { throw DeliverySafetyError.paused }
+        samples.removeAll { now.timeIntervalSince($0.date) >= 60 }
+        // Retrying the same queue record is not a new notification.
+        guard !samples.contains(where: { $0.id == notification.id }) else { return }
+        let fingerprint = [notification.sourceBundleID.lowercased(), notification.title,
+                           notification.subtitle, notification.body]
+        if samples.count >= 30 || samples.filter({ $0.fingerprint == fingerprint }).count >= 5 {
+            pausedUntil = now.addingTimeInterval(300)
+            throw DeliverySafetyError.paused
+        }
+        samples.append(Sample(id: notification.id, fingerprint: fingerprint, date: now))
     }
 }

@@ -175,3 +175,7 @@ section { padding: 5rem 0; }
     .flow { flex-direction: column; }
     .arrow { transform: rotate(90deg); }
 }
+
+.client-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.client-grid li { display: flex; align-items: center; gap: 14px; padding: 20px; border: 1px solid #8883; border-radius: 16px; font-weight: 600; }
+.client-grid img { width: 36px; height: 36px; object-fit: contain; border-radius: 8px; }
