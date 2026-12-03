@@ -151,6 +151,7 @@ import Testing
 /// Serves canned responses and records requests for `BarkClient`.
 final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var response: (status: Int, body: String) = (200, #"{"code":200,"message":"success"}"#)
+    nonisolated(unsafe) static var lookupBody: String?
     nonisolated(unsafe) static var lastRequest: URLRequest?
     nonisolated(unsafe) static var lastBody: [String: Any] = [:]
 
@@ -171,9 +172,10 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
             stream.close()
             Self.lastBody = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         }
+        let body = request.url?.host == "itunes.apple.com" ? (Self.lookupBody ?? #"{"results":[]}"#) : Self.response.body
         let http = HTTPURLResponse(url: request.url!, statusCode: Self.response.status, httpVersion: nil, headerFields: nil)!
         client?.urlProtocol(self, didReceive: http, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: Data(Self.response.body.utf8))
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
         client?.urlProtocolDidFinishLoading(self)
     }
 
@@ -208,6 +210,28 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
         #expect(StubURLProtocol.lastBody["level"] as? String == "timeSensitive")
         #expect(StubURLProtocol.lastBody["subtitle"] == nil)
         #expect(StubURLProtocol.lastBody["url"] == nil)
+    }
+
+    @Test func senderAddsAppIconWhenEnabledAndOmitsItWhenDisabled() async throws {
+        StubURLProtocol.response = (200, #"{"code":200,"message":"success"}"#)
+        StubURLProtocol.lookupBody = #"{"results":[{"artworkUrl512":"https://example.com/icon.png"}]}"#
+        let sessionConfiguration = URLSessionConfiguration.ephemeral
+        sessionConfiguration.protocolClasses = [StubURLProtocol.self]
+        let session = URLSession(configuration: sessionConfiguration)
+        let sender = ClientSender(session: session, iconLookup: AppIconLookup(session: session))
+        let notification = CapturedNotification(
+            id: UUID(), databaseID: 1, sourceBundleID: "com.example.chat", sourceAppName: "Chat",
+            title: "Title", subtitle: "", body: "Body", originalDate: Date(), capturedDate: Date()
+        )
+        var bark = configuration
+
+        try await sender.send(notification, to: .bark(bark))
+        #expect(StubURLProtocol.lastBody["icon"] as? String == "https://example.com/icon.png")
+
+        bark.showsAppIcon = false
+        try await sender.send(notification, to: .bark(bark))
+        #expect(StubURLProtocol.lastBody["icon"] == nil)
+        StubURLProtocol.lookupBody = nil
     }
 
     @Test func registersDeviceTokenForKey() async throws {

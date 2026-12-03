@@ -86,6 +86,26 @@ private struct ClientDetailView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     labeledField(L("Server"), text: Binding(get: { bark.serverURL }, set: { bark.serverURL = $0; client = .bark(bark) }))
                     labeledField(L("Device token or key"), text: Binding(get: { bark.input }, set: { bark.apply(input: $0); client = .bark(bark) }))
+                    Picker(L("Interruption level"), selection: Binding(
+                        get: { bark.level },
+                        set: { bark.level = $0; client = .bark(bark) }
+                    )) {
+                        Text(L("Active")).tag(BarkLevel.active)
+                        Text(L("Time Sensitive")).tag(BarkLevel.timeSensitive)
+                        Text(L("Passive")).tag(BarkLevel.passive)
+                    }
+                    Toggle(L("Group notifications by app"), isOn: Binding(
+                        get: { bark.groupByApp },
+                        set: { bark.groupByApp = $0; client = .bark(bark) }
+                    ))
+                    Toggle(L("Show app icons"), isOn: Binding(
+                        get: { bark.showsAppIcon },
+                        set: { bark.showsAppIcon = $0; client = .bark(bark) }
+                    ))
+                    Toggle(L("Open the matching iPhone app on tap"), isOn: Binding(
+                        get: { bark.opensAppOnTap },
+                        set: { bark.opensAppOnTap = $0; client = .bark(bark) }
+                    ))
                 }
             case .telegram(let c), .ntfy(let c), .gotify(let c), .pushDeer(let c), .pushPlus(let c), .serverChan(let c), .pushover(let c), .webhook(let c):
                 externalFields(c)
@@ -118,7 +138,7 @@ private struct ClientDetailView: View {
                 Button(L("Cancel")) { dismiss() }
                 Button(L("Save")) { model.updateClient(client); dismiss() }.keyboardShortcut(.defaultAction)
             }
-        }.padding().frame(width: 480, height: isWebhook ? 540 : 340)
+        }.padding().frame(width: 480, height: isBark ? 500 : isWebhook ? 540 : 340)
         .alert(L("Remove client?"), isPresented: $showsRemoveConfirmation) {
             Button(L("Cancel"), role: .cancel) {}
             Button(L("Remove"), role: .destructive) {
@@ -173,6 +193,11 @@ private struct ClientDetailView: View {
 
     private var isWebhook: Bool {
         if case .webhook = client { return true }
+        return false
+    }
+
+    private var isBark: Bool {
+        if case .bark = client { return true }
         return false
     }
 

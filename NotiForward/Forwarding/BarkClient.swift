@@ -139,6 +139,7 @@ struct BarkClient: Sendable {
 
 struct ClientSender: Sendable {
     var session: URLSession = .shared
+    var iconLookup: AppIconLookup = .shared
 
     func send(_ notification: CapturedNotification, to client: ClientConfiguration) async throws {
         guard client.acceptsSource(notification) else {
@@ -147,8 +148,12 @@ struct ClientSender: Sendable {
         }
         switch client {
         case .bark(let configuration):
+            var message = BarkMessage(notification, configuration: configuration)
+            if configuration.showsAppIcon {
+                message.icon = await iconLookup.iconURL(for: notification.sourceBundleID)
+            }
             try await BarkClient(session: session).send(
-                BarkMessage(notification, configuration: configuration), configuration: configuration)
+                message, configuration: configuration)
         case .telegram(let configuration), .ntfy(let configuration),
              .gotify(let configuration), .pushDeer(let configuration),
              .pushPlus(let configuration), .serverChan(let configuration),

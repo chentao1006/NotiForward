@@ -4,6 +4,14 @@
         <title>NotiForward</title>
         <item>
             <title>1.4.3</title>
+            <pubDate>Thu, 03 Dec 2026 13:57:56 +0800</pubDate>
+            <sparkle:version>20</sparkle:version>
+            <sparkle:shortVersionString>1.4.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/chentao1006/NotiForward/releases/download/v1.4.3/NotiForward.dmg" length="2512491" type="application/octet-stream" sparkle:edSignature="dHWhpTKd6Ci/k4j2CezsWx7FXBAMvbtg67X+Fg11jVq4Ew8nk+p52y3tXhDsF0oaNkJuCirCGdBGGdPuSL0cDw=="/>
+        </item>
+        <item>
+            <title>1.4.3</title>
             <pubDate>Thu, 03 Dec 2026 08:40:03 +0800</pubDate>
             <sparkle:version>19</sparkle:version>
             <sparkle:shortVersionString>1.4.3</sparkle:shortVersionString>

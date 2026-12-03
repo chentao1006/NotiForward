@@ -54,6 +54,7 @@
 		A4B5C6D7E8F9012A3B4C5D6E /* NotificationFolderAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152272F1EAACB399977087E5 /* NotificationFolderAccess.swift */; };
 		A59FC0771360084513998A6A /* DatabaseChangeMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3989B54B5634D11D817B997 /* DatabaseChangeMonitor.swift */; };
 		A5B6C7D8E9F0012A3B4C5D6E /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18E006E69817F8870AFD957F /* Log.swift */; };
+		0A1B2C3D4E5F60718293A4B5 /* AppIconLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0BF518AA1558EB724EDB26 /* AppIconLookup.swift */; };
 		AA6DBA34B5A6ADF6266F559C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E9861BCD3311969B98287FA4 /* Assets.xcassets */; };
 		AAD926A840766391F6B95A13 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E9861BCD3311969B98287FA4 /* Assets.xcassets */; };
 		AB1234567890123456789012 /* ForwardCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4674D5D3DC536D40D05C5757 /* ForwardCoordinator.swift */; };
@@ -555,6 +556,7 @@
 				A4B5C6D7E8F9012A3B4C5D6E /* NotificationFolderAccess.swift in Sources */,
 				A5B6C7D8E9F0012A3B4C5D6E /* Log.swift in Sources */,
 				5440B0CC258B489FC80BEB97 /* BarkTests.swift in Sources */,
+				0A1B2C3D4E5F60718293A4B5 /* AppIconLookup.swift in Sources */,
 				43E44E278D5024D396FEEB33 /* LanguageBundle.swift in Sources */,
 				6820E7F8017FCEDA134F9F1D /* Models.swift in Sources */,
 				802FE708998F2D590D25B801 /* RuleEngine.swift in Sources */,
@@ -676,7 +678,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = U2NEAJ73J2;
@@ -853,7 +855,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = U2NEAJ73J2;

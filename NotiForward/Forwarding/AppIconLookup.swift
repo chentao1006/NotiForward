@@ -4,6 +4,8 @@ import Foundation
 /// Uses Apple's App Store lookup by bundle ID (Mac App Store first, then the iPhone App Store),
 /// so apps distributed outside the App Store fall back to Bark's own icon.
 actor AppIconLookup {
+    static let shared = AppIconLookup()
+
     private let session: URLSession
     private var cache: [String: String?] = [:]
 
