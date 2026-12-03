@@ -20,11 +20,14 @@ Public endpoints are prefilled. Gotify and custom webhooks require your own URL.
 
 ## Install
 
-- **Direct download**: the notarized DMG from [Releases](https://github.com/chentao1006/NotiForward/releases/latest), or Homebrew:
+- **Mac App Store**: get the same app with every feature included.
+
+  <a href="https://apps.apple.com/app/id6826877013"><img src="assets/app-store/download-on-app-store-en.svg" height="40" alt="Download NotiForward on the App Store"></a>
+
+- **Alternative — direct download**: the notarized DMG from [Releases](https://github.com/chentao1006/NotiForward/releases/latest), or Homebrew:
   ```sh
   brew install --cask chentao1006/tap/notiforward
   ```
-- **Mac App Store**: the same app, with every feature included.
 
 Requires macOS 12 or later.
 

@@ -20,11 +20,14 @@
 
 ## 安装
 
-- **直接下载**：从 [Releases](https://github.com/chentao1006/NotiForward/releases/latest) 下载已公证的 DMG，或用 Homebrew：
+- **推荐从 Mac App Store 下载**：与其他版本功能相同。
+
+  <a href="https://apps.apple.com/app/id6826877013"><img src="assets/app-store/download-on-app-store-zh.svg" height="40" alt="从 App Store 下载知会"></a>
+
+- **其他方式**：从 [Releases](https://github.com/chentao1006/NotiForward/releases/latest) 下载已公证的 DMG，或用 Homebrew：
   ```sh
   brew install --cask chentao1006/tap/notiforward
   ```
-- **Mac App Store**：同一款应用，包含全部功能。
 
 需要 macOS 12 或更高版本。
 
