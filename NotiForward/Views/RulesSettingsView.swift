@@ -31,7 +31,7 @@ struct RulesSettingsView: View {
                     Text(L("Only forward selected apps")).tag(AppFilterMode.onlyAllowed)
                     Text(L("Forward all except selected apps")).tag(AppFilterMode.allExceptBlocked)
                 }
-                .onChange(of: model.rules.appMode) { _ in model.saveSettings() }
+                .onChange(of: model.rules.appMode) { _, _ in model.saveSettings() }
                 VStack(spacing: 0) {
                     if selectedApps.isEmpty {
                         Text(L("No apps selected."))
@@ -151,12 +151,12 @@ struct RulesSettingsView: View {
                 configuration: keywordConfigurationBinding(for: target.bundleID)
             )
         }
-        .onChange(of: selectedApps.map(\.bundleID)) { appIDs in
+        .onChange(of: selectedApps.map(\.bundleID)) { _, appIDs in
             if selectedAppID.map(appIDs.contains) != true {
                 selectedAppID = nil
             }
         }
-        .onChange(of: keywordApps.map(\.bundleID)) { appIDs in
+        .onChange(of: keywordApps.map(\.bundleID)) { _, appIDs in
             if selectedKeywordAppID.map(appIDs.contains) != true {
                 selectedKeywordAppID = nil
             }

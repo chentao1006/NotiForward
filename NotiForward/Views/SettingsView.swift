@@ -9,12 +9,12 @@ struct SettingsView: View {
             GeneralSettingsView(model: model)
                 .tabItem { Label(L("General"), systemImage: "gearshape") }
                 .tag(AppModel.SettingsTab.general)
+            ClientSettingsView(model: model)
+                .tabItem { Label(L("Clients"), systemImage: "iphone") }
+                .tag(AppModel.SettingsTab.client)
             RulesSettingsView(model: model)
                 .tabItem { Label(L("Forwarding Rules"), systemImage: "line.3.horizontal.decrease.circle") }
                 .tag(AppModel.SettingsTab.rules)
-            ClientSettingsView(model: model)
-                .tabItem { Label(L("Client"), systemImage: "iphone") }
-                .tag(AppModel.SettingsTab.client)
         }
         .id(model.language.language)
         .environment(\.locale, model.language.locale)

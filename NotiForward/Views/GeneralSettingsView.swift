@@ -50,7 +50,7 @@ struct GeneralSettingsView: View {
                 Picker(L("App language"), selection: $model.general.language) {
                     ForEach(AppLanguage.allCases) { language in Text(name(of: language)).tag(language) }
                 }
-                .onChange(of: model.general.language) { _ in model.saveSettings() }
+                .onChange(of: model.general.language) { _, _ in model.saveSettings() }
             }
         }
     }

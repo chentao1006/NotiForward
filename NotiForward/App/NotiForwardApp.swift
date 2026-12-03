@@ -34,7 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
 #if DEBUG
-        if let output = ProcessInfo.processInfo.environment["NOTIFORWARD_CAPTURE_OUTPUT"] {
+        if let output = ProcessInfo.processInfo.environment["NOTIFORWARD_CAPTURE_OUTPUT"] ?? Bundle.main.object(forInfoDictionaryKey: "CaptureOutput") as? String {
             Task { await captureStoreScreenshots(to: URL(fileURLWithPath: output)) }
             return
         }
@@ -252,16 +252,24 @@ extension AppDelegate {
                     showSettings()
                     guard let window = settingsWindow else { continue }
                     try await Task.sleep(nanoseconds: 1_000_000_000)
-                    let capture = Process()
-                    capture.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-                    capture.arguments = ["-x", "-o", "-l", String(window.windowNumber), folder.appendingPathComponent("0\(index + 1).png").path]
-                    try capture.run()
-                    capture.waitUntilExit()
-                    guard capture.terminationStatus == 0 else { throw CocoaError(.fileWriteUnknown) }
+                    if Bundle.main.object(forInfoDictionaryKey: "CaptureManual") as? Bool == true {
+                        let signal = folder.appendingPathComponent("0\(index + 1).done")
+                        while !FileManager.default.fileExists(atPath: signal.path) {
+                            try await Task.sleep(nanoseconds: 200_000_000)
+                        }
+                        try FileManager.default.removeItem(at: signal)
+                    } else {
+                        let capture = Process()
+                        capture.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                        capture.arguments = ["-x", "-o", "-l", String(window.windowNumber), folder.appendingPathComponent("0\(index + 1).png").path]
+                        try capture.run()
+                        capture.waitUntilExit()
+                        guard capture.terminationStatus == 0 else { throw CocoaError(.fileWriteUnknown) }
+                    }
                     window.orderOut(nil)
                 }
             }
-        } catch { print("Screenshot capture failed: \(error)") }
+        } catch { print("Screenshot capture failed: \(error)"); exit(1) }
         NSApp.terminate(nil)
     }
 }

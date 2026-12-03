@@ -1,73 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-
-  "Forwarding paused for 5 minutes: repeated notifications or unusually high volume detected. Forwarding will resume automatically." : {
-  "extractionState": "manual",
-  "localizations": {
-    "en": {
-      "stringUnit": {
-        "state": "translated",
-        "value": "Forwarding paused for 5 minutes: repeated notifications or unusually high volume detected. Forwarding will resume automatically."
-      }
-    },
-    "zh-Hans": {
-      "stringUnit": {
-        "state": "translated",
-        "value": "转发已临时暂停 5 分钟：检测到重复通知或通知量异常。到期将自动恢复。"
-      }
-    },
-    "zh-Hant": {
-      "stringUnit": {
-        "state": "translated",
-        "value": "轉送已暫停 5 分鐘：偵測到重複通知或通知量異常。到期將自動恢復。"
-      }
-    },
-    "ja": {
-      "stringUnit": {
-        "state": "translated",
-        "value": "通知の重複または異常な量を検出したため、転送を5分間停止しました。その後、自動的に再開します。"
-      }
-    },
-    "ko": {
-      "stringUnit": {
-        "state": "translated",
-        "value": "반복 알림 또는 비정상적인 알림 수로 전달을 5분간 일시 중지했습니다. 이후 자동으로 재개됩니다."
-      }
-    },
-    "de": {
-      "stringUnit": {
-        "state": "translated",
-        "value": "Weiterleitung für 5 Minuten pausiert: wiederholte Benachrichtigungen oder ungewöhnlich hohes Volumen. Danach wird sie automatisch fortgesetzt."
-      }
-    },
-    "fr": {
-      "stringUnit": {
-        "state": "translated",
-        "value": "Transfert suspendu pendant 5 minutes : notifications répétées ou volume anormal. Il reprendra automatiquement."
-      }
-    },
-    "es": {
-      "stringUnit": {
-        "state": "translated",
-        "value": "Reenvío pausado durante 5 minutos: notificaciones repetidas o volumen inusual. Se reanudará automáticamente."
-      }
-    },
-    "it": {
-      "stringUnit": {
-        "state": "translated",
-        "value": "Inoltro sospeso per 5 minuti: notifiche ripetute o volume insolito. Riprenderà automaticamente."
-      }
-    },
-    "pt-BR": {
-      "stringUnit": {
-        "state": "translated",
-        "value": "Encaminhamento pausado por 5 minutos: notificações repetidas ou volume anormal. Será retomado automaticamente."
-      }
-    }
-  }
-}
-,
     "%@ “%@”?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1628,6 +1561,71 @@
         }
       }
     },
+    "Clients" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clients"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clients"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clientes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clients"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clienti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クライアント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클라이언트"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clientes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "客户端"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用戶端"
+          }
+        }
+      }
+    },
     "Close" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2794,6 +2792,71 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "轉送已暫停"
+          }
+        }
+      }
+    },
+    "Forwarding paused for 5 minutes: repeated notifications or unusually high volume detected. Forwarding will resume automatically." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiterleitung für 5 Minuten pausiert: wiederholte Benachrichtigungen oder ungewöhnlich hohes Volumen. Danach wird sie automatisch fortgesetzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forwarding paused for 5 minutes: repeated notifications or unusually high volume detected. Forwarding will resume automatically."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reenvío pausado durante 5 minutos: notificaciones repetidas o volumen inusual. Se reanudará automáticamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfert suspendu pendant 5 minutes : notifications répétées ou volume anormal. Il reprendra automatiquement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inoltro sospeso per 5 minuti: notifiche ripetute o volume insolito. Riprenderà automaticamente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知の重複または異常な量を検出したため、転送を5分間停止しました。その後、自動的に再開します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 알림 또는 비정상적인 알림 수로 전달을 5분간 일시 중지했습니다. 이후 자동으로 재개됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encaminhamento pausado por 5 minutos: notificações repetidas ou volume anormal. Será retomado automaticamente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转发已临时暂停 5 分钟：检测到重复通知或通知量异常。到期将自动恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉送已暫停 5 分鐘：偵測到重複通知或通知量異常。到期將自動恢復。"
           }
         }
       }

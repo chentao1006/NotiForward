@@ -79,13 +79,15 @@ private struct ClientDetailView: View {
     @State private var showsRemoveConfirmation = false
 
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 14) {
             Text(client.kindName).font(.title2)
             switch client {
             case .bark(var bark):
-                TextField(L("Server"), text: Binding(get: { bark.serverURL }, set: { bark.serverURL = $0; client = .bark(bark) }))
-                TextField(L("Device token or key"), text: Binding(get: { bark.input }, set: { bark.apply(input: $0); client = .bark(bark) }))
-            case .telegram(var c), .ntfy(var c), .gotify(var c), .pushDeer(var c), .pushPlus(var c), .serverChan(var c), .pushover(var c), .webhook(var c):
+                VStack(alignment: .leading, spacing: 12) {
+                    labeledField(L("Server"), text: Binding(get: { bark.serverURL }, set: { bark.serverURL = $0; client = .bark(bark) }))
+                    labeledField(L("Device token or key"), text: Binding(get: { bark.input }, set: { bark.apply(input: $0); client = .bark(bark) }))
+                }
+            case .telegram(let c), .ntfy(let c), .gotify(let c), .pushDeer(let c), .pushPlus(let c), .serverChan(let c), .pushover(let c), .webhook(let c):
                 externalFields(c)
             }
             HStack {
@@ -116,7 +118,7 @@ private struct ClientDetailView: View {
                 Button(L("Cancel")) { dismiss() }
                 Button(L("Save")) { model.updateClient(client); dismiss() }.keyboardShortcut(.defaultAction)
             }
-        }.padding().frame(width: 480, height: isWebhook ? 540 : 280)
+        }.padding().frame(width: 480, height: isWebhook ? 540 : 340)
         .alert(L("Remove client?"), isPresented: $showsRemoveConfirmation) {
             Button(L("Cancel"), role: .cancel) {}
             Button(L("Remove"), role: .destructive) {
@@ -126,34 +128,46 @@ private struct ClientDetailView: View {
         } message: {
             Text(client.kindName + " · " + client.destinationSummary)
         }
-        .onChange(of: client) { _ in
+        .onChange(of: client) { _, _ in
             if testStatus != .sending { testStatus = .idle }
         }
     }
 
-    @ViewBuilder private func externalFields(_ c: ExternalClientConfiguration) -> some View {
-        TextField(L("Endpoint"), text: Binding(get: { c.serviceURL }, set: { setExternal(c, endpoint: $0) }))
-        if c.kind == .webhook {
-            Picker(L("HTTP method"), selection: webhookBinding(c, \.method)) {
-                ForEach(["POST", "PUT", "PATCH", "GET", "DELETE"], id: \.self) { Text($0).tag($0) }
-            }
-            Text(L("Headers (JSON)"))
-            TextEditor(text: webhookBinding(c, \.headers)).font(.system(.body, design: .monospaced)).frame(height: 70)
-            Text(L("Example: {\"Authorization\": \"Bearer YOUR_TOKEN\"}"))
-                .font(.caption).foregroundStyle(.secondary)
-            if (c.webhook ?? WebhookOptions()).method != "GET" {
-                Text(L("Request body (JSON)"))
-                TextEditor(text: webhookBinding(c, \.body)).font(.system(.body, design: .monospaced)).frame(height: 120)
-                Text(L("Use {{title}} and {{body}} inside JSON strings. URL query parameters go in the endpoint."))
+    private func externalFields(_ c: ExternalClientConfiguration) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            labeledField(L("Endpoint"), text: Binding(get: { c.serviceURL }, set: { setExternal(c, endpoint: $0) }))
+            if c.kind == .webhook {
+                Picker(L("HTTP method"), selection: webhookBinding(c, \.method)) {
+                    ForEach(["POST", "PUT", "PATCH", "GET", "DELETE"], id: \.self) { Text($0).tag($0) }
+                }
+                Text(L("Headers (JSON)"))
+                TextEditor(text: webhookBinding(c, \.headers)).font(.system(.body, design: .monospaced)).frame(height: 70)
+                Text(L("Example: {\"Authorization\": \"Bearer YOUR_TOKEN\"}"))
                     .font(.caption).foregroundStyle(.secondary)
+                if (c.webhook ?? WebhookOptions()).method != "GET" {
+                    Text(L("Request body (JSON)"))
+                    TextEditor(text: webhookBinding(c, \.body)).font(.system(.body, design: .monospaced)).frame(height: 120)
+                    Text(L("Use {{title}} and {{body}} inside JSON strings. URL query parameters go in the endpoint."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                if !(c.webhook ?? WebhookOptions()).isValid {
+                    Text(L("Enter valid JSON. Header values must be strings."))
+                        .font(.caption).foregroundStyle(.red)
+                }
+            } else {
+                labeledField(L("Token"), text: Binding(get: { c.token }, set: { setExternal(c, token: $0) }))
+                labeledField(L("Recipient"), text: Binding(get: { c.recipient }, set: { setExternal(c, recipient: $0) }))
             }
-            if !(c.webhook ?? WebhookOptions()).isValid {
-                Text(L("Enter valid JSON. Header values must be strings."))
-                    .font(.caption).foregroundStyle(.red)
-            }
-        } else {
-            TextField(L("Token"), text: Binding(get: { c.token }, set: { setExternal(c, token: $0) }))
-            TextField(L("Recipient"), text: Binding(get: { c.recipient }, set: { setExternal(c, recipient: $0) }))
+        }
+    }
+
+    private func labeledField(_ title: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            TextField("", text: text)
+                .accessibilityLabel(title)
         }
     }
 
@@ -341,7 +355,7 @@ private struct LegacyBarkSettingsView: View {
             }
             .disabled(model.general.barkDevices.isEmpty)
         }
-        .onChange(of: model.general.barkDevices.map(\.id)) { deviceIDs in
+        .onChange(of: model.general.barkDevices.map(\.id)) { _, deviceIDs in
             if selectedDeviceID.map(deviceIDs.contains) != true {
                 selectedDeviceID = nil
             }
