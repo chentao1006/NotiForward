@@ -2,9 +2,10 @@
 # Bumps the version, builds a Developer ID signed (and, with credentials, notarized)
 # DMG, then commits, tags and publishes a GitHub release.
 #
-# Usage: ./release.sh [version] [--skip-build] [--no-publish] [--app-store]
+# Usage: ./release.sh [version] [--skip-build | --resume-archive] [--no-publish] [--app-store]
 #   version       new marketing version; prompted for when omitted, empty keeps the current one
 #   --skip-build  reuse dist/NotiForward.dmg and the current version
+#   --resume-archive  reuse the current archive after an export failure; keep version/build
 #   --no-publish  stop after building (no git or GitHub steps)
 #   --app-store   also archive the NotiForwardAppStore target and upload it to
 #                 App Store Connect (uses the Apple ID signed in to Xcode)
@@ -33,12 +34,14 @@ CURRENT_VERSION=$(current_setting MARKETING_VERSION)
 CURRENT_BUILD=$(current_setting CURRENT_PROJECT_VERSION)
 
 SKIP_BUILD=false
+RESUME_ARCHIVE=false
 PUBLISH=true
 APP_STORE=false
 NEW_VERSION=""
 while [[ "$#" -gt 0 ]]; do
     case $1 in
         -s|--skip-build) SKIP_BUILD=true ;;
+        --resume-archive) RESUME_ARCHIVE=true ;;
         --no-publish) PUBLISH=false ;;
         --app-store) APP_STORE=true ;;
         -*) echo "Unknown option: $1"; exit 1 ;;
@@ -46,6 +49,45 @@ while [[ "$#" -gt 0 ]]; do
     esac
     shift
 done
+
+if [ "${RESUME_ARCHIVE}" = "true" ]; then
+    [ "${SKIP_BUILD}" = "false" ] || { echo "❌ --resume-archive cannot be combined with --skip-build"; exit 1; }
+    ARCHIVED_INFO="${ARCHIVE_PATH}/Products/Applications/${APP_NAME}.app/Contents/Info.plist"
+    [ -f "${ARCHIVED_INFO}" ] || { echo "❌ Archive not found: ${ARCHIVE_PATH}"; exit 1; }
+    ARCHIVED_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${ARCHIVED_INFO}")
+    ARCHIVED_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "${ARCHIVED_INFO}")
+    if [ "${ARCHIVED_VERSION}" != "${CURRENT_VERSION}" ] || [ "${ARCHIVED_BUILD}" != "${CURRENT_BUILD}" ] ||
+       { [ -n "${NEW_VERSION}" ] && [ "${NEW_VERSION}" != "${ARCHIVED_VERSION}" ]; }; then
+        echo "❌ Archive version/build does not match the requested project version. Run a fresh build."
+        exit 1
+    fi
+fi
+
+# Only retry timestamp failures. Configuration/certificate failures should stop immediately.
+export_developer_id() {
+    local attempt log
+    for attempt in 1 2 3; do
+        log="${RESULT_DIR}/export-attempt-${attempt}.log"
+        echo "📤 Exporting (attempt ${attempt}/3)..."
+        if xcodebuild -exportArchive -archivePath "${ARCHIVE_PATH}" \
+            -exportOptionsPlist ExportOptions.plist -exportPath "${EXPORT_PATH}" \
+            -allowProvisioningUpdates > "${log}" 2>&1; then
+            cp "${log}" "${RESULT_DIR}/export.log"
+            return 0
+        fi
+        cp "${log}" "${RESULT_DIR}/export.log"
+        tail -40 "${log}"
+        if ! grep -Eiq 'A timestamp was expected but was not found|timestamp service is not available' "${log}"; then
+            return 1
+        fi
+        if [ "${attempt}" -lt 3 ]; then
+            echo "⚠️ Timestamp signing failed; retrying export in 10s..."
+            sleep 10
+        fi
+    done
+    echo "❌ Export failed after 3 attempts. Check access to Apple's timestamp service, then run ./release.sh --resume-archive"
+    return 1
+}
 
 echo "----------------------------------------"
 echo "Current Version: ${CURRENT_VERSION} (Build ${CURRENT_BUILD})"
@@ -82,40 +124,42 @@ if [ "${SKIP_BUILD}" = "true" ]; then
     xcrun stapler validate "${DMG_PATH}" >/dev/null 2>&1 && NOTARIZED=true
     echo "⏩ Skipping build, releasing ${NEW_VERSION} (Build ${NEW_BUILD})."
 else
-    [ -n "${NEW_VERSION}" ] || read -r -p "Enter NEW Version (leave empty to keep current ${CURRENT_VERSION}): " NEW_VERSION
-    if [ -z "${NEW_VERSION}" ]; then
-        NEW_VERSION="${CURRENT_VERSION}"
-        echo "Keeping current version: ${NEW_VERSION}"
-    fi
-    NEW_BUILD=$((CURRENT_BUILD + 1))
-    echo "🚀 Preparing ${NEW_VERSION} (Build ${NEW_BUILD})..."
-
-    # 1. Update version and regenerate the project
-    sed -i '' -E "s/^( *MARKETING_VERSION: *).*/\1${NEW_VERSION}/" project.yml
-    sed -i '' -E "s/^( *CURRENT_PROJECT_VERSION: *).*/\1${NEW_BUILD}/" project.yml
-    if command -v xcodegen >/dev/null 2>&1; then
-        xcodegen generate --spec project.yml --quiet
+    if [ "${RESUME_ARCHIVE}" = "true" ]; then
+        NEW_VERSION="${ARCHIVED_VERSION}"
+        NEW_BUILD="${ARCHIVED_BUILD}"
+        echo "⏩ Reusing archive ${NEW_VERSION} (Build ${NEW_BUILD})."
     else
-        sed -i '' "s/MARKETING_VERSION = .*;/MARKETING_VERSION = ${NEW_VERSION};/" "${PROJECT}/project.pbxproj"
-        sed -i '' "s/CURRENT_PROJECT_VERSION = .*;/CURRENT_PROJECT_VERSION = ${NEW_BUILD};/" "${PROJECT}/project.pbxproj"
+        [ -n "${NEW_VERSION}" ] || read -r -p "Enter NEW Version (leave empty to keep current ${CURRENT_VERSION}): " NEW_VERSION
+        if [ -z "${NEW_VERSION}" ]; then
+            NEW_VERSION="${CURRENT_VERSION}"
+            echo "Keeping current version: ${NEW_VERSION}"
+        fi
+        NEW_BUILD=$((CURRENT_BUILD + 1))
+        echo "🚀 Preparing ${NEW_VERSION} (Build ${NEW_BUILD})..."
+
+        # 1. Update version and regenerate the project
+        sed -i '' -E "s/^( *MARKETING_VERSION: *).*/\1${NEW_VERSION}/" project.yml
+        sed -i '' -E "s/^( *CURRENT_PROJECT_VERSION: *).*/\1${NEW_BUILD}/" project.yml
+        if command -v xcodegen >/dev/null 2>&1; then
+            xcodegen generate --spec project.yml --quiet
+        else
+            sed -i '' "s/MARKETING_VERSION = .*;/MARKETING_VERSION = ${NEW_VERSION};/" "${PROJECT}/project.pbxproj"
+            sed -i '' "s/CURRENT_PROJECT_VERSION = .*;/CURRENT_PROJECT_VERSION = ${NEW_BUILD};/" "${PROJECT}/project.pbxproj"
+        fi
+
+        # 2. Checks and tests
+        ./test.sh --no-install
+
+        # 3. Archive and export with Developer ID
+        rm -rf "${RESULT_DIR}"
+        mkdir -p "${RESULT_DIR}"
+        echo "📦 Archiving..."
+        xcodebuild archive -project "${PROJECT}" -scheme "${SCHEME}" -configuration Release \
+            -destination "generic/platform=macOS" -archivePath "${ARCHIVE_PATH}" \
+            ENABLE_HARDENED_RUNTIME=YES > "${RESULT_DIR}/archive.log" 2>&1 \
+            || { tail -40 "${RESULT_DIR}/archive.log"; exit 1; }
     fi
-
-    # 2. Checks and tests
-    ./test.sh --no-install
-
-    # 3. Archive and export with Developer ID
-    rm -rf "${RESULT_DIR}"
-    mkdir -p "${RESULT_DIR}"
-    echo "📦 Archiving..."
-    xcodebuild archive -project "${PROJECT}" -scheme "${SCHEME}" -configuration Release \
-        -destination "generic/platform=macOS" -archivePath "${ARCHIVE_PATH}" \
-        ENABLE_HARDENED_RUNTIME=YES > "${RESULT_DIR}/archive.log" 2>&1 \
-        || { tail -40 "${RESULT_DIR}/archive.log"; exit 1; }
-    echo "📤 Exporting..."
-    xcodebuild -exportArchive -archivePath "${ARCHIVE_PATH}" \
-        -exportOptionsPlist ExportOptions.plist -exportPath "${EXPORT_PATH}" \
-        -allowProvisioningUpdates > "${RESULT_DIR}/export.log" 2>&1 \
-        || { tail -40 "${RESULT_DIR}/export.log"; exit 1; }
+    export_developer_id
     EXPORTED_APP="${EXPORT_PATH}/${APP_NAME}.app"
     [ -d "${EXPORTED_APP}" ] || { echo "❌ Exported app not found at ${EXPORTED_APP}"; exit 1; }
 
