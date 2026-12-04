@@ -29,7 +29,10 @@ def source_keys():
 
 def check():
     strings = json.loads(CATALOG.read_text())["strings"]
-    keys = source_keys()
+    # Xcode extracts empty SwiftUI labels (e.g. Picker("", ...)) into this
+    # entry on every build. It has no text to translate and is not a stale key.
+    strings.pop("", None)
+    keys = source_keys() - {""}
     problems = []
     for key in sorted(keys):
         localizations = strings.get(key, {}).get("localizations", {})

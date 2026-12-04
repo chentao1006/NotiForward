@@ -112,9 +112,9 @@ actor LocalStore {
                   !normalized.hasPrefix("com.ct106.notiforward.") else { continue }
             try statement("""
                 INSERT INTO recent_sources(identifier,name,last_seen_at) VALUES(?,?,?)
-                ON CONFLICT(identifier) DO UPDATE SET name=excluded.name,last_seen_at=excluded.last_seen_at
+                ON CONFLICT(identifier) DO UPDATE SET name=excluded.name,last_seen_at=max(recent_sources.last_seen_at,excluded.last_seen_at)
                 """) { statement in
-                bind(identifier, at: 1, to: statement)
+                bind(normalized, at: 1, to: statement)
                 bind(notification.sourceAppName, at: 2, to: statement)
                 sqlite3_bind_double(statement, 3, notification.originalDate.timeIntervalSince1970)
             }
@@ -125,7 +125,7 @@ actor LocalStore {
     func recentSources(limit: Int = 50) throws -> [RecentNotificationSource] {
         guard let db else { throw LocalStoreError.sqlite("Database is closed") }
         var raw: OpaquePointer?
-        let sql = "SELECT identifier,name,last_seen_at FROM recent_sources ORDER BY last_seen_at DESC LIMIT ?"
+        let sql = "SELECT lower(identifier),name,max(last_seen_at) FROM recent_sources GROUP BY lower(identifier) ORDER BY max(last_seen_at) DESC LIMIT ?"
         guard sqlite3_prepare_v2(db, sql, -1, &raw, nil) == SQLITE_OK, let statement = raw else { throw lastError() }
         defer { sqlite3_finalize(statement) }
         sqlite3_bind_int(statement, 1, Int32(limit))
@@ -170,6 +170,14 @@ actor LocalStore {
 
     func removePending(id: UUID) throws {
         try statement("DELETE FROM pending_notifications WHERE id=?") { bind(id.uuidString, at: 1, to: $0) }
+    }
+
+    func captureSnapshot() throws -> Set<String>? {
+        try decodeSetting(key: "notification_snapshot_v1")
+    }
+
+    func saveCaptureSnapshot(_ signatures: Set<String>) throws {
+        try encodeSetting(key: "notification_snapshot_v1", value: signatures)
     }
 
     func syncCursor() throws -> Int64 {

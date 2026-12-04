@@ -13,14 +13,14 @@ struct RulesSettingsView: View {
 
     /// Selected apps, including ones not found in the scanned folders.
     private var selectedApps: [CatalogApp] {
-        model.rules.appBundleIDs
-            .map { id in model.catalog.first { $0.bundleID == id } ?? CatalogApp.resolve(bundleID: id) }
+        Set(model.rules.appBundleIDs.map { $0.lowercased() })
+            .map { id in model.catalog.first { $0.bundleID.lowercased() == id.lowercased() } ?? CatalogApp.resolve(bundleID: id) }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     private var keywordApps: [CatalogApp] {
         model.rules.keywordAppBundleIDs
-            .map { id in model.catalog.first { $0.bundleID == id } ?? CatalogApp.resolve(bundleID: id) }
+            .map { id in model.catalog.first { $0.bundleID.lowercased() == id.lowercased() } ?? CatalogApp.resolve(bundleID: id) }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
@@ -173,7 +173,7 @@ struct RulesSettingsView: View {
                 guard let pendingAppRemoval else { return }
                 switch pendingAppRemoval {
                 case .appFilter(let bundleID):
-                    model.rules.appBundleIDs.remove(bundleID)
+                    model.rules.appBundleIDs = model.rules.appBundleIDs.filter { $0.lowercased() != bundleID.lowercased() }
                     selectedAppID = nil
                 case .keywordFilter(let bundleID):
                     model.rules.removeKeywordApp(bundleID: bundleID)
@@ -281,9 +281,9 @@ struct RulesSettingsView: View {
 
     private var keywordAppSelectionBinding: Binding<Set<String>> {
         Binding(
-            get: { model.rules.keywordAppBundleIDs },
+            get: { Set(model.rules.keywordAppBundleIDs.map { $0.lowercased() }) },
             set: { selectedIDs in
-                let currentIDs = model.rules.keywordAppBundleIDs
+                let currentIDs = Set(model.rules.keywordAppBundleIDs.map { $0.lowercased() })
                 for bundleID in currentIDs.subtracting(selectedIDs) {
                     model.rules.removeKeywordApp(bundleID: bundleID)
                 }
@@ -386,7 +386,9 @@ private struct AppPickerView: View {
     @State private var search = ""
 
     private var filteredApps: [CatalogApp] {
-        search.isEmpty ? model.catalog : model.catalog.filter {
+        let recentIDs = Set(model.recentSources.map { $0.identifier.lowercased() })
+        let apps = model.catalog.filter { !recentIDs.contains($0.bundleID.lowercased()) }
+        return search.isEmpty ? apps : apps.filter {
             $0.name.localizedCaseInsensitiveContains(search) || $0.bundleID.localizedCaseInsensitiveContains(search)
         }
     }
@@ -464,16 +466,16 @@ private struct AppPickerView: View {
 
     private func binding(for bundleID: String) -> Binding<Bool> {
         Binding(
-            get: { selectedBundleIDs.contains(bundleID) },
+            get: { selectedBundleIDs.contains { $0.lowercased() == bundleID.lowercased() } },
             set: { selected in
-                var ids = selectedBundleIDs
+                var ids = Set(selectedBundleIDs.map { $0.lowercased() })
                 if selected {
-                    let isNew = ids.insert(bundleID).inserted
+                    let isNew = ids.insert(bundleID.lowercased()).inserted
                     selectedBundleIDs = ids
                     if isNew { onAppAdded?(bundleID) }
                     return
                 }
-                ids.remove(bundleID)
+                ids.remove(bundleID.lowercased())
                 selectedBundleIDs = ids
             }
         )

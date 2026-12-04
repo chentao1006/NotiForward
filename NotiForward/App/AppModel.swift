@@ -104,44 +104,48 @@ final class AppModel: ObservableObject {
             defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
             do {
                 let reader = try NotificationDatabaseReader(folder: folder)
-                let recentRecords = try await reader.recentRecords()
-                try await store.recordRecentSources(from: recentRecords)
+                // rec_id is an INTEGER PRIMARY KEY, not an AUTOINCREMENT sequence.
+                // Notification Center can delete the newest rows and reuse their numbers.
+                // Compare persisted content signatures instead of a numeric high-water mark.
+                let initialRecords = try await reader.recentRecords(limit: Int(Int32.max))
+                try await store.recordRecentSources(from: initialRecords)
                 recentSources = try await store.recentSources()
-                var cursor = try await store.syncCursor()
-                let maximum = try await reader.maximumRecordID()
-                if cursor == 0 || cursor > maximum {
-                    cursor = maximum
-                    try await store.saveSyncCursor(cursor)
+                var seen: Set<String>
+                if let saved = try await store.captureSnapshot() {
+                    seen = saved
+                } else {
+                    // First launch / upgrade establishes a baseline without replaying history.
+                    seen = Set(initialRecords.map(\.captureSignature))
+                    try await store.saveCaptureSnapshot(seen)
                 }
                 captureStatus = .running
-                Log.capture.info("Capturing from record #\(cursor)")
+                Log.capture.info("Capturing with \(seen.count) known notification(s)")
                 let monitor = DatabaseChangeMonitor(databasePath: reader.databasePath)
                 defer { monitor.stop() }
                 while !Task.isCancelled {
-                    if isPaused {
-                        // Notifications that arrive while paused are skipped, not forwarded on resume.
-                        let latest = try await reader.maximumRecordID()
-                        if latest != cursor {
-                            cursor = latest
-                            try await store.saveSyncCursor(cursor)
-                        }
-                    } else {
-                        let records = try await reader.records(after: cursor)
-                        if !records.isEmpty { Log.capture.debug("Read \(records.count) new record(s) after #\(cursor)") }
-                        if !records.isEmpty {
-                            try await store.recordRecentSources(from: records)
-                            recentSources = try await store.recentSources()
-                        }
-                        for notification in records {
-                            _ = try await coordinator.receive(notification)
-                            cursor = max(cursor, notification.databaseID)
-                        }
-                        if !records.isEmpty { try await store.saveSyncCursor(cursor) }
-                        await deliverPending(coordinator)
+                    let records = try await reader.recentRecords(limit: Int(Int32.max)).reversed()
+                    let snapshot = Set(records.map(\.captureSignature))
+                    let changed = records.filter { !seen.contains($0.captureSignature) }
+                    if !changed.isEmpty {
+                        Log.capture.info("Read \(changed.count) new or updated notification(s)")
+                        try await store.recordRecentSources(from: changed)
+                        recentSources = try await store.recentSources()
                     }
+                    if !isPaused {
+                        for notification in changed {
+                            _ = try await coordinator.receive(notification)
+                        }
+                    }
+                    // Persist before delivery, so reopening cannot enqueue already sent records.
+                    // Paused notifications are also acknowledged and skipped on resume.
+                    if snapshot != seen {
+                        try await store.saveCaptureSnapshot(snapshot)
+                        seen = snapshot
+                    }
+                    if !isPaused { await deliverPending(coordinator) }
                     // Sleep until Notification Center writes its database. The timeout is only a
-                    // safety net, shorter while a failed delivery is waiting to be retried.
-                    await monitor.waitForChange(timeout: deliveryError == nil ? 60 : 5)
+                    // safety net for missed file events and delivery retries.
+                    await monitor.waitForChange(timeout: 5)
                     // Notification Center writes several times per notification; let it settle.
                     try? await Task.sleep(nanoseconds: 150_000_000)
                 }

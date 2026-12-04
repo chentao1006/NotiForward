@@ -74,7 +74,9 @@ actor NotificationDatabaseReader {
         sqlite3_bind_int64(statement, 1, cursor)
         sqlite3_bind_int(statement, 2, Int32(limit))
         var result: [CapturedNotification] = []
-        while sqlite3_step(statement) == SQLITE_ROW {
+        var step = sqlite3_step(statement)
+        while step == SQLITE_ROW {
+            defer { step = sqlite3_step(statement) }
             let recordID = sqlite3_column_int64(statement, 0)
             let bundleID = string(statement, 1)
             guard let data = blob(statement, 3) else { continue }
@@ -94,6 +96,7 @@ actor NotificationDatabaseReader {
                 openURL: openURL(bundleID: bundleID)
             ))
         }
+        guard step == SQLITE_DONE else { throw error() }
         return result
     }
 
@@ -107,7 +110,9 @@ actor NotificationDatabaseReader {
         defer { sqlite3_finalize(statement) }
         sqlite3_bind_int(statement, 1, Int32(limit))
         var result: [CapturedNotification] = []
-        while sqlite3_step(statement) == SQLITE_ROW {
+        var step = sqlite3_step(statement)
+        while step == SQLITE_ROW {
+            defer { step = sqlite3_step(statement) }
             let recordID = sqlite3_column_int64(statement, 0)
             let bundleID = string(statement, 1)
             guard let data = blob(statement, 3) else { continue }
@@ -127,6 +132,7 @@ actor NotificationDatabaseReader {
                 openURL: openURL(bundleID: bundleID)
             ))
         }
+        guard step == SQLITE_DONE else { throw error() }
         return result
     }
 

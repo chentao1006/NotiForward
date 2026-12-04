@@ -181,3 +181,63 @@ import Testing
         #expect(migrated.rules.map(\.mode) == [.allowed, .allowed])
     }
 }
+
+@Suite struct CaptureIdentityTests {
+    private func record(id: UUID = UUID(), number: Int64 = 1, body: String = "为什么") -> CapturedNotification {
+        CapturedNotification(id: id, databaseID: number, sourceBundleID: "ru.keepcoder.telegram",
+                             sourceAppName: "Telegram", title: "金豆", subtitle: "", body: body,
+                             originalDate: Date(timeIntervalSince1970: 1_790_000_000), capturedDate: Date())
+    }
+
+    @Test func reusedAndLowerRecordNumbersAreNewNotifications() {
+        let old = record(number: 7573)
+        let reused = record(number: 7573)
+        let lower = record(number: 7567)
+        let seen: Set<String> = [old.captureSignature]
+        #expect(!seen.contains(reused.captureSignature))
+        #expect(!seen.contains(lower.captureSignature))
+    }
+
+    @Test func rereadIsStableButContentUpdateIsNew() {
+        let id = UUID()
+        #expect(record(id: id).captureSignature == record(id: id).captureSignature)
+        #expect(record(id: id).captureSignature != record(id: id, body: "新消息").captureSignature)
+    }
+
+    @Test func screenshotRulesAllowChineseNotificationAndDeduplicateApps() throws {
+        let data = Data("""
+        {"appMode":"onlyAllowed","appBundleIDs":["ru.keepcoder.Telegram","ru.keepcoder.telegram"],"appKeywordRules":{"ru.keepcoder.telegram":{"enabled":true,"keywords":["test","started"],"mode":"blocked"}}}
+        """.utf8)
+        let rules = try JSONDecoder.notiForward.decode(RuleConfiguration.self, from: data)
+        #expect(rules.appBundleIDs == ["ru.keepcoder.telegram"])
+        #expect(RuleEngine.evaluate(record(), rules: rules) == .forward)
+    }
+
+    @Test func recentSourceAliasesMergeAndOlderHistoryCannotMoveLastSeenBackwards() async throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = try LocalStore(databaseURL: dir.appendingPathComponent("store.sqlite"))
+        let newer = record()
+        let older = CapturedNotification(id: UUID(), databaseID: 0, sourceBundleID: "ru.keepcoder.Telegram",
+                                         sourceAppName: "Telegram", title: "", subtitle: "", body: "",
+                                         originalDate: newer.originalDate.addingTimeInterval(-3600), capturedDate: Date())
+        try await store.recordRecentSources(from: [newer, older])
+        let sources = try await store.recentSources()
+        #expect(sources.count == 1)
+        #expect(sources.first?.lastSeenAt == newer.originalDate)
+    }
+
+    @Test func snapshotSurvivesReopeningAndDistinguishesEmptyBaseline() async throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("store.sqlite")
+        let store = try LocalStore(databaseURL: url)
+        #expect(try await store.captureSnapshot() == nil)
+        try await store.saveCaptureSnapshot([])
+        #expect(try await store.captureSnapshot() == [])
+        let signatures: Set<String> = [record().captureSignature]
+        try await store.saveCaptureSnapshot(signatures)
+        let reopened = try LocalStore(databaseURL: url)
+        #expect(try await reopened.captureSnapshot() == signatures)
+    }
+}

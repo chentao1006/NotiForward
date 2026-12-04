@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 enum AppFilterMode: String, Codable, CaseIterable, Sendable {
     case allExceptBlocked
@@ -119,7 +120,7 @@ struct RuleConfiguration: Codable, Equatable, Sendable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         appMode = try container.decodeIfPresent(AppFilterMode.self, forKey: .appMode) ?? .allExceptBlocked
-        appBundleIDs = try container.decodeIfPresent(Set<String>.self, forKey: .appBundleIDs) ?? []
+        appBundleIDs = Set((try container.decodeIfPresent(Set<String>.self, forKey: .appBundleIDs) ?? []).map { $0.lowercased() })
         if let configuration = try container.decodeIfPresent(KeywordFilterConfiguration.self, forKey: .defaultKeywordConfiguration) {
             defaultKeywordConfiguration = configuration
         } else {
@@ -569,6 +570,16 @@ struct CapturedNotification: Codable, Identifiable, Hashable, Sendable {
     let capturedDate: Date
     /// URL opened when the push is tapped on iPhone, built from the Mac app's URL scheme.
     var openURL: String? = nil
+}
+
+/// Stable across reads and record-number reuse, but changes when a notification is updated.
+extension CapturedNotification {
+    var captureSignature: String {
+        let fields = [id.uuidString, sourceBundleID.lowercased(),
+                      String(originalDate.timeIntervalSince1970), title, subtitle, body]
+        let data = try! JSONEncoder().encode(fields)
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
 }
 
 struct RecentNotificationSource: Identifiable, Hashable, Sendable {

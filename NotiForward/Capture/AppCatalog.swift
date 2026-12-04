@@ -55,7 +55,7 @@ enum AppCatalog {
             ) else { continue }
             for case let url as URL in enumerator where url.pathExtension == "app" {
                 guard let id = Bundle(url: url)?.bundleIdentifier else { continue }
-                byID[id] = CatalogApp(bundleID: id, url: url)
+                byID[id.lowercased()] = CatalogApp(bundleID: id, url: url)
             }
         }
         return byID.values.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
