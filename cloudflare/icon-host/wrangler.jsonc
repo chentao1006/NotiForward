@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "notiforward-icons",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "r2_buckets": [
+    {
+      "binding": "ICONS",
+      "bucket_name": "notiforward-icons"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "UPLOAD_LIMITER",
+      "namespace_id": "10620261211",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    }
+  ]
+}

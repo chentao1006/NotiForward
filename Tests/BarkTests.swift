@@ -151,6 +151,7 @@ import Testing
 /// Serves canned responses and records requests for `BarkClient`.
 final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var response: (status: Int, body: String) = (200, #"{"code":200,"message":"success"}"#)
+    nonisolated(unsafe) static var searchBody: String?
     nonisolated(unsafe) static var lookupBody: String?
     nonisolated(unsafe) static var lastRequest: URLRequest?
     nonisolated(unsafe) static var lastBody: [String: Any] = [:]
@@ -172,7 +173,7 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
             stream.close()
             Self.lastBody = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         }
-        let body = request.url?.host == "itunes.apple.com" ? (Self.lookupBody ?? #"{"results":[]}"#) : Self.response.body
+        let body = request.url?.host == "itunes.apple.com" ? ((request.url?.path == "/search" ? Self.searchBody : Self.lookupBody) ?? #"{"results":[]}"#) : Self.response.body
         let http = HTTPURLResponse(url: request.url!, statusCode: Self.response.status, httpVersion: nil, headerFields: nil)!
         client?.urlProtocol(self, didReceive: http, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(body.utf8))
@@ -218,7 +219,18 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
         let sessionConfiguration = URLSessionConfiguration.ephemeral
         sessionConfiguration.protocolClasses = [StubURLProtocol.self]
         let session = URLSession(configuration: sessionConfiguration)
-        let sender = ClientSender(session: session, iconLookup: AppIconLookup(session: session))
+        let iconSessionConfiguration = URLSessionConfiguration.ephemeral
+        iconSessionConfiguration.protocolClasses = [IconHostingStub.self]
+        IconHostingStub.requests = []
+        IconHostingStub.headStatus = 404
+        IconHostingStub.headTimesOut = false
+        IconHostingStub.invalidETag = false
+        IconHostingStub.uploadStatus = 200
+        IconHostingStub.publicStatus = 200
+        IconHostingStub.corruptDownload = false
+        let hosting = AppIconHosting(session: URLSession(configuration: iconSessionConfiguration),
+                                     image: { _ in Data([1, 2, 3]) }, cacheURL: nil)
+        let sender = ClientSender(session: session, iconHosting: hosting)
         let notification = CapturedNotification(
             id: UUID(), databaseID: 1, sourceBundleID: "com.example.chat", sourceAppName: "Chat",
             title: "Title", subtitle: "", body: "Body", originalDate: Date(), capturedDate: Date()
@@ -226,12 +238,39 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
         var bark = configuration
 
         try await sender.send(notification, to: .bark(bark))
-        #expect(StubURLProtocol.lastBody["icon"] as? String == "https://example.com/icon.png")
+        #expect((StubURLProtocol.lastBody["icon"] as? String)?.hasPrefix(AppIconHosting.serviceURL + "/icons/") == true)
+        #expect(IconHostingStub.requests.count == 3)
 
         bark.showsAppIcon = false
         try await sender.send(notification, to: .bark(bark))
         #expect(StubURLProtocol.lastBody["icon"] == nil)
+        #expect(IconHostingStub.requests.count == 3)
         StubURLProtocol.lookupBody = nil
+    }
+
+    @Test func resolvesUnmappedDesktopAppByNameAndCachesResult() async {
+        StubURLProtocol.response = (200, "")
+        StubURLProtocol.lookupBody = #"{"results":[]}"#
+        StubURLProtocol.searchBody = #"{"results":[{"trackName":"Unrelated","artworkUrl512":"https://example.com/wrong.png"},{"trackName":"Example Chat","bundleId":"net.mobile.chat","artworkUrl512":"https://example.com/chat.png"}]}"#
+        defer { StubURLProtocol.lookupBody = nil; StubURLProtocol.searchBody = nil }
+        let lookup = AppIconLookup(session: client.session)
+        #expect(await lookup.iconURL(for: "org.desktop.chat", appName: "Example Chat") == "https://example.com/chat.png")
+        #expect(StubURLProtocol.lastRequest?.url?.path == "/search")
+        StubURLProtocol.searchBody = nil
+        #expect(await lookup.iconURL(for: "org.desktop.chat", appName: "Example Chat") == "https://example.com/chat.png")
+    }
+
+    @Test func rejectsUnrelatedAndAmbiguousSearchResultsAndRetriesMissingIcons() async {
+        StubURLProtocol.response = (200, "")
+        StubURLProtocol.lookupBody = nil
+        StubURLProtocol.searchBody = #"{"results":[{"trackName":"Other","artworkUrl512":"https://example.com/wrong.png"}]}"#
+        defer { StubURLProtocol.lookupBody = nil; StubURLProtocol.searchBody = nil }
+        let lookup = AppIconLookup(session: client.session)
+        #expect(await lookup.iconURL(for: "org.desktop.chat", appName: "Chat") == nil)
+        StubURLProtocol.searchBody = #"{"results":[{"trackName":"Chat","artworkUrl512":"https://example.com/one.png"},{"trackName":"Chat","artworkUrl512":"https://example.com/two.png"}]}"#
+        #expect(await lookup.iconURL(for: "org.desktop.chat", appName: "Chat") == nil)
+        StubURLProtocol.searchBody = #"{"results":[{"trackName":"Chat","artworkUrl512":"https://example.com/correct.png"}]}"#
+        #expect(await lookup.iconURL(for: "org.desktop.chat", appName: "Chat") == "https://example.com/correct.png")
     }
 
     @Test func registersDeviceTokenForKey() async throws {
@@ -299,5 +338,192 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
         #expect(throws: (any Error).self) { try ExternalClient().request(configuration: c, title: "T", body: "B") }
         c.webhook = WebhookOptions(method: "POST", headers: #"{"Authorization":12}"#)
         #expect(!c.isConfigured)
+    }
+}
+
+final class IconHostingStub: URLProtocol, @unchecked Sendable {
+    nonisolated(unsafe) static var png = Data([1, 2, 3])
+    nonisolated(unsafe) static var requests: [URLRequest] = []
+    nonisolated(unsafe) static var headStatus = 404
+    nonisolated(unsafe) static var headTimesOut = false
+    nonisolated(unsafe) static var invalidETag = false
+    nonisolated(unsafe) static var uploadStatus = 200
+    nonisolated(unsafe) static var publicStatus = 200
+    nonisolated(unsafe) static var corruptDownload = false
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        Self.requests.append(request)
+        let upload = request.httpMethod == "PUT"
+        if request.httpMethod == "HEAD" {
+            if Self.headTimesOut {
+                client?.urlProtocol(self, didFailWithError: URLError(.timedOut))
+                return
+            }
+            let hash = Self.invalidETag ? "wrong" : request.url!.deletingPathExtension().lastPathComponent
+            let response = HTTPURLResponse(url: request.url!, statusCode: Self.headStatus, httpVersion: nil,
+                                           headerFields: ["ETag": "\"\(hash)\"", "Content-Type": "image/png"])!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocolDidFinishLoading(self)
+            return
+        }
+        let response = HTTPURLResponse(url: request.url!, statusCode: upload ? Self.uploadStatus : Self.publicStatus,
+                                       httpVersion: nil, headerFields: nil)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        let data = upload ? Data(#"{"url":"https://attacker.example/wrong.png"}"#.utf8)
+            : (Self.corruptDownload ? Data("wrong".utf8) : Self.png)
+        client?.urlProtocol(self, didLoad: data)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}
+
+extension BarkClientTests {
+    private func host(cacheURL: URL? = nil, now: @escaping @Sendable () -> Date = { Date() },
+                      image: @escaping @Sendable (String) async -> Data? = { _ in Data([1, 2, 3]) }) -> AppIconHosting {
+        IconHostingStub.requests = []
+        IconHostingStub.headStatus = 404
+        IconHostingStub.headTimesOut = false
+        IconHostingStub.invalidETag = false
+        IconHostingStub.uploadStatus = 200
+        IconHostingStub.publicStatus = 200
+        IconHostingStub.corruptDownload = false
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [IconHostingStub.self]
+        return AppIconHosting(session: URLSession(configuration: configuration), image: image,
+                              now: now, cacheURL: cacheURL)
+    }
+
+    @Test func uploadsByContentHashVerifiesAnonymousDownloadAndCoalescesRequests() async throws {
+        let hosting = host()
+        async let first = hosting.iconURL(for: "app.one", endpoint: "https://icons.example")
+        async let second = hosting.iconURL(for: "app.two", endpoint: "https://icons.example/")
+        let (a, b) = try await (first, second)
+        #expect(a == b)
+        #expect(a.hasPrefix("https://icons.example/icons/"))
+        #expect(a.hasSuffix(".png"))
+        #expect(!a.contains("app.one"))
+        #expect(IconHostingStub.requests.map(\.httpMethod) == ["HEAD", "PUT", "GET"])
+        #expect(IconHostingStub.requests.first?.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(IconHostingStub.requests.last?.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(try await hosting.iconURL(for: "app.one", endpoint: "https://icons.example") == a)
+        #expect(IconHostingStub.requests.count == 3)
+    }
+
+    @Test func cacheSurvivesRestartButRefreshesAfterExpiryAndSeparatesHosts() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("cache.json")
+        let hosting = host(cacheURL: url, now: { Date(timeIntervalSince1970: 100) })
+        let original = try await hosting.iconURL(for: "app", endpoint: "https://icons.example")
+        let restored = host(cacheURL: url, now: { Date(timeIntervalSince1970: 101) })
+        #expect(try await restored.iconURL(for: "app", endpoint: "https://icons.example") == original)
+        #expect(IconHostingStub.requests.isEmpty)
+        _ = try await restored.iconURL(for: "app", endpoint: "https://other.example")
+        #expect(IconHostingStub.requests.count == 3)
+        let expired = host(cacheURL: url, now: { Date(timeIntervalSince1970: 100_000) })
+        IconHostingStub.headStatus = 200
+        _ = try await expired.iconURL(for: "app", endpoint: "https://icons.example")
+        #expect(IconHostingStub.requests.map(\.httpMethod) == ["HEAD"])
+    }
+
+    @Test(arguments: [404, 503])
+    func iconServiceFailuresDoNotBlockNotificationDelivery(status: Int) async throws {
+        let hosting = host()
+        IconHostingStub.headStatus = status
+        IconHostingStub.uploadStatus = 500
+        StubURLProtocol.response = (200, #"{"code":200}"#)
+        let sender = ClientSender(session: client.session, iconHosting: hosting)
+        let notification = CapturedNotification(
+            id: UUID(), databaseID: 1, sourceBundleID: "com.example.chat", sourceAppName: "Chat",
+            title: "Title", subtitle: "", body: "Body", originalDate: Date(), capturedDate: Date())
+        try await sender.send(notification, to: .bark(configuration))
+        #expect(StubURLProtocol.lastRequest?.url?.path == "/push")
+        #expect(StubURLProtocol.lastBody["body"] as? String == "Body")
+        #expect(StubURLProtocol.lastBody["icon"] == nil)
+
+        // Delivery errors still reach the UI; only optional icon errors are suppressed.
+        StubURLProtocol.response = (500, #"{"code":500,"message":"delivery failed"}"#)
+        await #expect(throws: BarkError.self) {
+            try await sender.send(notification, to: .bark(configuration))
+        }
+    }
+
+    @Test func anotherUserReusesExistingRemoteIconWithoutUploadingOrDownloading() async throws {
+        let firstUser = host()
+        let published = try await firstUser.iconURL(for: "app", endpoint: "https://icons.example")
+        #expect(IconHostingStub.requests.map(\.httpMethod) == ["HEAD", "PUT", "GET"])
+        // A separate instance with no disk cache represents a new installation/user.
+        let secondUser = host()
+        IconHostingStub.headStatus = 200
+        async let a = secondUser.iconURL(for: "app", endpoint: "https://icons.example")
+        async let b = secondUser.iconURL(for: "app", endpoint: "https://icons.example")
+        let (first, second) = try await (a, b)
+        #expect(first == published)
+        #expect(second == published)
+        #expect(IconHostingStub.requests.map(\.httpMethod) == ["HEAD"])
+        #expect(IconHostingStub.requests.first?.httpBody == nil)
+    }
+
+    @Test(arguments: [403, 429, 500, 503])
+    func failedExistenceChecksNeverTriggerUploads(status: Int) async {
+        let hosting = host()
+        IconHostingStub.headStatus = status
+        await #expect(throws: IconHostingError.self) {
+            try await hosting.iconURL(for: "app", endpoint: "https://icons.example")
+        }
+        #expect(IconHostingStub.requests.map(\.httpMethod) == ["HEAD"])
+    }
+
+    @Test func timeoutAndInvalidMetadataNeverTriggerUploadsAndRemainRetryable() async throws {
+        let hosting = host()
+        IconHostingStub.headTimesOut = true
+        await #expect(throws: URLError.self) {
+            try await hosting.iconURL(for: "app", endpoint: "https://icons.example")
+        }
+        IconHostingStub.headTimesOut = false
+        IconHostingStub.headStatus = 200
+        IconHostingStub.invalidETag = true
+        await #expect(throws: IconHostingError.self) {
+            try await hosting.iconURL(for: "app", endpoint: "https://icons.example")
+        }
+        IconHostingStub.invalidETag = false
+        _ = try await hosting.iconURL(for: "app", endpoint: "https://icons.example")
+        #expect(IconHostingStub.requests.map(\.httpMethod) == ["HEAD", "HEAD", "HEAD"])
+    }
+
+    @Test func uploadFailuresAndInvalidDownloadsAreNotCached() async throws {
+        let hosting = host()
+        IconHostingStub.uploadStatus = 401
+        await #expect(throws: IconHostingError.self) {
+            try await hosting.iconURL(for: "app", endpoint: "https://icons.example")
+        }
+        IconHostingStub.uploadStatus = 200
+        IconHostingStub.corruptDownload = true
+        await #expect(throws: IconHostingError.self) {
+            try await hosting.iconURL(for: "app", endpoint: "https://icons.example")
+        }
+        IconHostingStub.corruptDownload = false
+        #expect(try await hosting.iconURL(for: "app", endpoint: "https://icons.example") != "")
+        #expect(IconHostingStub.requests.filter { $0.httpMethod == "PUT" }.count == 3)
+    }
+
+    @Test func missingLocalIconDoesNotUploadAndOldSettingsRemainCompatible() async throws {
+        let hosting = host(image: { _ in nil })
+        await #expect(throws: IconHostingError.self) {
+            try await hosting.iconURL(for: "missing.app", endpoint: "https://icons.example")
+        }
+        #expect(IconHostingStub.requests.isEmpty)
+        let old = try JSONDecoder().decode(BarkConfiguration.self, from: Data("{}".utf8))
+        let legacy = try JSONDecoder().decode(BarkConfiguration.self, from: Data(#"{"iconHostingURL":"https://old.example"}"#.utf8))
+        #expect(legacy.showsAppIcon == old.showsAppIcon)
+        let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(legacy)) as? [String: Any]
+        #expect(encoded?["iconHostingURL"] == nil)
+    }
+
+    @Test(arguments: ["http://icons.example", "https://user:secret@icons.example", "https://icons.example/path", "https://icons.example?token=secret", "https://icons.example#fragment"])
+    func rejectsUnsafeEndpoints(_ value: String) {
+        #expect(throws: IconHostingError.self) { try AppIconHosting.endpoint(value) }
     }
 }

@@ -167,7 +167,6 @@ final class AppModel: ObservableObject {
             if try await coordinator.flush() > 0 {
                 lastForwardedAt = Date()
                 deliveryError = nil
-                AnalyticsManager.shared.track("notification_forwarded")
             }
         } catch is DeliverySafetyError {
             pauseForSafety(until: Date().addingTimeInterval(300))

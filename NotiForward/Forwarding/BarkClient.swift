@@ -139,7 +139,7 @@ struct BarkClient: Sendable {
 
 struct ClientSender: Sendable {
     var session: URLSession = .shared
-    var iconLookup: AppIconLookup = .shared
+    var iconHosting: AppIconHosting = .shared
 
     func send(_ notification: CapturedNotification, to client: ClientConfiguration) async throws {
         guard client.acceptsSource(notification) else {
@@ -150,7 +150,11 @@ struct ClientSender: Sendable {
         case .bark(let configuration):
             var message = BarkMessage(notification, configuration: configuration)
             if configuration.showsAppIcon {
-                message.icon = await iconLookup.iconURL(for: notification.sourceBundleID)
+                do {
+                    message.icon = try await iconHosting.iconURL(for: notification.sourceBundleID)
+                } catch {
+                    Log.forward.error("Icon unavailable for \(notification.sourceBundleID, privacy: .public): \(String(describing: error), privacy: .public)")
+                }
             }
             try await BarkClient(session: session).send(
                 message, configuration: configuration)

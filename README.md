@@ -119,7 +119,7 @@ Suggested review notes:
 - There is no account, advertising, or cross-app tracking. Aptabase receives anonymous product-interaction events and standard technical context, but never notification content, client credentials, app bundle identifiers, or rule keywords.
 - Rules run on the Mac; only notifications that pass them are sent.
 - Forwarded text goes to the services and endpoints configured for each client. Those services handle onward delivery; self-hosted endpoints are available where supported.
-- App icons are looked up by bundle ID on Apple's App Store lookup service; no notification content is sent there.
+- Bark automatically uses real local macOS icons through the built-in icon service. Users only need the **Show app icons** switch; no storage URL or token is required. Only rendered icons are uploaded and made public, never notification content or app identifiers. Disabling the switch stops icon uploads. [Service implementation](cloudflare/icon-host/README.md).
 - Settings, client credentials, recent notification source names and identifiers, and the outgoing queue live in the app's sandbox container. Recent sources never contain notification titles or bodies.
 
 See the full [privacy policy](https://notiforward.ct106.com/privacy.html).

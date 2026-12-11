@@ -11,3 +11,8 @@ xcuserdata/
 dist/
 *.log
 Sparkle/
+
+# Cloudflare local state and secrets
+cloudflare/**/node_modules/
+cloudflare/**/.wrangler/
+cloudflare/**/.dev.vars*
