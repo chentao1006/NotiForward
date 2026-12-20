@@ -28,6 +28,7 @@
                 <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge app-store-nav" target="_blank" rel="noopener">
                     <img data-app-store-badge src="assets/app-store/download-on-app-store-zh.svg" alt="从 App Store 下载知会">
                 </a>
+                <a href="/guides/zh-hans/" class="guides-nav" data-i18n="nav_guides">使用指南</a>
                 <button id="lang-toggle" class="btn-lang" type="button">EN</button>
             </div>
         </div>
@@ -176,7 +177,7 @@
                 page_title: "知会 NotiForward - 把 Mac 通知同时转发到多台设备",
                 app_name: "知会",
                 clients_title: "支持的客户端", clients_subtitle: "选择你常用的服务，或通过 Webhook 接入自己的系统。",
-                nav_clients: "客户端", nav_features: "特性", nav_how: "使用", nav_privacy: "隐私",
+                nav_guides: "使用指南", nav_clients: "客户端", nav_features: "特性", nav_how: "使用", nav_privacy: "隐私",
                 app_store_badge: "assets/app-store/download-on-app-store-zh.svg",
                 app_store_alt: "从 App Store 下载知会",
                 hero_badge: "macOS 12+ · 支持多种通知客户端",
@@ -207,7 +208,7 @@
                 page_title: "NotiForward - Mac notifications on all your devices",
                 app_name: "NotiForward",
                 clients_title: "Supported clients", clients_subtitle: "Choose your preferred services, or connect your own system with a webhook.",
-                nav_clients: "Clients", nav_features: "Features", nav_how: "Get Started", nav_privacy: "Privacy",
+                nav_guides: "Guides", nav_clients: "Clients", nav_features: "Features", nav_how: "Get Started", nav_privacy: "Privacy",
                 app_store_badge: "assets/app-store/download-on-app-store-en.svg",
                 app_store_alt: "Download NotiForward on the App Store",
                 hero_badge: "macOS 12+ · Multiple notification clients",
@@ -249,6 +250,7 @@
                 img.src = strings.app_store_badge;
                 img.alt = strings.app_store_alt;
             });
+            document.querySelector(".guides-nav").href = lang === "zh" ? "/guides/zh-hans/" : "/guides/en/";
             toggle.textContent = lang === "zh" ? "EN" : "中文";
             try { localStorage.setItem("lang", lang); } catch (e) {}
         }
