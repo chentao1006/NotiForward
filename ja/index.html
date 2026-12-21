@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotiForward｜Mac の通知をほかのデバイスに転送</title>
+    <meta name="description" content="選んだ Mac の通知を Bark、Telegram、ntfy などへ転送。クライアントごとに設定してテストでき、アプリやキーワードによるルールは Mac 上で処理されます。">
+    <link rel="icon" href="/icon_1024.png">
+    <link rel="stylesheet" href="/index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script async defer src="https://buttons.github.io/buttons.js"></script>
+<style>.nav-links > .btn-lang { display: inline-flex !important; white-space: nowrap; }</style>
+    <link rel="canonical" href="https://notiforward.ct106.com/ja/">
+    <link rel="alternate" hreflang="en" href="https://notiforward.ct106.com/en/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://notiforward.ct106.com/">
+    <link rel="alternate" hreflang="zh-Hant" href="https://notiforward.ct106.com/zh-hant/">
+    <link rel="alternate" hreflang="ja" href="https://notiforward.ct106.com/ja/">
+    <link rel="alternate" hreflang="ko" href="https://notiforward.ct106.com/ko/">
+    <link rel="alternate" hreflang="de" href="https://notiforward.ct106.com/de/">
+    <link rel="alternate" hreflang="es" href="https://notiforward.ct106.com/es/">
+    <link rel="alternate" hreflang="fr" href="https://notiforward.ct106.com/fr/">
+    <link rel="alternate" hreflang="it" href="https://notiforward.ct106.com/it/">
+    <link rel="alternate" hreflang="pt-BR" href="https://notiforward.ct106.com/pt-br/">
+    <link rel="alternate" hreflang="x-default" href="https://notiforward.ct106.com/">
+<style>.site-language { position:relative; display:inline-block; flex:none; }
+.site-language summary { display:inline-flex !important; align-items:center; gap:.35em; cursor:pointer; white-space:nowrap; list-style:none; }
+.site-language summary::-webkit-details-marker { display:none; }
+.site-language[open] ul { position:absolute; top:calc(100% + .4rem); right:0; z-index:30; width:max-content; min-width:10rem; max-width:calc(100vw - 2rem); max-height:min(70vh,32rem); overflow:auto; margin:0; padding:.4rem; list-style:none; background:#161c26; color:#fff; border:1px solid #586175; box-shadow:0 .5rem 2rem #0005; border-radius:.65rem; }
+.site-language li > a { display:block !important; margin:0; padding:.35rem .65rem; color:#fff !important; border-radius:.35rem; text-decoration:none; }
+.site-language li > a:hover,.site-language li > a:focus-visible,.site-language a[aria-current="true"] { background:#334661; }
+@media (max-width: 420px) {
+  .navbar .nav-links > a.app-store-nav { display:none; }
+}
+@media (max-width: 860px) {
+  .navbar .site-language { position:static; }
+  .navbar .site-language[open] ul { right:1rem; top:calc(100% + .35rem); }
+}
+</style>
+<script id="homepage-language">
+(() => {
+  const paths = {"en": "/en/", "zh": "/zh-hans/", "zh-hant": "/zh-hant/", "ja": "/ja/", "ko": "/ko/", "de": "/de/", "es": "/es/", "fr": "/fr/", "it": "/it/", "pt-br": "/pt-br/"};
+  const key = "lang";
+  function supported(value) {
+    const lang = (value || "").trim().toLowerCase().replace(/_/g, "-");
+    if (lang === "zh-hant" || /^zh-(?:hant(?:-|$)|tw$|hk$|mo$)/.test(lang)) return "zh-hant";
+    if (lang === "zh" || /^zh-(?:hans(?:-|$)|cn$|sg$)/.test(lang)) return "zh";
+    if (lang === "pt" || lang === "pt-br") return paths["pt-br"] ? "pt-br" : null;
+    const primary = lang.split("-")[0];
+    return Object.hasOwn(paths, primary) && primary !== "zh" ? primary : null;
+  }
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.("a[data-homepage-language]");
+    if (!link) return;
+    const locale = supported(link.dataset.homepageLanguage);
+    if (!locale) return;
+    try { localStorage.setItem(key, locale); } catch (_) {}
+  });
+  // The explicit paths are never redirected, including the default-language alias.
+  if (window.location.pathname !== "/") return;
+  const url = new URL(window.location.href);
+  const explicit = supported(url.searchParams.get("lang"));
+  let remembered = null;
+  try { remembered = supported(localStorage.getItem(key)); } catch (_) {}
+  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+  const system = Array.from(preferences).map(supported).find(Boolean);
+  const locale = explicit || remembered || system || "zh";
+  if (!explicit && locale === "zh") return;
+  if (explicit) url.searchParams.delete("lang");
+  window.location.replace(paths[locale] + url.search + url.hash);
+})();
+</script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a class="logo" href="#">
+                <img src="/icon_1024.png" alt="">
+                <span>NotiForward</span>
+            </a>
+            <div class="nav-links">
+                <a href="#features">機能</a>
+                <a href="#clients">クライアント</a>
+                <a href="#how">使い始める</a>
+                <a href="#privacy">プライバシー</a>
+                <a class="github-button" href="https://github.com/chentao1006/NotiForward" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-show-count="true" aria-label="Star chentao1006/NotiForward on GitHub">Star</a>
+                <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge app-store-nav" target="_blank" rel="noopener">
+                    <img src="/assets/app-store/download-on-app-store-en.svg" alt="App Store で NotiForward をダウンロード">
+                </a>
+                <a href="/guides/ja/" class="guides-nav">ガイド</a>
+                <details class="site-language"><summary class="btn-lang" aria-label="言語"><span aria-hidden="true">◎</span> 日本語</summary><ul><li><a href="/en/" hreflang="en" lang="en" data-homepage-language="en">English</a></li><li><a href="/zh-hans/" hreflang="zh-Hans" lang="zh-Hans" data-homepage-language="zh">简体中文</a></li><li><a href="/zh-hant/" hreflang="zh-Hant" lang="zh-Hant" data-homepage-language="zh-hant">繁體中文</a></li><li><a href="/ja/" hreflang="ja" lang="ja" data-homepage-language="ja" aria-current="true">日本語</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-homepage-language="ko">한국어</a></li><li><a href="/de/" hreflang="de" lang="de" data-homepage-language="de">Deutsch</a></li><li><a href="/es/" hreflang="es" lang="es" data-homepage-language="es">Español</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-homepage-language="fr">Français</a></li><li><a href="/it/" hreflang="it" lang="it" data-homepage-language="it">Italiano</a></li><li><a href="/pt-br/" hreflang="pt-BR" lang="pt-BR" data-homepage-language="pt-br">Português (Brasil)</a></li></ul></details>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="badge">macOS 12 以降 · 複数の通知サービスに対応</div>
+                <h1>Mac に届いた通知を、<br><span class="accent">手元のデバイスでも</span></h1>
+                <p class="subtitle">選んだ Mac の通知を Bark、Telegram、ntfy などへ転送。クライアントごとに設定してテストでき、アプリやキーワードによるルールは Mac 上で処理されます。</p>
+                <div class="hero-btns">
+                    <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
+                        <img src="/assets/app-store/download-on-app-store-en.svg" alt="App Store で NotiForward をダウンロード">
+                    </a>
+                    <a href="#how" class="btn btn-large btn-secondary">仕組みを見る</a>
+                </div>
+            </div>
+            <div class="flow" aria-hidden="true">
+                <div class="mac-desktop">
+                    <div class="mac-menubar">
+                        <strong>Finder</strong><span>File</span><span>Edit</span><span>View</span><span>Go</span>
+                        <span class="mac-clock">Tue 9:41</span>
+                    </div>
+                    <div class="mac-noti">
+                        <div class="noti-head"><span class="app-dot">T</span><span>Telegram</span><span class="noti-time">now</span></div>
+                        <div class="noti-title">Alex</div>
+                        <div class="noti-body">今夜7時に会える？</div>
+                    </div>
+                    <div class="mac-dock"><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="phone">
+                    <div class="clock">9:41</div>
+                    <div class="mac-noti">
+                        <div class="noti-head"><span class="app-dot">T</span>Telegram</div>
+                        <div class="noti-title">Telegram · Alex</div>
+                        <div class="noti-body">今夜7時に会える？</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>必要な通知だけを手元に</h2>
+                <p>Mac から離れていても、大切なメッセージを見逃しません。</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="icon">🎯</div>
+                    <h3>アプリやキーワードで絞り込む</h3>
+                    <p>転送するアプリを選ぶことも、特定のアプリを除外することもできます。補助アプリやバックグラウンドプロセスは最近の通知元から追加できます。ルールはすべて Mac 上で処理されます。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📲</div>
+                    <h3>クライアントごとに設定</h3>
+                    <p>サービスごとに設定とテストができ、同じ通知を複数のサービスへ送れます。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🖼️</div>
+                    <h3>カスタム Webhook</h3>
+                    <p>HTTP メソッド、ヘッダー、JSON 本文を指定できます。通知のタイトルと本文を変数として、自分のシステムに渡せます。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">⚡️</div>
+                    <h3>変更があるときだけ処理</h3>
+                    <p>通知データベースが更新されたときに処理します。定期的に問い合わせる必要はありません。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🔒</div>
+                    <h3>サンドボックスによる最小限のアクセス</h3>
+                    <p>許可した通知センターのフォルダだけを読み取ります。フルディスクアクセスは不要です。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🌍</div>
+                    <h3>10 言語に対応</h3>
+                    <p>English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<section id="clients"><div class="container"><div class="section-header"><h2>対応クライアント</h2><p>普段使うサービスを選ぶか、Webhook で自分のシステムと連携できます。</p></div><ul class="client-grid"><li><img src="/assets/clients/Bark.png" width="24" height="24" alt=""> Bark</li><li><img src="/assets/clients/Telegram.png" width="24" height="24" alt=""> Telegram</li><li><img src="/assets/clients/Ntfy.png" width="24" height="24" alt=""> ntfy</li><li><img src="/assets/clients/Gotify.png" width="24" height="24" alt=""> Gotify</li><li><img src="/assets/clients/PushDeer.png" width="24" height="24" alt=""> PushDeer</li><li><img src="/assets/clients/PushPlus.png" width="24" height="24" alt=""> PushPlus</li><li><img src="/assets/clients/ServerChan.png" width="24" height="24" alt=""> Server酱 / Server Chan³</li><li><img src="/assets/clients/Pushover.png" width="24" height="24" alt=""> Pushover</li><li><img src="/assets/clients/Webhook.svg" width="24" height="24" alt=""> Webhook</li></ul></div></section>
+
+    <section id="how">
+        <div class="container">
+            <div class="section-header">
+                <h2>3 ステップで設定</h2>
+                <p>転送するアプリを選び、受信サービスを設定してから、通知へのアクセスを許可します。</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="num">1</div>
+                    <h3>転送元と受信サービスを選ぶ</h3>
+                    <p>「転送ルール」で「選択したアプリのみ転送」を選び、対象アプリを追加します。「クライアント」で受信サービスを追加します。</p>
+                </div>
+                <div class="step">
+                    <div class="num">2</div>
+                    <h3>設定してテスト</h3>
+                    <p>認証情報と必要な項目を入力し、クライアントの詳細からテスト通知を送ります。公開サービスのエンドポイントは入力済みです。</p>
+                </div>
+                <div class="step">
+                    <div class="num">3</div>
+                    <h3>通知へのアクセスを許可</h3>
+                    <p>通知センターのフォルダへのアクセスを許可します。選んだアプリで機密情報を含まない通知を発生させ、受信できることを確認します。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="privacy" class="privacy">
+        <div class="container">
+            <div class="section-header">
+                <h2>通知の扱いを自分で決める</h2>
+            </div>
+            <ul>
+                <li><strong>NotiForward のアカウントは不要です。</strong>通知は選んだサービスへ直接送信され、匿名の利用統計に通知内容は含まれません。</li>
+                <li><strong>ルールは Mac 上で処理されます。</strong>条件に合わない通知は Mac の外に送信されません。</li>
+                <li><strong>受信サービスは自分で選べます。</strong>通知は各クライアントに設定したエンドポイントへ送られます。対応サービスでは自分でホストするサーバーも使えます。</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-brand">
+                <img src="/icon_1024.png" alt="">
+                <span>NotiForward</span>
+            </div>
+            <div class="footer-links">
+                <a href="/privacy.html">プライバシーポリシー</a>
+                <a href="https://github.com/chentao1006/NotiForward" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://github.com/chentao1006/NotiForward/issues" target="_blank" rel="noopener">フィードバック</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 NotiForward / 知会</p>
+        </div>
+
+    </footer>
+
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5588045684c74577ad583f5a217ec90b"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotiForward | Mac 알림을 다른 기기로 전달</title>
+    <meta name="description" content="선택한 Mac 알림을 Bark, Telegram, ntfy 등으로 전달하세요. 클라이언트마다 따로 설정하고 테스트할 수 있으며, 앱과 키워드 규칙은 Mac에서 처리됩니다.">
+    <link rel="icon" href="/icon_1024.png">
+    <link rel="stylesheet" href="/index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script async defer src="https://buttons.github.io/buttons.js"></script>
+<style>.nav-links > .btn-lang { display: inline-flex !important; white-space: nowrap; }</style>
+    <link rel="canonical" href="https://notiforward.ct106.com/ko/">
+    <link rel="alternate" hreflang="en" href="https://notiforward.ct106.com/en/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://notiforward.ct106.com/">
+    <link rel="alternate" hreflang="zh-Hant" href="https://notiforward.ct106.com/zh-hant/">
+    <link rel="alternate" hreflang="ja" href="https://notiforward.ct106.com/ja/">
+    <link rel="alternate" hreflang="ko" href="https://notiforward.ct106.com/ko/">
+    <link rel="alternate" hreflang="de" href="https://notiforward.ct106.com/de/">
+    <link rel="alternate" hreflang="es" href="https://notiforward.ct106.com/es/">
+    <link rel="alternate" hreflang="fr" href="https://notiforward.ct106.com/fr/">
+    <link rel="alternate" hreflang="it" href="https://notiforward.ct106.com/it/">
+    <link rel="alternate" hreflang="pt-BR" href="https://notiforward.ct106.com/pt-br/">
+    <link rel="alternate" hreflang="x-default" href="https://notiforward.ct106.com/">
+<style>.site-language { position:relative; display:inline-block; flex:none; }
+.site-language summary { display:inline-flex !important; align-items:center; gap:.35em; cursor:pointer; white-space:nowrap; list-style:none; }
+.site-language summary::-webkit-details-marker { display:none; }
+.site-language[open] ul { position:absolute; top:calc(100% + .4rem); right:0; z-index:30; width:max-content; min-width:10rem; max-width:calc(100vw - 2rem); max-height:min(70vh,32rem); overflow:auto; margin:0; padding:.4rem; list-style:none; background:#161c26; color:#fff; border:1px solid #586175; box-shadow:0 .5rem 2rem #0005; border-radius:.65rem; }
+.site-language li > a { display:block !important; margin:0; padding:.35rem .65rem; color:#fff !important; border-radius:.35rem; text-decoration:none; }
+.site-language li > a:hover,.site-language li > a:focus-visible,.site-language a[aria-current="true"] { background:#334661; }
+@media (max-width: 420px) {
+  .navbar .nav-links > a.app-store-nav { display:none; }
+}
+@media (max-width: 860px) {
+  .navbar .site-language { position:static; }
+  .navbar .site-language[open] ul { right:1rem; top:calc(100% + .35rem); }
+}
+</style>
+<script id="homepage-language">
+(() => {
+  const paths = {"en": "/en/", "zh": "/zh-hans/", "zh-hant": "/zh-hant/", "ja": "/ja/", "ko": "/ko/", "de": "/de/", "es": "/es/", "fr": "/fr/", "it": "/it/", "pt-br": "/pt-br/"};
+  const key = "lang";
+  function supported(value) {
+    const lang = (value || "").trim().toLowerCase().replace(/_/g, "-");
+    if (lang === "zh-hant" || /^zh-(?:hant(?:-|$)|tw$|hk$|mo$)/.test(lang)) return "zh-hant";
+    if (lang === "zh" || /^zh-(?:hans(?:-|$)|cn$|sg$)/.test(lang)) return "zh";
+    if (lang === "pt" || lang === "pt-br") return paths["pt-br"] ? "pt-br" : null;
+    const primary = lang.split("-")[0];
+    return Object.hasOwn(paths, primary) && primary !== "zh" ? primary : null;
+  }
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.("a[data-homepage-language]");
+    if (!link) return;
+    const locale = supported(link.dataset.homepageLanguage);
+    if (!locale) return;
+    try { localStorage.setItem(key, locale); } catch (_) {}
+  });
+  // The explicit paths are never redirected, including the default-language alias.
+  if (window.location.pathname !== "/") return;
+  const url = new URL(window.location.href);
+  const explicit = supported(url.searchParams.get("lang"));
+  let remembered = null;
+  try { remembered = supported(localStorage.getItem(key)); } catch (_) {}
+  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+  const system = Array.from(preferences).map(supported).find(Boolean);
+  const locale = explicit || remembered || system || "zh";
+  if (!explicit && locale === "zh") return;
+  if (explicit) url.searchParams.delete("lang");
+  window.location.replace(paths[locale] + url.search + url.hash);
+})();
+</script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a class="logo" href="#">
+                <img src="/icon_1024.png" alt="">
+                <span>NotiForward</span>
+            </a>
+            <div class="nav-links">
+                <a href="#features">기능</a>
+                <a href="#clients">클라이언트</a>
+                <a href="#how">시작하기</a>
+                <a href="#privacy">개인정보</a>
+                <a class="github-button" href="https://github.com/chentao1006/NotiForward" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-show-count="true" aria-label="Star chentao1006/NotiForward on GitHub">Star</a>
+                <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge app-store-nav" target="_blank" rel="noopener">
+                    <img src="/assets/app-store/download-on-app-store-en.svg" alt="App Store에서 NotiForward 다운로드">
+                </a>
+                <a href="/guides/ko/" class="guides-nav">가이드</a>
+                <details class="site-language"><summary class="btn-lang" aria-label="언어"><span aria-hidden="true">◎</span> 한국어</summary><ul><li><a href="/en/" hreflang="en" lang="en" data-homepage-language="en">English</a></li><li><a href="/zh-hans/" hreflang="zh-Hans" lang="zh-Hans" data-homepage-language="zh">简体中文</a></li><li><a href="/zh-hant/" hreflang="zh-Hant" lang="zh-Hant" data-homepage-language="zh-hant">繁體中文</a></li><li><a href="/ja/" hreflang="ja" lang="ja" data-homepage-language="ja">日本語</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-homepage-language="ko" aria-current="true">한국어</a></li><li><a href="/de/" hreflang="de" lang="de" data-homepage-language="de">Deutsch</a></li><li><a href="/es/" hreflang="es" lang="es" data-homepage-language="es">Español</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-homepage-language="fr">Français</a></li><li><a href="/it/" hreflang="it" lang="it" data-homepage-language="it">Italiano</a></li><li><a href="/pt-br/" hreflang="pt-BR" lang="pt-BR" data-homepage-language="pt-br">Português (Brasil)</a></li></ul></details>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="badge">macOS 12 이상 · 다양한 알림 서비스 지원</div>
+                <h1>Mac에 도착한 알림,<br><span class="accent">다른 기기에서도 확인하세요</span></h1>
+                <p class="subtitle">선택한 Mac 알림을 Bark, Telegram, ntfy 등으로 전달하세요. 클라이언트마다 따로 설정하고 테스트할 수 있으며, 앱과 키워드 규칙은 Mac에서 처리됩니다.</p>
+                <div class="hero-btns">
+                    <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
+                        <img src="/assets/app-store/download-on-app-store-en.svg" alt="App Store에서 NotiForward 다운로드">
+                    </a>
+                    <a href="#how" class="btn btn-large btn-secondary">작동 방식</a>
+                </div>
+            </div>
+            <div class="flow" aria-hidden="true">
+                <div class="mac-desktop">
+                    <div class="mac-menubar">
+                        <strong>Finder</strong><span>File</span><span>Edit</span><span>View</span><span>Go</span>
+                        <span class="mac-clock">Tue 9:41</span>
+                    </div>
+                    <div class="mac-noti">
+                        <div class="noti-head"><span class="app-dot">T</span><span>Telegram</span><span class="noti-time">now</span></div>
+                        <div class="noti-title">Alex</div>
+                        <div class="noti-body">오늘 저녁 7시에 볼까?</div>
+                    </div>
+                    <div class="mac-dock"><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="phone">
+                    <div class="clock">9:41</div>
+                    <div class="mac-noti">
+                        <div class="noti-head"><span class="app-dot">T</span>Telegram</div>
+                        <div class="noti-title">Telegram · Alex</div>
+                        <div class="noti-body">오늘 저녁 7시에 볼까?</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>중요한 알림만 받아보세요</h2>
+                <p>Mac 앞에 없어도 중요한 메시지를 놓치지 않습니다.</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="icon">🎯</div>
+                    <h3>앱과 키워드로 필터링</h3>
+                    <p>선택한 앱만 전달하거나 특정 앱을 제외할 수 있습니다. 최근 알림 출처에서 보조 앱과 백그라운드 프로세스를 추가할 수 있습니다. 모든 규칙은 Mac에서 실행됩니다.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📲</div>
+                    <h3>클라이언트별 설정</h3>
+                    <p>각 클라이언트를 독립적으로 설정하고 테스트할 수 있습니다. 한 알림을 여러 서비스로 보낼 수도 있습니다.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🖼️</div>
+                    <h3>사용자 설정 웹훅</h3>
+                    <p>HTTP 메서드, 헤더 및 JSON 본문을 지정하세요. 알림 제목과 본문을 변수로 사용해 자체 시스템과 연결할 수 있습니다.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">⚡️</div>
+                    <h3>변경 사항이 있을 때만 처리</h3>
+                    <p>알림 데이터베이스의 변경을 감지해 처리하며, 주기적으로 조회하지 않습니다.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🔒</div>
+                    <h3>샌드박스와 최소 권한</h3>
+                    <p>허용한 알림 센터 폴더만 읽습니다. 전체 디스크 접근 권한은 필요하지 않습니다.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🌍</div>
+                    <h3>10개 언어 지원</h3>
+                    <p>English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<section id="clients"><div class="container"><div class="section-header"><h2>지원하는 클라이언트</h2><p>원하는 서비스를 선택하거나 웹훅으로 자체 시스템을 연결하세요.</p></div><ul class="client-grid"><li><img src="/assets/clients/Bark.png" width="24" height="24" alt=""> Bark</li><li><img src="/assets/clients/Telegram.png" width="24" height="24" alt=""> Telegram</li><li><img src="/assets/clients/Ntfy.png" width="24" height="24" alt=""> ntfy</li><li><img src="/assets/clients/Gotify.png" width="24" height="24" alt=""> Gotify</li><li><img src="/assets/clients/PushDeer.png" width="24" height="24" alt=""> PushDeer</li><li><img src="/assets/clients/PushPlus.png" width="24" height="24" alt=""> PushPlus</li><li><img src="/assets/clients/ServerChan.png" width="24" height="24" alt=""> Server酱 / Server Chan³</li><li><img src="/assets/clients/Pushover.png" width="24" height="24" alt=""> Pushover</li><li><img src="/assets/clients/Webhook.svg" width="24" height="24" alt=""> Webhook</li></ul></div></section>
+
+    <section id="how">
+        <div class="container">
+            <div class="section-header">
+                <h2>세 단계로 시작하기</h2>
+                <p>전달할 앱을 고르고, 수신 서비스를 설정한 다음, 알림 접근을 허용하세요.</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="num">1</div>
+                    <h3>알림 출처와 수신 서비스 선택</h3>
+                    <p>‘전달 규칙’에서 ‘선택한 앱만 전달’을 선택한 후 앱을 추가하세요. ‘클라이언트’에서 수신 서비스를 추가합니다.</p>
+                </div>
+                <div class="step">
+                    <div class="num">2</div>
+                    <h3>설정 및 테스트</h3>
+                    <p>인증 정보와 필수 값을 입력하고 각 클라이언트의 상세 화면에서 테스트 알림을 보내세요. 공개 서비스의 엔드포인트는 미리 입력되어 있습니다.</p>
+                </div>
+                <div class="step">
+                    <div class="num">3</div>
+                    <h3>알림 접근 허용</h3>
+                    <p>알림 센터 폴더 접근을 허용한 다음, 선택한 앱에서 민감한 정보가 없는 알림을 발생시켜 수신 여부를 확인하세요.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="privacy" class="privacy">
+        <div class="container">
+            <div class="section-header">
+                <h2>알림을 어떻게 보낼지 직접 결정하세요</h2>
+            </div>
+            <ul>
+                <li><strong>NotiForward 계정이 필요 없습니다.</strong> 알림은 선택한 서비스로 직접 전달되며, 익명 사용 통계에 알림 내용은 포함되지 않습니다.</li>
+                <li><strong>규칙은 Mac에서 실행됩니다.</strong> 조건에 맞지 않는 알림은 Mac 밖으로 전송되지 않습니다.</li>
+                <li><strong>수신 서비스는 직접 선택합니다.</strong> 알림은 각 클라이언트에 설정한 엔드포인트로 전송됩니다. 지원되는 서비스에서는 자체 호스팅 서버도 사용할 수 있습니다.</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-brand">
+                <img src="/icon_1024.png" alt="">
+                <span>NotiForward</span>
+            </div>
+            <div class="footer-links">
+                <a href="/privacy.html">개인정보 처리방침</a>
+                <a href="https://github.com/chentao1006/NotiForward" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://github.com/chentao1006/NotiForward/issues" target="_blank" rel="noopener">의견 보내기</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 NotiForward / 知会</p>
+        </div>
+
+    </footer>
+
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5588045684c74577ad583f5a217ec90b"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
