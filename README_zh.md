@@ -67,9 +67,9 @@
 ## 发布
 
 ```sh
-./release.sh 1.1.0                  # 直接下载版：发布到 GitHub 和 Homebrew
+./release.sh 1.1.0                  # 发布到 GitHub 和 Homebrew；归档商店版并打开 Organizer
 ./release.sh 1.1.0 --app-store      # 同时把 App Store 版上传到 App Store Connect
-./release.sh 1.1.0 --no-publish     # 只构建并公证 DMG
+./release.sh 1.1.0 --no-publish     # 只构建两个版本，不发布到 GitHub
 ```
 
 直接下载版的发布流程：
@@ -78,6 +78,7 @@
 2. 归档，用 Developer ID 导出，公证 App。
 3. 打包 DMG，公证并装订，再用 `stapler` 和 Gatekeeper 校验。
 4. 提交代码、打 tag、创建 GitHub Release，并通过 `release-to-brew.sh` 更新 `chentao1006/tap` 中的 cask。
+5. 将 Mac App Store 版归档至 Xcode 的标准归档目录，并打开 Organizer。
 
 几点说明：
 
@@ -93,7 +94,7 @@
 
 ## 隐私
 
-- 没有账号、广告或跨 App 追踪。Aptabase 会接收匿名产品交互事件及标准技术信息，但绝不包含通知内容、客户端凭据、App Bundle ID 或规则关键词。
+- 没有账号、广告或跨 App 追踪。更新后的版本通过 Aptabase SDK 将匿名产品交互事件及标准技术信息经 HTTPS 发送至开发者自建的 AppStats 服务 `appstats.ct106.cc`；旧版本仍使用 Aptabase。这些统计事件不包含通知内容、客户端凭据、App Bundle ID 或规则关键词。
 - 规则在本机执行，只有通过规则的通知会被发送。
 - 转发内容会发送到各客户端配置的服务或接口，并由对应服务继续投递；支持自建的服务可使用自己的服务器。
 - Bark 通过内置图标服务自动使用真实的 Mac 本地图标。用户只需开启“显示应用图标”，无需配置存储地址或令牌。仅上传并公开渲染后的图标，不上传通知内容、应用名称或 Bundle ID；关闭开关即停止图标上传。[服务实现](cloudflare/icon-host/README.md)。

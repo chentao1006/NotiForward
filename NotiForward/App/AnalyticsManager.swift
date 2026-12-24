@@ -7,7 +7,7 @@ import Foundation
 final class AnalyticsManager {
     static let shared = AnalyticsManager()
 
-    private static let appKey = "A-US-7913644270"
+    private static let appKey = "A-SH-f5781f458acf70e76338892ae8a0455b"
     private var isInitialized = false
     private var dailyCheckInTimer: Timer?
 
@@ -17,7 +17,7 @@ final class AnalyticsManager {
         guard !isInitialized else { return }
         isInitialized = true
 
-        Aptabase.shared.initialize(appKey: Self.appKey)
+        Aptabase.shared.initialize(appKey: Self.appKey, with: InitOptions(host: "https://appstats.ct106.cc"))
         track("app_started")
         scheduleNextDailyCheckIn()
     }

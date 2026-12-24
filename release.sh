@@ -7,8 +7,9 @@
 #   --skip-build  reuse dist/NotiForward.dmg and the current version
 #   --resume-archive  reuse the current archive after an export failure; keep version/build
 #   --no-publish  stop after building (no git or GitHub steps)
-#   --app-store   also archive the NotiForwardAppStore target and upload it to
-#                 App Store Connect (uses the Apple ID signed in to Xcode)
+#   --app-store   also upload the App Store archive to App Store Connect
+# Standard builds archive the App Store target after the community release
+# and open Xcode Organizer. --skip-build skips the archive unless --app-store is explicit.
 #
 # Notarization needs APPLE_ID and APPLE_PASSWORD (an app-specific password). Publishing an
 # un-notarized build is refused, since Gatekeeper would block it; ALLOW_UNNOTARIZED=1 overrides.
@@ -218,24 +219,56 @@ else
     fi
 fi
 
-# 6. Mac App Store upload
-if [ "${APP_STORE}" = "true" ]; then
-    APP_STORE_ARCHIVE="${RESULT_DIR}/NotiForwardAppStore.xcarchive"
-    mkdir -p "${RESULT_DIR}"
-    echo "🛍️ Archiving the App Store build..."
-    xcodebuild archive -project "${PROJECT}" -scheme NotiForwardAppStore -configuration Release \
-        -destination "generic/platform=macOS" -archivePath "${APP_STORE_ARCHIVE}" \
-        > "${RESULT_DIR}/appstore-archive.log" 2>&1 \
-        || { tail -40 "${RESULT_DIR}/appstore-archive.log"; exit 1; }
-    echo "📤 Uploading to App Store Connect..."
-    xcodebuild -exportArchive -archivePath "${APP_STORE_ARCHIVE}" \
-        -exportOptionsPlist ExportOptionsAppStore.plist -exportPath "${RESULT_DIR}/appstore" \
-        -allowProvisioningUpdates > "${RESULT_DIR}/appstore-upload.log" 2>&1 \
-        || { tail -40 "${RESULT_DIR}/appstore-upload.log"; exit 1; }
-    echo "✅ Uploaded ${NEW_VERSION} (Build ${NEW_BUILD}). Submit it for review in App Store Connect."
-fi
+# 6. Store archive is placed in Xcode's standard archive directory (not the Sparkle dist directory).
+archive_app_store() {
+    local archive_date archive_time archive_dir archive_path app_plist
+    archive_date=$(date +%F)
+    archive_time=$(date +%H.%M.%S)
+    archive_dir="$HOME/Library/Developer/Xcode/Archives/$archive_date"
+    archive_path="$archive_dir/${APP_NAME} App Store $NEW_VERSION ($NEW_BUILD) $archive_time-$$.xcarchive"
 
-[ "${PUBLISH}" = "true" ] || { echo "🎉 Done (not published)."; exit 0; }
+    mkdir -p "$archive_dir" "${RESULT_DIR}"
+    echo "🛍️ Archiving the Mac App Store build..."
+    xcodebuild archive -project "${PROJECT}" -scheme NotiForwardAppStore -configuration Release \
+        -destination "generic/platform=macOS" -archivePath "$archive_path" \
+        -allowProvisioningUpdates > "${RESULT_DIR}/appstore-archive.log" 2>&1 \
+        || { tail -40 "${RESULT_DIR}/appstore-archive.log"; return 1; }
+    app_plist="$archive_path/Products/Applications/${APP_NAME}.app/Contents/Info.plist"
+    if [ ! -f "$archive_path/Info.plist" ] || [ ! -f "$app_plist" ] ||
+        [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app_plist")" != "$NEW_VERSION" ] ||
+        [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app_plist")" != "$NEW_BUILD" ]; then
+        echo "❌ App Store archive is missing or has the wrong version/build: $archive_path" >&2
+        return 1
+    fi
+    echo "✅ App Store archive ready: $archive_path"
+    if [ "${APP_STORE}" = "true" ]; then
+        echo "📤 Uploading to App Store Connect..."
+        xcodebuild -exportArchive -archivePath "$archive_path" \
+            -exportOptionsPlist ExportOptionsAppStore.plist -exportPath "${RESULT_DIR}/appstore" \
+            -allowProvisioningUpdates > "${RESULT_DIR}/appstore-upload.log" 2>&1 \
+            || { tail -40 "${RESULT_DIR}/appstore-upload.log"; return 1; }
+        echo "✅ Uploaded ${NEW_VERSION} (Build ${NEW_BUILD}). Submit it for review in App Store Connect."
+    fi
+    open -a Xcode "$archive_path" || {
+        echo "❌ Could not open Organizer. Open the archive manually: $archive_path" >&2
+        return 1
+    }
+    echo "✅ Opened the App Store archive in Xcode Organizer."
+}
+
+finish_app_store() {
+    if [ "${SKIP_BUILD}" = "true" ] && [ "${APP_STORE}" = "false" ]; then
+        echo "⏩ Skipping App Store archive (--skip-build)."
+    else
+        archive_app_store
+    fi
+}
+
+if [ "${PUBLISH}" = "false" ]; then
+    finish_app_store
+    echo "🎉 Done (not published to GitHub)."
+    exit 0
+fi
 
 if [ "${NOTARIZED}" != "true" ] && [ "${ALLOW_UNNOTARIZED:-0}" != "1" ]; then
     echo "❌ Refusing to publish an un-notarized DMG: Gatekeeper would block it for users."
@@ -274,6 +307,9 @@ if command -v gh >/dev/null 2>&1; then
 else
     echo "⚠️ GitHub CLI (gh) not found. Upload ${DMG_PATH} to the ${TAG} release manually."
 fi
+
+# 9. Build the App Store version after the community release and Homebrew.
+finish_app_store
 
 exit
 }

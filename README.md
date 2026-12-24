@@ -91,17 +91,17 @@ The UI is available in English, 简体中文, 繁體中文, 日本語, 한국어
 ## Release
 
 ```sh
-./release.sh 1.1.0                  # direct release: GitHub + Homebrew
+./release.sh 1.1.0                  # GitHub + Homebrew; archive Mac App Store build; open Organizer
 ./release.sh 1.1.0 --app-store      # also upload the App Store build to App Store Connect
-./release.sh 1.1.0 --no-publish     # build and notarize the DMG only
+./release.sh 1.1.0 --no-publish     # build both packages without publishing to GitHub
 ```
 
-The direct release bumps the version in `project.yml` and runs the tests. It then archives, exports with Developer ID, and notarizes the app. Next it builds the DMG, notarizes and staples it, and verifies it with `stapler` and Gatekeeper. Finally it commits, tags, creates the GitHub release, and updates the `chentao1006/tap` cask through `release-to-brew.sh`.
+The direct release bumps the version in `project.yml` and runs the tests. It then archives, exports with Developer ID, and notarizes the app. Next it builds the DMG, notarizes and staples it, and verifies it with `stapler` and Gatekeeper. Finally it commits, tags, creates the GitHub release, and updates the `chentao1006/tap` cask through `release-to-brew.sh`. The final step archives the Mac App Store build in the standard Xcode archives directory and opens Organizer.
 
 - Notarization needs `APPLE_ID` and `APPLE_PASSWORD` (an app-specific password). Failed uploads are retried, and a submission that isn't `Accepted` stops the release.
 - An un-notarized DMG is never published; `ALLOW_UNNOTARIZED=1` overrides that.
 - `SKIP_HOMEBREW_RELEASE=1` skips the cask update.
-- `--app-store` uploads with the Apple ID signed in to Xcode. Submit the build for review in App Store Connect.
+- `--app-store` additionally uploads with the Apple ID signed in to Xcode. Submit the build for review in App Store Connect.
 
 ### App Store submission
 
@@ -116,7 +116,7 @@ Suggested review notes:
 
 ## Privacy
 
-- There is no account, advertising, or cross-app tracking. Aptabase receives anonymous product-interaction events and standard technical context, but never notification content, client credentials, app bundle identifiers, or rule keywords.
+- There is no account, advertising, or cross-app tracking. The Aptabase SDK sends anonymous product-interaction events and standard technical context over HTTPS to the developer-operated AppStats service at `appstats.ct106.cc` in updated builds; older builds continue to use Aptabase. These events do not contain notification content, client credentials, app bundle identifiers, or rule keywords.
 - Rules run on the Mac; only notifications that pass them are sent.
 - Forwarded text goes to the services and endpoints configured for each client. Those services handle onward delivery; self-hosted endpoints are available where supported.
 - Bark automatically uses real local macOS icons through the built-in icon service. Users only need the **Show app icons** switch; no storage URL or token is required. Only rendered icons are uploaded and made public, never notification content or app identifiers. Disabling the switch stops icon uploads. [Service implementation](cloudflare/icon-host/README.md).
