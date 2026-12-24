@@ -4,13 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>知會 NotiForward｜將 Mac 通知轉送到其他裝置</title>
-    <meta name="description" content="把選定的 Mac 通知轉送到 Bark、Telegram、ntfy 等服務。每個用戶端可以分別設定和測試，App 與關鍵字規則則在 Mac 本機執行。">
+    <meta name="description" content="將選定的 Mac 通知轉發至 iPhone 等裝置，支援 Bark、Telegram、ntfy 等 9 種接收服務。透過本機的 App 與關鍵字規則篩選通知。">
     <link rel="icon" href="/icon_1024.png">
     <link rel="stylesheet" href="/index.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script async defer src="https://buttons.github.io/buttons.js"></script>
 <style>.nav-links > .btn-lang { display: inline-flex !important; white-space: nowrap; }</style>
     <link rel="canonical" href="https://notiforward.ct106.com/zh-hant/">
     <link rel="alternate" hreflang="en" href="https://notiforward.ct106.com/en/">
@@ -24,6 +20,20 @@
     <link rel="alternate" hreflang="it" href="https://notiforward.ct106.com/it/">
     <link rel="alternate" hreflang="pt-BR" href="https://notiforward.ct106.com/pt-br/">
     <link rel="alternate" hreflang="x-default" href="https://notiforward.ct106.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NotiForward">
+    <meta property="og:title" content="知會 NotiForward｜將 Mac 通知轉送到其他裝置">
+    <meta property="og:description" content="將選定的 Mac 通知轉發至 iPhone 等裝置，支援 Bark、Telegram、ntfy 等 9 種接收服務。透過本機的 App 與關鍵字規則篩選通知。">
+    <meta property="og:url" content="https://notiforward.ct106.com/zh-hant/">
+    <meta property="og:image" content="https://notiforward.ct106.com/AppStore/screenshots/zh-Hans/1280x800/01.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="800">
+    <meta property="og:locale" content="zh_TW">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="知會 NotiForward｜將 Mac 通知轉送到其他裝置">
+    <meta name="twitter:description" content="將選定的 Mac 通知轉發至 iPhone 等裝置，支援 Bark、Telegram、ntfy 等 9 種接收服務。透過本機的 App 與關鍵字規則篩選通知。">
+    <meta name="twitter:image" content="https://notiforward.ct106.com/AppStore/screenshots/zh-Hans/1280x800/01.png">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NotiForward", "alternateName": "知会", "description": "將選定的 Mac 通知轉發至 iPhone 等裝置，支援 Bark、Telegram、ntfy 等 9 種接收服務。透過本機的 App 與關鍵字規則篩選通知。", "url": "https://notiforward.ct106.com/zh-hant/", "inLanguage": "zh-Hant", "operatingSystem": "macOS 12 or later", "applicationCategory": "UtilitiesApplication", "image": "https://notiforward.ct106.com/icon_1024.png", "screenshot": "https://notiforward.ct106.com/AppStore/screenshots/zh-Hans/1280x800/01.png", "downloadUrl": "https://apps.apple.com/app/id6826877013", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"}}</script>
 <style>.site-language { position:relative; display:inline-block; flex:none; }
 .site-language summary { display:inline-flex !important; align-items:center; gap:.35em; cursor:pointer; white-space:nowrap; list-style:none; }
 .site-language summary::-webkit-details-marker { display:none; }
@@ -76,7 +86,7 @@
     <nav class="navbar">
         <div class="container">
             <a class="logo" href="#">
-                <img src="/icon_1024.png" alt="">
+                <img src="/icon_1024.png" width="32" height="32" alt="">
                 <span>NotiForward</span>
             </a>
             <div class="nav-links">
@@ -84,7 +94,6 @@
                 <a href="#clients">用戶端</a>
                 <a href="#how">開始使用</a>
                 <a href="#privacy">隱私權</a>
-                <a class="github-button" href="https://github.com/chentao1006/NotiForward" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-show-count="true" aria-label="Star chentao1006/NotiForward on GitHub">Star</a>
                 <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge app-store-nav" target="_blank" rel="noopener">
                     <img src="/assets/app-store/download-on-app-store-en.svg" alt="在 App Store 下載知會">
                 </a>
@@ -94,17 +103,19 @@
         </div>
     </nav>
 
+    <main id="main-content">
     <header class="hero">
         <div class="container">
             <div class="hero-content">
-                <div class="badge">macOS 12 以上 · 支援多種通知服務</div>
+                <div class="badge">完全免費 · macOS 12+ · 9 種接收服務</div>
                 <h1>Mac 上收到的通知，<br><span class="accent">換個裝置也能看</span></h1>
-                <p class="subtitle">把選定的 Mac 通知轉送到 Bark、Telegram、ntfy 等服務。每個用戶端可以分別設定和測試，App 與關鍵字規則則在 Mac 本機執行。</p>
+                <p class="subtitle">將選定的 Mac 通知轉發至 iPhone 等裝置，支援 Bark、Telegram、ntfy 等 9 種接收服務。透過本機的 App 與關鍵字規則篩選通知。</p>
                 <div class="hero-btns">
                     <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
                         <img src="/assets/app-store/download-on-app-store-en.svg" alt="在 App Store 下載知會">
                     </a>
-                    <a href="#how" class="btn btn-large btn-secondary">運作方式</a>
+                    <a href="https://github.com/chentao1006/NotiForward/releases/latest" class="btn btn-large btn-secondary">GitHub Releases ↗</a>
+                    <a href="#how" class="hero-link">運作方式</a>
                 </div>
             </div>
             <div class="flow" aria-hidden="true">
@@ -114,7 +125,7 @@
                         <span class="mac-clock">Tue 9:41</span>
                     </div>
                     <div class="mac-noti">
-                        <div class="noti-head"><span class="app-dot">T</span><span>Telegram</span><span class="noti-time">now</span></div>
+                        <div class="noti-head"><span class="app-dot">✉</span><span>Mail</span><span class="noti-time">now</span></div>
                         <div class="noti-title">Alex</div>
                         <div class="noti-body">今晚七點見？</div>
                     </div>
@@ -125,7 +136,7 @@
                     <div class="clock">9:41</div>
                     <div class="mac-noti">
                         <div class="noti-head"><span class="app-dot">T</span>Telegram</div>
-                        <div class="noti-title">Telegram · Alex</div>
+                        <div class="noti-title">Mail · Alex</div>
                         <div class="noti-body">今晚七點見？</div>
                     </div>
                 </div>
@@ -133,40 +144,39 @@
         </div>
     </header>
 
+    <section class="showcase" id="screenshots">
+        <div class="container">
+            <div class="section-header"><h2>看看實際介面</h2><p>較早版本的實際應用程式截圖。</p></div>
+            <div class="showcase-grid">
+                <figure><div class="shot-frame"><img src="/AppStore/captures/zh-Hans/01.png" width="1000" height="1160" loading="lazy" decoding="async" alt="每個用戶端分開設定"></div><figcaption><h3>每個用戶端分開設定</h3><p>各用戶端可獨立設定和測試，也可把通知同時送往多個服務。</p></figcaption></figure>
+                <figure><div class="shot-frame"><img src="/AppStore/captures/zh-Hans/02.png" width="1000" height="1160" loading="lazy" decoding="async" alt="依 App 與關鍵字篩選"></div><figcaption><h3>依 App 與關鍵字篩選</h3><p>可只轉送指定 App，也能排除特定 App。輔助程式與背景程序可從「最近來源」加入。所有規則都在 Mac 本機執行。</p></figcaption></figure>
+            </div>
+        </div>
+    </section>
     <section id="features">
         <div class="container">
             <div class="section-header">
                 <h2>只轉送你在意的通知</h2>
-                <p>就算離開 Mac，也不怕錯過重要訊息。</p>
+                <p>離開 Mac 時，也能及時查看你在意的通知。</p>
             </div>
             <div class="feature-grid">
                 <div class="feature-card">
-                    <div class="icon">🎯</div>
-                    <h3>依 App 與關鍵字篩選</h3>
-                    <p>可只轉送指定 App，也能排除特定 App。輔助程式與背景程序可從「最近來源」加入。所有規則都在 Mac 本機執行。</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">📲</div>
-                    <h3>每個用戶端分開設定</h3>
-                    <p>各用戶端可獨立設定和測試，也可把通知同時送往多個服務。</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">🖼️</div>
+                    <div class="icon" aria-hidden="true">🖼️</div>
                     <h3>自訂 Webhook</h3>
                     <p>可設定 HTTP 方法、標頭與 JSON 主體，並在內容中帶入通知標題和本文，串接自己的系統。</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">⚡️</div>
-                    <h3>有變更才處理</h3>
-                    <p>只有通知資料庫發生變更時才處理，不必持續輪詢。</p>
+                    <div class="icon" aria-hidden="true">⚡️</div>
+                    <h3>事件驅動的通知擷取</h3>
+                    <p>監聽通知中心資料庫的變動，並定期檢查以補償遺漏事件。</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">🔒</div>
+                    <div class="icon" aria-hidden="true">🔒</div>
                     <h3>沙盒執行，只使用必要權限</h3>
                     <p>只讀取你授權的通知中心資料夾，不需要完整磁碟取用權限。</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">🌍</div>
+                    <div class="icon" aria-hidden="true">🌍</div>
                     <h3>支援 10 種語言</h3>
                     <p>English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).</p>
                 </div>
@@ -215,10 +225,24 @@
         </div>
     </section>
 
+    <section class="get-app">
+        <div class="container">
+            <div class="final-card">
+                <img class="final-icon" src="/icon_1024.png" width="64" height="64" alt="" loading="lazy">
+                <div><h2>完全免費 · macOS 12+ · 9 種接收服務</h2><p>保持 Mac 和知會運作，並設定接收服務。只轉發符合規則的通知。</p></div>
+                <div class="hero-btns">
+                    <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener"><img src="/assets/app-store/download-on-app-store-en.svg" alt="在 App Store 下載知會"></a>
+                    <a class="btn btn-secondary btn-large" href="https://github.com/chentao1006/NotiForward/releases/latest">GitHub Releases ↗</a>
+                </div>
+            </div>
+            <div class="guide-home-links"><h2>使用指南</h2><div class="guide-home-grid"><a href="/guides/zh-hant/mac-notifications-to-iphone/"><strong>用 Bark 把 Mac 通知轉發到 iPhone</strong><span>離開電腦也能收到重要提醒，不必把所有 Mac 通知都同步過去。</span><b aria-hidden="true">→</b></a><a href="/guides/zh-hant/filter-mac-notifications/"><strong>只轉發需要的 Mac 通知：App與關鍵詞規則</strong><span>轉發規則不是越寬越好。只收到真正需要看的提醒，反而更實用。</span><b aria-hidden="true">→</b></a></div></div>
+        </div>
+    </section>
+    </main>
     <footer class="footer">
         <div class="container">
             <div class="footer-brand">
-                <img src="/icon_1024.png" alt="">
+                <img src="/icon_1024.png" width="32" height="32" alt="">
                 <span>NotiForward</span>
             </div>
             <div class="footer-links">

@@ -4,13 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NotiForward | Mac 알림을 다른 기기로 전달</title>
-    <meta name="description" content="선택한 Mac 알림을 Bark, Telegram, ntfy 등으로 전달하세요. 클라이언트마다 따로 설정하고 테스트할 수 있으며, 앱과 키워드 규칙은 Mac에서 처리됩니다.">
+    <meta name="description" content="Bark, Telegram, ntfy 등 9가지 서비스로 선택한 Mac 알림을 iPhone과 다른 기기에 전달합니다. 앱과 키워드로 Mac에서 알림을 필터링하세요.">
     <link rel="icon" href="/icon_1024.png">
     <link rel="stylesheet" href="/index.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script async defer src="https://buttons.github.io/buttons.js"></script>
 <style>.nav-links > .btn-lang { display: inline-flex !important; white-space: nowrap; }</style>
     <link rel="canonical" href="https://notiforward.ct106.com/ko/">
     <link rel="alternate" hreflang="en" href="https://notiforward.ct106.com/en/">
@@ -24,6 +20,20 @@
     <link rel="alternate" hreflang="it" href="https://notiforward.ct106.com/it/">
     <link rel="alternate" hreflang="pt-BR" href="https://notiforward.ct106.com/pt-br/">
     <link rel="alternate" hreflang="x-default" href="https://notiforward.ct106.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NotiForward">
+    <meta property="og:title" content="NotiForward | Mac 알림을 다른 기기로 전달">
+    <meta property="og:description" content="Bark, Telegram, ntfy 등 9가지 서비스로 선택한 Mac 알림을 iPhone과 다른 기기에 전달합니다. 앱과 키워드로 Mac에서 알림을 필터링하세요.">
+    <meta property="og:url" content="https://notiforward.ct106.com/ko/">
+    <meta property="og:image" content="https://notiforward.ct106.com/AppStore/screenshots/en/1280x800/01.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="800">
+    <meta property="og:locale" content="ko_KR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NotiForward | Mac 알림을 다른 기기로 전달">
+    <meta name="twitter:description" content="Bark, Telegram, ntfy 등 9가지 서비스로 선택한 Mac 알림을 iPhone과 다른 기기에 전달합니다. 앱과 키워드로 Mac에서 알림을 필터링하세요.">
+    <meta name="twitter:image" content="https://notiforward.ct106.com/AppStore/screenshots/en/1280x800/01.png">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NotiForward", "alternateName": "知会", "description": "Bark, Telegram, ntfy 등 9가지 서비스로 선택한 Mac 알림을 iPhone과 다른 기기에 전달합니다. 앱과 키워드로 Mac에서 알림을 필터링하세요.", "url": "https://notiforward.ct106.com/ko/", "inLanguage": "ko", "operatingSystem": "macOS 12 or later", "applicationCategory": "UtilitiesApplication", "image": "https://notiforward.ct106.com/icon_1024.png", "screenshot": "https://notiforward.ct106.com/AppStore/screenshots/en/1280x800/01.png", "downloadUrl": "https://apps.apple.com/app/id6826877013", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"}}</script>
 <style>.site-language { position:relative; display:inline-block; flex:none; }
 .site-language summary { display:inline-flex !important; align-items:center; gap:.35em; cursor:pointer; white-space:nowrap; list-style:none; }
 .site-language summary::-webkit-details-marker { display:none; }
@@ -76,7 +86,7 @@
     <nav class="navbar">
         <div class="container">
             <a class="logo" href="#">
-                <img src="/icon_1024.png" alt="">
+                <img src="/icon_1024.png" width="32" height="32" alt="">
                 <span>NotiForward</span>
             </a>
             <div class="nav-links">
@@ -84,7 +94,6 @@
                 <a href="#clients">클라이언트</a>
                 <a href="#how">시작하기</a>
                 <a href="#privacy">개인정보</a>
-                <a class="github-button" href="https://github.com/chentao1006/NotiForward" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-show-count="true" aria-label="Star chentao1006/NotiForward on GitHub">Star</a>
                 <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge app-store-nav" target="_blank" rel="noopener">
                     <img src="/assets/app-store/download-on-app-store-en.svg" alt="App Store에서 NotiForward 다운로드">
                 </a>
@@ -94,17 +103,19 @@
         </div>
     </nav>
 
+    <main id="main-content">
     <header class="hero">
         <div class="container">
             <div class="hero-content">
-                <div class="badge">macOS 12 이상 · 다양한 알림 서비스 지원</div>
+                <div class="badge">완전 무료 · macOS 12 이상 · 서비스 9종</div>
                 <h1>Mac에 도착한 알림,<br><span class="accent">다른 기기에서도 확인하세요</span></h1>
-                <p class="subtitle">선택한 Mac 알림을 Bark, Telegram, ntfy 등으로 전달하세요. 클라이언트마다 따로 설정하고 테스트할 수 있으며, 앱과 키워드 규칙은 Mac에서 처리됩니다.</p>
+                <p class="subtitle">Bark, Telegram, ntfy 등 9가지 서비스로 선택한 Mac 알림을 iPhone과 다른 기기에 전달합니다. 앱과 키워드로 Mac에서 알림을 필터링하세요.</p>
                 <div class="hero-btns">
                     <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
                         <img src="/assets/app-store/download-on-app-store-en.svg" alt="App Store에서 NotiForward 다운로드">
                     </a>
-                    <a href="#how" class="btn btn-large btn-secondary">작동 방식</a>
+                    <a href="https://github.com/chentao1006/NotiForward/releases/latest" class="btn btn-large btn-secondary">GitHub Releases ↗</a>
+                    <a href="#how" class="hero-link">작동 방식</a>
                 </div>
             </div>
             <div class="flow" aria-hidden="true">
@@ -114,7 +125,7 @@
                         <span class="mac-clock">Tue 9:41</span>
                     </div>
                     <div class="mac-noti">
-                        <div class="noti-head"><span class="app-dot">T</span><span>Telegram</span><span class="noti-time">now</span></div>
+                        <div class="noti-head"><span class="app-dot">✉</span><span>Mail</span><span class="noti-time">now</span></div>
                         <div class="noti-title">Alex</div>
                         <div class="noti-body">오늘 저녁 7시에 볼까?</div>
                     </div>
@@ -125,7 +136,7 @@
                     <div class="clock">9:41</div>
                     <div class="mac-noti">
                         <div class="noti-head"><span class="app-dot">T</span>Telegram</div>
-                        <div class="noti-title">Telegram · Alex</div>
+                        <div class="noti-title">Mail · Alex</div>
                         <div class="noti-body">오늘 저녁 7시에 볼까?</div>
                     </div>
                 </div>
@@ -133,40 +144,39 @@
         </div>
     </header>
 
+    <section class="showcase" id="screenshots">
+        <div class="container">
+            <div class="section-header"><h2>실제 앱 화면</h2><p>이전 버전의 실제 스크린샷입니다.</p></div>
+            <div class="showcase-grid">
+                <figure><div class="shot-frame"><img src="/AppStore/captures/en/01.png" width="1000" height="1160" loading="lazy" decoding="async" alt="클라이언트별 설정"></div><figcaption><h3>클라이언트별 설정</h3><p>각 클라이언트를 독립적으로 설정하고 테스트할 수 있습니다. 한 알림을 여러 서비스로 보낼 수도 있습니다.</p></figcaption></figure>
+                <figure><div class="shot-frame"><img src="/AppStore/captures/en/02.png" width="1000" height="1160" loading="lazy" decoding="async" alt="앱과 키워드로 필터링"></div><figcaption><h3>앱과 키워드로 필터링</h3><p>선택한 앱만 전달하거나 특정 앱을 제외할 수 있습니다. 최근 알림 출처에서 보조 앱과 백그라운드 프로세스를 추가할 수 있습니다. 모든 규칙은 Mac에서 실행됩니다.</p></figcaption></figure>
+            </div>
+        </div>
+    </section>
     <section id="features">
         <div class="container">
             <div class="section-header">
                 <h2>중요한 알림만 받아보세요</h2>
-                <p>Mac 앞에 없어도 중요한 메시지를 놓치지 않습니다.</p>
+                <p>Mac에서 멀리 떨어져 있어도 중요한 알림을 확인하세요.</p>
             </div>
             <div class="feature-grid">
                 <div class="feature-card">
-                    <div class="icon">🎯</div>
-                    <h3>앱과 키워드로 필터링</h3>
-                    <p>선택한 앱만 전달하거나 특정 앱을 제외할 수 있습니다. 최근 알림 출처에서 보조 앱과 백그라운드 프로세스를 추가할 수 있습니다. 모든 규칙은 Mac에서 실행됩니다.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">📲</div>
-                    <h3>클라이언트별 설정</h3>
-                    <p>각 클라이언트를 독립적으로 설정하고 테스트할 수 있습니다. 한 알림을 여러 서비스로 보낼 수도 있습니다.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">🖼️</div>
+                    <div class="icon" aria-hidden="true">🖼️</div>
                     <h3>사용자 설정 웹훅</h3>
                     <p>HTTP 메서드, 헤더 및 JSON 본문을 지정하세요. 알림 제목과 본문을 변수로 사용해 자체 시스템과 연결할 수 있습니다.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">⚡️</div>
-                    <h3>변경 사항이 있을 때만 처리</h3>
-                    <p>알림 데이터베이스의 변경을 감지해 처리하며, 주기적으로 조회하지 않습니다.</p>
+                    <div class="icon" aria-hidden="true">⚡️</div>
+                    <h3>이벤트 기반 알림 수집</h3>
+                    <p>알림 센터 데이터베이스의 변경을 감지하고 누락된 이벤트를 주기적으로 확인합니다.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">🔒</div>
+                    <div class="icon" aria-hidden="true">🔒</div>
                     <h3>샌드박스와 최소 권한</h3>
                     <p>허용한 알림 센터 폴더만 읽습니다. 전체 디스크 접근 권한은 필요하지 않습니다.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">🌍</div>
+                    <div class="icon" aria-hidden="true">🌍</div>
                     <h3>10개 언어 지원</h3>
                     <p>English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).</p>
                 </div>
@@ -215,10 +225,24 @@
         </div>
     </section>
 
+    <section class="get-app">
+        <div class="container">
+            <div class="final-card">
+                <img class="final-icon" src="/icon_1024.png" width="64" height="64" alt="" loading="lazy">
+                <div><h2>완전 무료 · macOS 12 이상 · 서비스 9종</h2><p>Mac과 NotiForward를 실행 상태로 유지하고 수신 서비스를 설정하세요. 규칙에 맞는 알림만 전달됩니다.</p></div>
+                <div class="hero-btns">
+                    <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener"><img src="/assets/app-store/download-on-app-store-en.svg" alt="App Store에서 NotiForward 다운로드"></a>
+                    <a class="btn btn-secondary btn-large" href="https://github.com/chentao1006/NotiForward/releases/latest">GitHub Releases ↗</a>
+                </div>
+            </div>
+            <div class="guide-home-links"><h2>가이드</h2><div class="guide-home-grid"><a href="/guides/ko/mac-notifications-to-iphone/"><strong>Bark로 Mac 알림을 iPhone에 보내기</strong><span>클라이언트 테스트와 실제 Mac 알림 전달은 따로 확인해야 합니다.</span><b aria-hidden="true">→</b></a><a href="/guides/ko/filter-mac-notifications/"><strong>앱과 키워드로 Mac 알림 필터링하기</strong><span>규칙에 맞는 알림과 맞지 않는 알림을 각각 테스트해 전달 범위를 확인합니다.</span><b aria-hidden="true">→</b></a></div></div>
+        </div>
+    </section>
+    </main>
     <footer class="footer">
         <div class="container">
             <div class="footer-brand">
-                <img src="/icon_1024.png" alt="">
+                <img src="/icon_1024.png" width="32" height="32" alt="">
                 <span>NotiForward</span>
             </div>
             <div class="footer-links">

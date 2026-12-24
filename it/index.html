@@ -4,13 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NotiForward: ricevi le notifiche del Mac sugli altri dispositivi</title>
-    <meta name="description" content="Inoltra le notifiche del Mac che scegli a Bark, Telegram, ntfy e altri servizi. Configura e prova ogni client separatamente. Le regole per app e parola chiave vengono applicate sul Mac.">
+    <meta name="description" content="Inoltra le notifiche selezionate del Mac su iPhone e altri dispositivi con Bark, Telegram, ntfy e altri sei servizi. Filtra le notifiche localmente per app e parola chiave.">
     <link rel="icon" href="/icon_1024.png">
     <link rel="stylesheet" href="/index.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script async defer src="https://buttons.github.io/buttons.js"></script>
 <style>.nav-links > .btn-lang { display: inline-flex !important; white-space: nowrap; }</style>
     <link rel="canonical" href="https://notiforward.ct106.com/it/">
     <link rel="alternate" hreflang="en" href="https://notiforward.ct106.com/en/">
@@ -24,6 +20,20 @@
     <link rel="alternate" hreflang="it" href="https://notiforward.ct106.com/it/">
     <link rel="alternate" hreflang="pt-BR" href="https://notiforward.ct106.com/pt-br/">
     <link rel="alternate" hreflang="x-default" href="https://notiforward.ct106.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NotiForward">
+    <meta property="og:title" content="NotiForward: ricevi le notifiche del Mac sugli altri dispositivi">
+    <meta property="og:description" content="Inoltra le notifiche selezionate del Mac su iPhone e altri dispositivi con Bark, Telegram, ntfy e altri sei servizi. Filtra le notifiche localmente per app e parola chiave.">
+    <meta property="og:url" content="https://notiforward.ct106.com/it/">
+    <meta property="og:image" content="https://notiforward.ct106.com/AppStore/screenshots/en/1280x800/01.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="800">
+    <meta property="og:locale" content="it_IT">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NotiForward: ricevi le notifiche del Mac sugli altri dispositivi">
+    <meta name="twitter:description" content="Inoltra le notifiche selezionate del Mac su iPhone e altri dispositivi con Bark, Telegram, ntfy e altri sei servizi. Filtra le notifiche localmente per app e parola chiave.">
+    <meta name="twitter:image" content="https://notiforward.ct106.com/AppStore/screenshots/en/1280x800/01.png">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NotiForward", "alternateName": "知会", "description": "Inoltra le notifiche selezionate del Mac su iPhone e altri dispositivi con Bark, Telegram, ntfy e altri sei servizi. Filtra le notifiche localmente per app e parola chiave.", "url": "https://notiforward.ct106.com/it/", "inLanguage": "it", "operatingSystem": "macOS 12 or later", "applicationCategory": "UtilitiesApplication", "image": "https://notiforward.ct106.com/icon_1024.png", "screenshot": "https://notiforward.ct106.com/AppStore/screenshots/en/1280x800/01.png", "downloadUrl": "https://apps.apple.com/app/id6826877013", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"}}</script>
 <style>.site-language { position:relative; display:inline-block; flex:none; }
 .site-language summary { display:inline-flex !important; align-items:center; gap:.35em; cursor:pointer; white-space:nowrap; list-style:none; }
 .site-language summary::-webkit-details-marker { display:none; }
@@ -76,7 +86,7 @@
     <nav class="navbar">
         <div class="container">
             <a class="logo" href="#">
-                <img src="/icon_1024.png" alt="">
+                <img src="/icon_1024.png" width="32" height="32" alt="">
                 <span>NotiForward</span>
             </a>
             <div class="nav-links">
@@ -84,7 +94,6 @@
                 <a href="#clients">Client</a>
                 <a href="#how">Primi passi</a>
                 <a href="#privacy">Privacy</a>
-                <a class="github-button" href="https://github.com/chentao1006/NotiForward" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-show-count="true" aria-label="Star chentao1006/NotiForward on GitHub">Star</a>
                 <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge app-store-nav" target="_blank" rel="noopener">
                     <img src="/assets/app-store/download-on-app-store-en.svg" alt="Scarica NotiForward sull’App Store">
                 </a>
@@ -94,17 +103,19 @@
         </div>
     </nav>
 
+    <main id="main-content">
     <header class="hero">
         <div class="container">
             <div class="hero-content">
-                <div class="badge">macOS 12 o successivo · Più servizi di notifica</div>
+                <div class="badge">Completamente gratuito · macOS 12+ · 9 servizi</div>
                 <h1>Le notifiche del Mac,<br><span class="accent">anche sugli altri dispositivi</span></h1>
-                <p class="subtitle">Inoltra le notifiche del Mac che scegli a Bark, Telegram, ntfy e altri servizi. Configura e prova ogni client separatamente. Le regole per app e parola chiave vengono applicate sul Mac.</p>
+                <p class="subtitle">Inoltra le notifiche selezionate del Mac su iPhone e altri dispositivi con Bark, Telegram, ntfy e altri sei servizi. Filtra le notifiche localmente per app e parola chiave.</p>
                 <div class="hero-btns">
                     <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
                         <img src="/assets/app-store/download-on-app-store-en.svg" alt="Scarica NotiForward sull’App Store">
                     </a>
-                    <a href="#how" class="btn btn-large btn-secondary">Come funziona</a>
+                    <a href="https://github.com/chentao1006/NotiForward/releases/latest" class="btn btn-large btn-secondary">GitHub Releases ↗</a>
+                    <a href="#how" class="hero-link">Come funziona</a>
                 </div>
             </div>
             <div class="flow" aria-hidden="true">
@@ -114,7 +125,7 @@
                         <span class="mac-clock">Tue 9:41</span>
                     </div>
                     <div class="mac-noti">
-                        <div class="noti-head"><span class="app-dot">T</span><span>Telegram</span><span class="noti-time">now</span></div>
+                        <div class="noti-head"><span class="app-dot">✉</span><span>Mail</span><span class="noti-time">now</span></div>
                         <div class="noti-title">Alex</div>
                         <div class="noti-body">Ci vediamo stasera alle sette?</div>
                     </div>
@@ -125,7 +136,7 @@
                     <div class="clock">9:41</div>
                     <div class="mac-noti">
                         <div class="noti-head"><span class="app-dot">T</span>Telegram</div>
-                        <div class="noti-title">Telegram · Alex</div>
+                        <div class="noti-title">Mail · Alex</div>
                         <div class="noti-body">Ci vediamo stasera alle sette?</div>
                     </div>
                 </div>
@@ -133,40 +144,39 @@
         </div>
     </header>
 
+    <section class="showcase" id="screenshots">
+        <div class="container">
+            <div class="section-header"><h2>Scopri l’app</h2><p>Screenshot reali di una versione precedente.</p></div>
+            <div class="showcase-grid">
+                <figure><div class="shot-frame"><img src="/AppStore/captures/en/01.png" width="1000" height="1160" loading="lazy" decoding="async" alt="Impostazioni indipendenti per ogni client"></div><figcaption><h3>Impostazioni indipendenti per ogni client</h3><p>Configura e prova ciascun client singolarmente. Puoi inviare la stessa notifica a più servizi contemporaneamente.</p></figcaption></figure>
+                <figure><div class="shot-frame"><img src="/AppStore/captures/en/02.png" width="1000" height="1160" loading="lazy" decoding="async" alt="Filtri per app e parola chiave"></div><figcaption><h3>Filtri per app e parola chiave</h3><p>Inoltra solo le app selezionate oppure escludine alcune. Puoi aggiungere app ausiliarie e processi in background dalle sorgenti recenti. Tutte le regole vengono applicate sul Mac.</p></figcaption></figure>
+            </div>
+        </div>
+    </section>
     <section id="features">
         <div class="container">
             <div class="section-header">
                 <h2>Solo le notifiche che ti interessano</h2>
-                <p>Allontanati dal Mac senza perdere i messaggi importanti.</p>
+                <p>Ricevi le notifiche importanti anche lontano dal Mac.</p>
             </div>
             <div class="feature-grid">
                 <div class="feature-card">
-                    <div class="icon">🎯</div>
-                    <h3>Filtri per app e parola chiave</h3>
-                    <p>Inoltra solo le app selezionate oppure escludine alcune. Puoi aggiungere app ausiliarie e processi in background dalle sorgenti recenti. Tutte le regole vengono applicate sul Mac.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">📲</div>
-                    <h3>Impostazioni indipendenti per ogni client</h3>
-                    <p>Configura e prova ciascun client singolarmente. Puoi inviare la stessa notifica a più servizi contemporaneamente.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">🖼️</div>
+                    <div class="icon" aria-hidden="true">🖼️</div>
                     <h3>Webhook personalizzati</h3>
                     <p>Imposta il metodo HTTP, le intestazioni e il corpo JSON. Usa il titolo e il testo della notifica come variabili per collegare il tuo sistema.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">⚡️</div>
-                    <h3>Attivo solo quando cambia qualcosa</h3>
-                    <p>NotiForward reagisce alle modifiche del database delle notifiche senza interrogarlo a intervalli regolari.</p>
+                    <div class="icon" aria-hidden="true">⚡️</div>
+                    <h3>Acquisizione basata sugli eventi</h3>
+                    <p>Monitora le modifiche al database delle notifiche e verifica periodicamente gli eventi eventualmente persi.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">🔒</div>
+                    <div class="icon" aria-hidden="true">🔒</div>
                     <h3>Sandbox e permessi minimi</h3>
                     <p>Legge solo la cartella del Centro Notifiche che autorizzi. Non richiede l’accesso completo al disco.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">🌍</div>
+                    <div class="icon" aria-hidden="true">🌍</div>
                     <h3>10 lingue</h3>
                     <p>English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).</p>
                 </div>
@@ -215,10 +225,24 @@
         </div>
     </section>
 
+    <section class="get-app">
+        <div class="container">
+            <div class="final-card">
+                <img class="final-icon" src="/icon_1024.png" width="64" height="64" alt="" loading="lazy">
+                <div><h2>Completamente gratuito · macOS 12+ · 9 servizi</h2><p>Mantieni attivi Mac e NotiForward e configura un servizio di ricezione. Vengono inoltrate solo le notifiche che rispettano le regole.</p></div>
+                <div class="hero-btns">
+                    <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener"><img src="/assets/app-store/download-on-app-store-en.svg" alt="Scarica NotiForward sull’App Store"></a>
+                    <a class="btn btn-secondary btn-large" href="https://github.com/chentao1006/NotiForward/releases/latest">GitHub Releases ↗</a>
+                </div>
+            </div>
+            <div class="guide-home-links"><h2>Guide</h2><div class="guide-home-grid"><a href="/guides/it/mac-notifications-to-iphone/"><strong>Inviare le notifiche del Mac all’iPhone con Bark</strong><span>Verifica prima la consegna sul telefono e poi una vera notifica del Mac.</span><b aria-hidden="true">→</b></a><a href="/guides/it/filter-mac-notifications/"><strong>Filtrare le notifiche del Mac per app e parola chiave</strong><span>Verifica sia un avviso che vuoi inoltrare sia uno che deve rimanere sul Mac.</span><b aria-hidden="true">→</b></a></div></div>
+        </div>
+    </section>
+    </main>
     <footer class="footer">
         <div class="container">
             <div class="footer-brand">
-                <img src="/icon_1024.png" alt="">
+                <img src="/icon_1024.png" width="32" height="32" alt="">
                 <span>NotiForward</span>
             </div>
             <div class="footer-links">

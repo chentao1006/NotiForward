@@ -7,16 +7,12 @@
     <meta name="description" content="Forward Mac notifications to Bark, Telegram, ntfy, Gotify, PushDeer, PushPlus, Server Chan, Pushover and Webhook. Configure multiple clients with local filtering rules.">
     <link rel="icon" href="icon_1024.png">
     <link rel="stylesheet" href="index.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script async defer src="https://buttons.github.io/buttons.js"></script>
 </head>
 <body>
     <nav class="navbar">
         <div class="container">
             <a class="logo" href="#">
-                <img src="icon_1024.png" alt="">
+                <img src="icon_1024.png" width="32" height="32" alt="">
                 <span data-i18n="app_name">知会</span>
             </a>
             <div class="nav-links">
@@ -24,7 +20,6 @@
                 <a href="#clients" data-i18n="nav_clients">客户端</a>
                 <a href="#how" data-i18n="nav_how">使用</a>
                 <a href="#privacy" data-i18n="nav_privacy">隐私</a>
-                <a class="github-button" href="https://github.com/chentao1006/NotiForward" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-show-count="true" aria-label="Star chentao1006/NotiForward on GitHub">Star</a>
                 <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge app-store-nav" target="_blank" rel="noopener">
                     <img data-app-store-badge src="assets/app-store/download-on-app-store-zh.svg" alt="从 App Store 下载知会">
                 </a>
@@ -34,6 +29,7 @@
         </div>
     </nav>
 
+    <main id="main-content">
     <header class="hero">
         <div class="container">
             <div class="hero-content">
@@ -44,7 +40,8 @@
                     <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
                         <img data-app-store-badge src="assets/app-store/download-on-app-store-zh.svg" alt="从 App Store 下载知会">
                     </a>
-                    <a href="#how" class="btn btn-large btn-secondary" data-i18n="hero_more">如何使用</a>
+                    <a href="https://github.com/chentao1006/NotiForward/releases/latest" class="btn btn-large btn-secondary">GitHub Releases ↗</a>
+                    <a href="#how" class="hero-link" data-i18n="hero_more">如何使用</a>
                 </div>
             </div>
             <div class="flow" aria-hidden="true">
@@ -54,7 +51,7 @@
                         <span class="mac-clock">Tue 9:41</span>
                     </div>
                     <div class="mac-noti">
-                        <div class="noti-head"><span class="app-dot">T</span><span>Telegram</span><span class="noti-time">now</span></div>
+                        <div class="noti-head"><span class="app-dot">✉</span><span>Mail</span><span class="noti-time">now</span></div>
                         <div class="noti-title" data-i18n="mock_title">小明</div>
                         <div class="noti-body" data-i18n="mock_body">今晚七点见？</div>
                     </div>
@@ -73,6 +70,15 @@
         </div>
     </header>
 
+    <section class="showcase" id="screenshots">
+        <div class="container">
+            <div class="section-header"><h2 data-i18n="see_app_title">看看实际界面</h2><p data-i18n="see_app_desc">应用截图（较早版本）。</p></div>
+            <div class="showcase-grid">
+                <figure><div class="shot-frame"><img data-shot="01" data-alt="f2_title" src="/AppStore/captures/en/01.png" width="1000" height="1160" loading="lazy" decoding="async" alt=""></div><figcaption><h3 data-i18n="f2_title">多个客户端独立配置</h3><p data-i18n="f2_desc">每个客户端独立填写参数和测试。</p></figcaption></figure>
+                <figure><div class="shot-frame"><img data-shot="02" data-alt="f1_title" src="/AppStore/captures/en/02.png" width="1000" height="1160" loading="lazy" decoding="async" alt=""></div><figcaption><h3 data-i18n="f1_title">按应用和关键词筛选</h3><p data-i18n="f1_desc">规则全部在 Mac 本机执行。</p></figcaption></figure>
+            </div>
+        </div>
+    </section>
     <section id="features">
         <div class="container">
             <div class="section-header">
@@ -81,32 +87,22 @@
             </div>
             <div class="feature-grid">
                 <div class="feature-card">
-                    <div class="icon">🎯</div>
-                    <h3 data-i18n="f1_title">按应用和关键词筛选</h3>
-                    <p data-i18n="f1_desc">只转发选定的 App，或排除不想要的；后台进程也能从最近来源加入。规则全部在 Mac 本机执行。</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">📲</div>
-                    <h3 data-i18n="f2_title">多个客户端独立配置</h3>
-                    <p data-i18n="f2_desc">每个客户端独立填写参数和测试，不同服务可以同时接收通知。</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">🖼️</div>
+                    <div class="icon" aria-hidden="true">🖼️</div>
                     <h3 data-i18n="f3_title">自定义 Webhook</h3>
                     <p data-i18n="f3_desc">设置 HTTP 方法、请求头和 JSON 请求体，用标题与正文变量连接自己的系统。</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">⚡️</div>
+                    <div class="icon" aria-hidden="true">⚡️</div>
                     <h3 data-i18n="f4_title">事件驱动，几乎零耗电</h3>
                     <p data-i18n="f4_desc">监听通知数据库的文件变化，有新通知才工作，平时完全休眠，不定时轮询。</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">🔒</div>
+                    <div class="icon" aria-hidden="true">🔒</div>
                     <h3 data-i18n="f5_title">沙盒运行，最小权限</h3>
                     <p data-i18n="f5_desc">只读取你授权的通知中心文件夹，不需要“完全磁盘访问权限”。</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">🌍</div>
+                    <div class="icon" aria-hidden="true">🌍</div>
                     <h3 data-i18n="f6_title">10 种语言</h3>
                     <p data-i18n="f6_desc">简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Italiano、Português。</p>
                 </div>
@@ -155,10 +151,24 @@
         </div>
     </section>
 
+    <section class="get-app">
+        <div class="container">
+            <div class="final-card">
+                <img class="final-icon" src="/icon_1024.png" width="64" height="64" alt="" loading="lazy">
+                <div><h2 data-i18n="hero_badge">完全免费 · macOS 12+ · 多种通知服务</h2><p data-i18n="cta_intro">Mac 保持运行，接收端服务已配置，就可以收到符合规则的通知。</p></div>
+                <div class="hero-btns">
+                    <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener"><img data-app-store-badge src="assets/app-store/download-on-app-store-zh.svg" alt=""></a>
+                    <a class="btn btn-secondary btn-large" href="https://github.com/chentao1006/NotiForward/releases/latest">GitHub Releases ↗</a>
+                </div>
+            </div>
+            <div class="guide-home-links"><h2 data-i18n="guide_home_title">使用指南</h2><!-- GUIDE-CARDS --></div>
+        </div>
+    </section>
+    </main>
     <footer class="footer">
         <div class="container">
             <div class="footer-brand">
-                <img src="icon_1024.png" alt="">
+                <img src="icon_1024.png" width="32" height="32" alt="">
                 <span data-i18n="app_name">知会</span>
             </div>
             <div class="footer-links">
@@ -174,23 +184,23 @@
     <script>
         const i18n = {
             zh: {
-                page_title: "知会 NotiForward - 把 Mac 通知同时转发到多台设备",
+                page_title: "知会 NotiForward - 免费将 Mac 通知转发至 iPhone 等设备",
                 app_name: "知会",
                 clients_title: "支持的客户端", clients_subtitle: "选择你常用的服务，或通过 Webhook 接入自己的系统。",
                 nav_guides: "使用指南", nav_clients: "客户端", nav_features: "特性", nav_how: "使用", nav_privacy: "隐私",
                 app_store_badge: "assets/app-store/download-on-app-store-zh.svg",
                 app_store_alt: "从 App Store 下载知会",
-                hero_badge: "macOS 12+ · 支持多种通知客户端",
-                hero_title: "Mac 上的通知，<br><span class=\"accent\">每台设备都不错过</span>",
-                hero_subtitle: "把选定的 Mac 通知同时转发到 Bark、Telegram、ntfy 等多种客户端。每个客户端独立配置和测试，应用与关键词规则在本机执行。",
+                hero_badge: "完全免费 · macOS 12+ · 9 种接收服务",
+                hero_title: "Mac 上的重要通知，<br><span class=\"accent\">手机也能收到</span>",
+                hero_subtitle: "把选定的 Mac 通知转发到 iPhone 等设备，支持 Bark、Telegram、ntfy 等 9 种接收服务。用本机应用和关键词规则筛选通知。",
                 hero_more: "如何使用",
-                mock_title: "小明", mock_title_phone: "Telegram · 小明", mock_body: "今晚七点见？",
+                mock_title: "小明", mock_title_phone: "Mail · 小明", mock_body: "今晚七点见？",
                 features_title: "只转发你在意的",
-                features_subtitle: "离开 Mac 时，重要的消息照样第一时间送到手上。",
+                features_subtitle: "离开 Mac 时，也能及时查看你关心的通知。",
                 f1_title: "按应用和关键词筛选", f1_desc: "只转发选定的 App，或排除不想要的；后台进程也能从最近来源加入。规则全部在 Mac 本机执行。",
                 f2_title: "多个客户端独立配置", f2_desc: "每个客户端独立填写参数和测试，不同服务可以同时接收通知。",
                 f3_title: "自定义 Webhook", f3_desc: "设置 HTTP 方法、请求头和 JSON 请求体，用标题与正文变量连接自己的系统。",
-                f4_title: "事件驱动，几乎零耗电", f4_desc: "监听通知数据库的文件变化，有新通知才工作，平时完全休眠，不定时轮询。",
+                f4_title: "事件驱动的通知捕获", f4_desc: "监听通知中心数据库的变化，并定期检查以补偿遗漏事件。",
                 f5_title: "沙盒运行，最小权限", f5_desc: "只读取你授权的通知中心文件夹，不需要“完全磁盘访问权限”。",
                 f6_title: "10 种语言", f6_desc: "简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Italiano、Português。",
                 how_title: "三步开始使用", how_subtitle: "选择服务，填写参数，先选定要转发的 App，再授权通知读取。",
@@ -202,26 +212,30 @@
                 p2: "<strong>规则在本机执行。</strong>不符合规则的通知不会离开你的 Mac。",
                 p3: "<strong>接收服务由你选择。</strong>通知发送到各客户端配置的服务或接口；支持的服务可使用自建服务器。",
                 footer_privacy: "隐私政策", footer_feedback: "反馈",
-                footer_copy: "&copy; 2026 知会 NotiForward"
+                footer_copy: "&copy; 2026 知会 NotiForward",
+                see_app_title: "看看实际界面",
+                see_app_desc: "实际应用截图（较早版本）。",
+                cta_intro: "保持 Mac 和知会运行，并配置好接收服务。只转发符合规则的通知。",
+                guide_home_title: "使用指南"
             },
             en: {
-                page_title: "NotiForward - Mac notifications on all your devices",
+                page_title: "NotiForward — Free Mac Notification Forwarding to iPhone",
                 app_name: "NotiForward",
                 clients_title: "Supported clients", clients_subtitle: "Choose your preferred services, or connect your own system with a webhook.",
                 nav_guides: "Guides", nav_clients: "Clients", nav_features: "Features", nav_how: "Get Started", nav_privacy: "Privacy",
                 app_store_badge: "assets/app-store/download-on-app-store-en.svg",
                 app_store_alt: "Download NotiForward on the App Store",
-                hero_badge: "macOS 12+ · Multiple notification clients",
-                hero_title: "Your Mac notifications,<br><span class=\"accent\">on every device that matters</span>",
-                hero_subtitle: "Forward selected Mac notifications to Bark, Telegram, ntfy and more. Configure and test each client independently, with app and keyword rules running locally.",
+                hero_badge: "Completely free · macOS 12+ · 9 services",
+                hero_title: "Mac notifications.<br><span class=\"accent\">Right on your phone.</span>",
+                hero_subtitle: "Forward selected Mac notifications to your iPhone and other devices with Bark, Telegram, ntfy and six more services. Filter notifications locally by app and keyword.",
                 hero_more: "How it works",
-                mock_title: "Alex", mock_title_phone: "Telegram · Alex", mock_body: "See you at 7 tonight?",
+                mock_title: "Alex", mock_title_phone: "Mail · Alex", mock_body: "See you at 7 tonight?",
                 features_title: "Only what matters to you",
-                features_subtitle: "Step away from your Mac without missing the messages that count.",
+                features_subtitle: "Get the notifications that matter while away from your Mac.",
                 f1_title: "Filter by app and keyword", f1_desc: "Forward only the apps you pick, or exclude a few. Helpers and background processes can be added from Recent Sources. All rules run on your Mac.",
                 f2_title: "Independent client settings", f2_desc: "Configure and test each client independently. Deliver notifications to multiple services at once.",
                 f3_title: "Custom webhooks", f3_desc: "Set the HTTP method, headers and JSON body. Use title and body variables to connect your own system.",
-                f4_title: "Event-driven, near-zero energy", f4_desc: "Watches the notification database for changes and sleeps the rest of the time. No polling.",
+                f4_title: "Event-driven capture", f4_desc: "Watches the Notification Center database for changes, with a periodic safety check for missed events.",
                 f5_title: "Sandboxed, least privilege", f5_desc: "Reads only the Notification Center folder you grant. No Full Disk Access needed.",
                 f6_title: "10 languages", f6_desc: "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português.",
                 how_title: "Three steps to start", how_subtitle: "Choose and configure a service, then select which apps to forward before granting notification access.",
@@ -233,7 +247,11 @@
                 p2: "<strong>Rules run on your Mac.</strong> Notifications that don't match never leave it.",
                 p3: "<strong>You choose the receiving service.</strong> Notifications go to each client’s configured endpoint. Use self-hosted servers where supported.",
                 footer_privacy: "Privacy Policy", footer_feedback: "Feedback",
-                footer_copy: "&copy; 2026 NotiForward / 知会"
+                footer_copy: "&copy; 2026 NotiForward / 知会",
+                see_app_title: "See the actual app",
+                see_app_desc: "Screenshots from an earlier release.",
+                cta_intro: "Keep your Mac and NotiForward running and configure a receiving service. Only matching notifications are forwarded.",
+                guide_home_title: "Guides"
             }
         };
 

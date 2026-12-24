@@ -136,9 +136,24 @@ def noti_page(locale):
             if key=='nav_guides':
                 html=html.replace('/guides/zh-hans/',guides_path(locale))
             edits.extend([(x,y,html),(y,z,data[key])])
+        elif 'data-shot' in a:
+            folder='zh-Hans' if locale in {'zh','zh-hant'} else 'en'
+            src=f'/AppStore/captures/{folder}/{a["data-shot"]}.png'
+            html=re.sub(r'\s+data-(?:shot|alt)="[^"]+"','',TEMPLATE[x:y])
+            html=re.sub(r'src="[^"]+"',f'src="{src}"',html)
+            html=html.replace('alt=""',f'alt="{escape(data[a["data-alt"]],quote=True)}"')
+            edits.append((x,y,html))
         elif 'data-app-store-badge' in a:
             edits.append((x,y, f'<img src="{data["app_store_badge"]}" alt="{escape(data["app_store_alt"],quote=True)}">'))
     s=edit(TEMPLATE,edits)
+    cards=[]
+    for slug in ('mac-notifications-to-iphone','filter-mac-notifications'):
+        href=guides_path(locale)+slug+'/'
+        guide=(ROOT/href.strip('/')/'index.html').read_text()
+        title=re.search(r'<h1>(.*?)</h1>',guide,re.S)[1]
+        description=next(a['content'] for tag,a,*_ in Parsed(guide).tags if tag=='meta' and a.get('name')=='description')
+        cards.append(f'<a href="{href}"><strong>{title}</strong><span>{escape(description)}</span><b aria-hidden="true">→</b></a>')
+    s=s.replace('<!-- GUIDE-CARDS -->','<div class="guide-home-grid">'+''.join(cards)+'</div>')
     s=s.replace('</head>','<style>.nav-links > .btn-lang { display: inline-flex !important; white-space: nowrap; }</style>\n</head>',1)
     return s,data['page_title'],data['hero_subtitle']
 
@@ -150,6 +165,26 @@ def render(loc,path):
     canonical=f'    <link rel="canonical" href="{BASE+canonical_path(loc)}">\n'
     alternates=[(v[0],canonical_path(l)) for l,v in LANGS.items()]+[('x-default','/')]
     canonical+=''.join(f'    <link rel="alternate" hreflang="{l}" href="{BASE+p}">\n' for l,p in alternates)
+    if not FLUX:
+        url=BASE+canonical_path(loc)
+        image=BASE+'/AppStore/screenshots/'+('zh-Hans' if loc in {'zh','zh-hant'} else 'en')+'/1280x800/01.png'
+        meta={
+            'og:type':'website','og:site_name':'NotiForward','og:title':t,'og:description':d,
+            'og:url':url,'og:image':image,'og:image:width':'1280','og:image:height':'800',
+            'og:locale':{'en':'en_US','zh':'zh_CN','zh-hant':'zh_TW','de':'de_DE','es':'es_ES','fr':'fr_FR','it':'it_IT','ja':'ja_JP','ko':'ko_KR','pt-br':'pt_BR'}[loc]
+        }
+        canonical+=''.join(f'    <meta property="{k}" content="{escape(v,quote=True)}">\n' for k,v in meta.items())
+        for k,v in {'twitter:card':'summary_large_image','twitter:title':t,'twitter:description':d,'twitter:image':image}.items():
+            canonical+=f'    <meta name="{k}" content="{escape(v,quote=True)}">\n'
+        structured={
+            '@context':'https://schema.org','@type':'SoftwareApplication','name':'NotiForward',
+            'alternateName':'知会','description':d,'url':url,'inLanguage':LANGS[loc][0],
+            'operatingSystem':'macOS 12 or later','applicationCategory':'UtilitiesApplication',
+            'image':BASE+'/icon_1024.png','screenshot':image,
+            'downloadUrl':'https://apps.apple.com/app/id6826877013',
+            'offers':{'@type':'Offer','price':0,'priceCurrency':'USD'}
+        }
+        canonical+='    <script type="application/ld+json">'+json.dumps(structured,ensure_ascii=False).replace('<','\\u003c')+'</script>\n'
     s=s.replace('</head>',canonical+'</head>',1)
     locale_script=(ROOT/'_website/homepage-language.js').read_text()
     s=s.replace('</head>', '<style>'+ (ROOT/'_website/homepage-language.css').read_text()+'</style>\n</head>',1)

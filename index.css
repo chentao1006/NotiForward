@@ -223,3 +223,101 @@ section { padding: 5rem 0; }
     .guides-nav { white-space: nowrap; }
     .app-store-nav img { height: 26px; }
 }
+
+/* Product landing page: preserve existing guide styles, but give the homepage a
+   consistent reading rhythm, genuine product screenshots, and resilient navigation. */
+:root { --container: 1200px; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+main > section[id] { scroll-margin-top: 84px; }
+.navbar .container { min-height: 72px; height: auto; }
+.nav-links { gap: clamp(.65rem,1.4vw,1.2rem); }
+.logo { flex-shrink: 0; }
+.hero { padding: clamp(3.5rem,8vw,7.5rem) 0; }
+.hero .container { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 2rem; }
+.hero h1 { font-size: clamp(2.45rem,4.8vw,4rem); font-weight: 800; line-height: 1.13; }
+.hero h1 .accent { display: inline; }
+.badge { background: color-mix(in srgb,var(--primary) 10%,var(--background)); border-color: color-mix(in srgb,var(--primary) 25%,var(--background)); color: var(--foreground); font-weight: 600; }
+.hero-btns { align-items: center; }
+.hero-link { font-weight: 600; color: var(--primary); padding: .6rem .2rem; }
+.hero-link:hover { text-decoration: underline; }
+.flow { gap: clamp(.6rem,1.5vw,1.15rem); min-width:0; }
+.mac-desktop { flex: 1 1 auto; min-width: 0; height: 230px; }
+.phone { flex: 0 1 150px; min-width: 115px; }
+.showcase { padding-top: 0; }
+.showcase-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; }
+.showcase-grid figure { overflow: hidden; border: 1px solid var(--glass-border); border-radius: 24px; background: var(--card-bg); }
+.shot-frame { display: flex; justify-content:center; align-items:center; background:linear-gradient(140deg,#e8eef9,#d4e3f6); padding:2rem 1rem; }
+.shot-frame img { display:block; max-width:100%; width:auto; height:clamp(270px,35vw,430px); object-fit:contain; border-radius:10px; filter:drop-shadow(0 12px 19px #203a6830); }
+.showcase-grid figcaption { padding:1.5rem 1.7rem 1.75rem; }
+.showcase-grid h3 { font-size:1.24rem; line-height:1.4; margin-bottom:.4rem; }
+.showcase-grid figcaption p { color:var(--text-muted); }
+main > section { padding-block: clamp(2.8rem,6vw,5rem); }
+main > section.showcase { padding-top:0; }
+.section-header h2 { text-wrap:balance; }
+.feature-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.feature-card { background:var(--card-bg); }
+.feature-card h3 { line-height:1.4; }
+.client-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.client-grid li { background:var(--card-bg); min-width:0; }
+.final-card { display:grid; grid-template-columns:auto minmax(0,1fr); gap:1rem 1.25rem; align-items:center; background:var(--card-bg); border:1px solid var(--glass-border); border-radius:24px; padding:2rem; }
+.final-icon { width:64px; height:64px; }
+.final-card h2 { font-size:clamp(1.3rem,2.4vw,1.8rem); line-height:1.4; }
+.final-card p { color:var(--text-muted); margin-top:.4rem; }
+.final-card .hero-btns { grid-column:2; }
+.guide-home-links { margin-top:3rem; }
+.guide-home-links > h2 { font-size:1.5rem; margin-bottom:1rem; }
+.guide-home-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.guide-home-grid a { display:grid; gap:.4rem; align-content:start; position:relative; border:1px solid var(--glass-border); border-radius:16px; padding:1.3rem 3.2rem 1.3rem 1.3rem; background:var(--card-bg); }
+.guide-home-grid a:hover { border-color:var(--primary); }
+.guide-home-grid span { color:var(--text-muted); }
+.guide-home-grid b { position:absolute; right:1.2rem; top:1.3rem; color:var(--primary); }
+@media (max-width: 1100px) {
+    .nav-links > a:not(.btn):not(.app-store-nav):not(.guides-nav) { display:none; }
+    .feature-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 860px) {
+    .hero .container { grid-template-columns: minmax(0,1fr); }
+    .flow { max-width:550px; margin-inline:auto; width:100%; transform:none; }
+    .hero h1 { max-width: 760px; }
+}
+@media (max-width: 600px) {
+    .container { padding-inline:1.1rem; }
+    .hero { padding:2.8rem 0; }
+    .hero h1 { font-size:clamp(2rem,8vw,3rem); }
+    .hero .container { gap:2.3rem; }
+    .showcase-grid,.feature-grid,.guide-home-grid { grid-template-columns:1fr; gap:1rem; }
+    .shot-frame { padding:1.1rem; }
+    .shot-frame img { height:auto; max-height:400px; }
+    .client-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+    .client-grid li { padding:.8rem; gap:.5rem; font-size:.89rem; }
+    .client-grid img { width:29px; height:29px; }
+    .final-card { grid-template-columns:1fr; padding:1.4rem; }
+    .final-card .hero-btns { grid-column:1; }
+    .footer-links { flex-wrap:wrap; }
+    .nav-links .app-store-nav { display:none; }
+}
+@media (max-width: 520px) {
+    .flow { flex-direction:row; align-items:center; gap:.5rem; }
+    .arrow { transform:none; font-size:1.3rem; }
+    .mac-desktop { flex:1 1 auto; width:0; height:160px; }
+    .mac-desktop .mac-noti { width:calc(100% - 12px); top:32px; right:6px; }
+    .mac-menubar { font-size:.42rem; gap:.2rem; }
+    .mac-menubar span:nth-child(3),.mac-menubar span:nth-child(4) { display:none; }
+    .phone { width:116px; flex:0 0 116px; height:220px; border-radius:22px; padding-top:2rem; }
+    .phone .clock { font-size:1.6rem; margin-bottom:.5rem; }
+    .nav-links { gap:.5rem; font-size:.83rem; }
+    .logo { gap:.3rem; font-size:.94rem; }
+    .logo img { width:28px;height:28px; }
+    .btn-lang { font-size:.75rem; padding:.3rem .45rem; }
+}
+@media (prefers-color-scheme:dark) {
+    :root { --primary:#70a5ff; }
+    .step .num { color:#101217; }
+}
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { transition:none!important; scroll-behavior:auto!important; }
+}
+@media (max-width: 360px) {
+    .navbar .container .logo span { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+}

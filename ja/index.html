@@ -4,13 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NotiForward｜Mac の通知をほかのデバイスに転送</title>
-    <meta name="description" content="選んだ Mac の通知を Bark、Telegram、ntfy などへ転送。クライアントごとに設定してテストでき、アプリやキーワードによるルールは Mac 上で処理されます。">
+    <meta name="description" content="Bark、Telegram、ntfy など9種類のサービスで、選んだ Mac の通知を iPhone などに転送。アプリやキーワードで Mac 上で通知を絞り込めます。">
     <link rel="icon" href="/icon_1024.png">
     <link rel="stylesheet" href="/index.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script async defer src="https://buttons.github.io/buttons.js"></script>
 <style>.nav-links > .btn-lang { display: inline-flex !important; white-space: nowrap; }</style>
     <link rel="canonical" href="https://notiforward.ct106.com/ja/">
     <link rel="alternate" hreflang="en" href="https://notiforward.ct106.com/en/">
@@ -24,6 +20,20 @@
     <link rel="alternate" hreflang="it" href="https://notiforward.ct106.com/it/">
     <link rel="alternate" hreflang="pt-BR" href="https://notiforward.ct106.com/pt-br/">
     <link rel="alternate" hreflang="x-default" href="https://notiforward.ct106.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NotiForward">
+    <meta property="og:title" content="NotiForward｜Mac の通知をほかのデバイスに転送">
+    <meta property="og:description" content="Bark、Telegram、ntfy など9種類のサービスで、選んだ Mac の通知を iPhone などに転送。アプリやキーワードで Mac 上で通知を絞り込めます。">
+    <meta property="og:url" content="https://notiforward.ct106.com/ja/">
+    <meta property="og:image" content="https://notiforward.ct106.com/AppStore/screenshots/en/1280x800/01.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="800">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NotiForward｜Mac の通知をほかのデバイスに転送">
+    <meta name="twitter:description" content="Bark、Telegram、ntfy など9種類のサービスで、選んだ Mac の通知を iPhone などに転送。アプリやキーワードで Mac 上で通知を絞り込めます。">
+    <meta name="twitter:image" content="https://notiforward.ct106.com/AppStore/screenshots/en/1280x800/01.png">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NotiForward", "alternateName": "知会", "description": "Bark、Telegram、ntfy など9種類のサービスで、選んだ Mac の通知を iPhone などに転送。アプリやキーワードで Mac 上で通知を絞り込めます。", "url": "https://notiforward.ct106.com/ja/", "inLanguage": "ja", "operatingSystem": "macOS 12 or later", "applicationCategory": "UtilitiesApplication", "image": "https://notiforward.ct106.com/icon_1024.png", "screenshot": "https://notiforward.ct106.com/AppStore/screenshots/en/1280x800/01.png", "downloadUrl": "https://apps.apple.com/app/id6826877013", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"}}</script>
 <style>.site-language { position:relative; display:inline-block; flex:none; }
 .site-language summary { display:inline-flex !important; align-items:center; gap:.35em; cursor:pointer; white-space:nowrap; list-style:none; }
 .site-language summary::-webkit-details-marker { display:none; }
@@ -76,7 +86,7 @@
     <nav class="navbar">
         <div class="container">
             <a class="logo" href="#">
-                <img src="/icon_1024.png" alt="">
+                <img src="/icon_1024.png" width="32" height="32" alt="">
                 <span>NotiForward</span>
             </a>
             <div class="nav-links">
@@ -84,7 +94,6 @@
                 <a href="#clients">クライアント</a>
                 <a href="#how">使い始める</a>
                 <a href="#privacy">プライバシー</a>
-                <a class="github-button" href="https://github.com/chentao1006/NotiForward" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-show-count="true" aria-label="Star chentao1006/NotiForward on GitHub">Star</a>
                 <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge app-store-nav" target="_blank" rel="noopener">
                     <img src="/assets/app-store/download-on-app-store-en.svg" alt="App Store で NotiForward をダウンロード">
                 </a>
@@ -94,17 +103,19 @@
         </div>
     </nav>
 
+    <main id="main-content">
     <header class="hero">
         <div class="container">
             <div class="hero-content">
-                <div class="badge">macOS 12 以降 · 複数の通知サービスに対応</div>
+                <div class="badge">完全無料 · macOS 12 以降 · 9 種類のサービス</div>
                 <h1>Mac に届いた通知を、<br><span class="accent">手元のデバイスでも</span></h1>
-                <p class="subtitle">選んだ Mac の通知を Bark、Telegram、ntfy などへ転送。クライアントごとに設定してテストでき、アプリやキーワードによるルールは Mac 上で処理されます。</p>
+                <p class="subtitle">Bark、Telegram、ntfy など9種類のサービスで、選んだ Mac の通知を iPhone などに転送。アプリやキーワードで Mac 上で通知を絞り込めます。</p>
                 <div class="hero-btns">
                     <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
                         <img src="/assets/app-store/download-on-app-store-en.svg" alt="App Store で NotiForward をダウンロード">
                     </a>
-                    <a href="#how" class="btn btn-large btn-secondary">仕組みを見る</a>
+                    <a href="https://github.com/chentao1006/NotiForward/releases/latest" class="btn btn-large btn-secondary">GitHub Releases ↗</a>
+                    <a href="#how" class="hero-link">仕組みを見る</a>
                 </div>
             </div>
             <div class="flow" aria-hidden="true">
@@ -114,7 +125,7 @@
                         <span class="mac-clock">Tue 9:41</span>
                     </div>
                     <div class="mac-noti">
-                        <div class="noti-head"><span class="app-dot">T</span><span>Telegram</span><span class="noti-time">now</span></div>
+                        <div class="noti-head"><span class="app-dot">✉</span><span>Mail</span><span class="noti-time">now</span></div>
                         <div class="noti-title">Alex</div>
                         <div class="noti-body">今夜7時に会える？</div>
                     </div>
@@ -125,7 +136,7 @@
                     <div class="clock">9:41</div>
                     <div class="mac-noti">
                         <div class="noti-head"><span class="app-dot">T</span>Telegram</div>
-                        <div class="noti-title">Telegram · Alex</div>
+                        <div class="noti-title">Mail · Alex</div>
                         <div class="noti-body">今夜7時に会える？</div>
                     </div>
                 </div>
@@ -133,40 +144,39 @@
         </div>
     </header>
 
+    <section class="showcase" id="screenshots">
+        <div class="container">
+            <div class="section-header"><h2>実際のアプリ画面</h2><p>以前のバージョンのスクリーンショットです。</p></div>
+            <div class="showcase-grid">
+                <figure><div class="shot-frame"><img src="/AppStore/captures/en/01.png" width="1000" height="1160" loading="lazy" decoding="async" alt="クライアントごとに設定"></div><figcaption><h3>クライアントごとに設定</h3><p>サービスごとに設定とテストができ、同じ通知を複数のサービスへ送れます。</p></figcaption></figure>
+                <figure><div class="shot-frame"><img src="/AppStore/captures/en/02.png" width="1000" height="1160" loading="lazy" decoding="async" alt="アプリやキーワードで絞り込む"></div><figcaption><h3>アプリやキーワードで絞り込む</h3><p>転送するアプリを選ぶことも、特定のアプリを除外することもできます。補助アプリやバックグラウンドプロセスは最近の通知元から追加できます。ルールはすべて Mac 上で処理されます。</p></figcaption></figure>
+            </div>
+        </div>
+    </section>
     <section id="features">
         <div class="container">
             <div class="section-header">
                 <h2>必要な通知だけを手元に</h2>
-                <p>Mac から離れていても、大切なメッセージを見逃しません。</p>
+                <p>Mac から離れていても、必要な通知を確認できます。</p>
             </div>
             <div class="feature-grid">
                 <div class="feature-card">
-                    <div class="icon">🎯</div>
-                    <h3>アプリやキーワードで絞り込む</h3>
-                    <p>転送するアプリを選ぶことも、特定のアプリを除外することもできます。補助アプリやバックグラウンドプロセスは最近の通知元から追加できます。ルールはすべて Mac 上で処理されます。</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">📲</div>
-                    <h3>クライアントごとに設定</h3>
-                    <p>サービスごとに設定とテストができ、同じ通知を複数のサービスへ送れます。</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">🖼️</div>
+                    <div class="icon" aria-hidden="true">🖼️</div>
                     <h3>カスタム Webhook</h3>
                     <p>HTTP メソッド、ヘッダー、JSON 本文を指定できます。通知のタイトルと本文を変数として、自分のシステムに渡せます。</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">⚡️</div>
-                    <h3>変更があるときだけ処理</h3>
-                    <p>通知データベースが更新されたときに処理します。定期的に問い合わせる必要はありません。</p>
+                    <div class="icon" aria-hidden="true">⚡️</div>
+                    <h3>イベント駆動の通知取得</h3>
+                    <p>通知センターのデータベースの変更を監視し、取得漏れを補うため定期的に確認します。</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">🔒</div>
+                    <div class="icon" aria-hidden="true">🔒</div>
                     <h3>サンドボックスによる最小限のアクセス</h3>
                     <p>許可した通知センターのフォルダだけを読み取ります。フルディスクアクセスは不要です。</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">🌍</div>
+                    <div class="icon" aria-hidden="true">🌍</div>
                     <h3>10 言語に対応</h3>
                     <p>English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).</p>
                 </div>
@@ -215,10 +225,24 @@
         </div>
     </section>
 
+    <section class="get-app">
+        <div class="container">
+            <div class="final-card">
+                <img class="final-icon" src="/icon_1024.png" width="64" height="64" alt="" loading="lazy">
+                <div><h2>完全無料 · macOS 12 以降 · 9 種類のサービス</h2><p>Mac と NotiForward を起動した状態で、受信サービスを設定してください。ルールに一致する通知だけを転送します。</p></div>
+                <div class="hero-btns">
+                    <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener"><img src="/assets/app-store/download-on-app-store-en.svg" alt="App Store で NotiForward をダウンロード"></a>
+                    <a class="btn btn-secondary btn-large" href="https://github.com/chentao1006/NotiForward/releases/latest">GitHub Releases ↗</a>
+                </div>
+            </div>
+            <div class="guide-home-links"><h2>ガイド</h2><div class="guide-home-grid"><a href="/guides/ja/mac-notifications-to-iphone/"><strong>Bark で Mac の通知を iPhone に転送する</strong><span>まず Bark 単体で受信できるかを検証し、それから実際の Mac の通知を転送します。</span><b aria-hidden="true">→</b></a><a href="/guides/ja/filter-mac-notifications/"><strong>転送する Mac の通知をアプリとキーワードで絞り込む</strong><span>対象アプリを一つ選び、転送される通知と転送されない通知を実際に比較します。</span><b aria-hidden="true">→</b></a></div></div>
+        </div>
+    </section>
+    </main>
     <footer class="footer">
         <div class="container">
             <div class="footer-brand">
-                <img src="/icon_1024.png" alt="">
+                <img src="/icon_1024.png" width="32" height="32" alt="">
                 <span>NotiForward</span>
             </div>
             <div class="footer-links">
