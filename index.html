@@ -1,34 +1,95 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>知会 NotiForward - 把 Mac 通知同时转发到多台设备</title>
-    <meta name="description" content="Forward Mac notifications to Bark, Telegram, ntfy, Gotify, PushDeer, PushPlus, Server Chan, Pushover and Webhook. Configure multiple clients with local filtering rules.">
-    <link rel="icon" href="icon_1024.png">
-    <link rel="stylesheet" href="index.css">
+    <meta name="description" content="把选定的 Mac 通知同时转发到 Bark、Telegram、ntfy 等多种客户端。每个客户端独立配置和测试，应用与关键词规则在本机执行。">
+    <link rel="icon" href="/icon_1024.png">
+    <link rel="stylesheet" href="/index.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script async defer src="https://buttons.github.io/buttons.js"></script>
+<style>.nav-links > .btn-lang { display: inline-flex !important; white-space: nowrap; }</style>
+    <link rel="canonical" href="https://notiforward.ct106.com/">
+    <link rel="alternate" hreflang="en" href="https://notiforward.ct106.com/en/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://notiforward.ct106.com/">
+    <link rel="alternate" hreflang="zh-Hant" href="https://notiforward.ct106.com/zh-hant/">
+    <link rel="alternate" hreflang="ja" href="https://notiforward.ct106.com/ja/">
+    <link rel="alternate" hreflang="ko" href="https://notiforward.ct106.com/ko/">
+    <link rel="alternate" hreflang="de" href="https://notiforward.ct106.com/de/">
+    <link rel="alternate" hreflang="es" href="https://notiforward.ct106.com/es/">
+    <link rel="alternate" hreflang="fr" href="https://notiforward.ct106.com/fr/">
+    <link rel="alternate" hreflang="it" href="https://notiforward.ct106.com/it/">
+    <link rel="alternate" hreflang="pt-BR" href="https://notiforward.ct106.com/pt-br/">
+    <link rel="alternate" hreflang="x-default" href="https://notiforward.ct106.com/">
+<style>.site-language { position:relative; display:inline-block; flex:none; }
+.site-language summary { display:inline-flex !important; align-items:center; gap:.35em; cursor:pointer; white-space:nowrap; list-style:none; }
+.site-language summary::-webkit-details-marker { display:none; }
+.site-language[open] ul { position:absolute; top:calc(100% + .4rem); right:0; z-index:30; width:max-content; min-width:10rem; max-width:calc(100vw - 2rem); max-height:min(70vh,32rem); overflow:auto; margin:0; padding:.4rem; list-style:none; background:#161c26; color:#fff; border:1px solid #586175; box-shadow:0 .5rem 2rem #0005; border-radius:.65rem; }
+.site-language li > a { display:block !important; margin:0; padding:.35rem .65rem; color:#fff !important; border-radius:.35rem; text-decoration:none; }
+.site-language li > a:hover,.site-language li > a:focus-visible,.site-language a[aria-current="true"] { background:#334661; }
+@media (max-width: 420px) {
+  .navbar .nav-links > a.app-store-nav { display:none; }
+}
+@media (max-width: 860px) {
+  .navbar .site-language { position:static; }
+  .navbar .site-language[open] ul { right:1rem; top:calc(100% + .35rem); }
+}
+</style>
+<script id="homepage-language">
+(() => {
+  const paths = {"en": "/en/", "zh": "/zh-hans/", "zh-hant": "/zh-hant/", "ja": "/ja/", "ko": "/ko/", "de": "/de/", "es": "/es/", "fr": "/fr/", "it": "/it/", "pt-br": "/pt-br/"};
+  const key = "lang";
+  function supported(value) {
+    const lang = (value || "").trim().toLowerCase().replace(/_/g, "-");
+    if (lang === "zh-hant" || /^zh-(?:hant(?:-|$)|tw$|hk$|mo$)/.test(lang)) return "zh-hant";
+    if (lang === "zh" || /^zh-(?:hans(?:-|$)|cn$|sg$)/.test(lang)) return "zh";
+    if (lang === "pt" || lang === "pt-br") return paths["pt-br"] ? "pt-br" : null;
+    const primary = lang.split("-")[0];
+    return Object.hasOwn(paths, primary) && primary !== "zh" ? primary : null;
+  }
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.("a[data-homepage-language]");
+    if (!link) return;
+    const locale = supported(link.dataset.homepageLanguage);
+    if (!locale) return;
+    try { localStorage.setItem(key, locale); } catch (_) {}
+  });
+  // The explicit paths are never redirected, including the default-language alias.
+  if (window.location.pathname !== "/") return;
+  const url = new URL(window.location.href);
+  const explicit = supported(url.searchParams.get("lang"));
+  let remembered = null;
+  try { remembered = supported(localStorage.getItem(key)); } catch (_) {}
+  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+  const system = Array.from(preferences).map(supported).find(Boolean);
+  const locale = explicit || remembered || system || "zh";
+  if (!explicit && locale === "zh") return;
+  if (explicit) url.searchParams.delete("lang");
+  window.location.replace(paths[locale] + url.search + url.hash);
+})();
+</script>
 </head>
 <body>
     <nav class="navbar">
         <div class="container">
             <a class="logo" href="#">
-                <img src="icon_1024.png" alt="">
-                <span data-i18n="app_name">知会</span>
+                <img src="/icon_1024.png" alt="">
+                <span>知会</span>
             </a>
             <div class="nav-links">
-                <a href="#features" data-i18n="nav_features">特性</a>
-                <a href="#clients" data-i18n="nav_clients">客户端</a>
-                <a href="#how" data-i18n="nav_how">使用</a>
-                <a href="#privacy" data-i18n="nav_privacy">隐私</a>
+                <a href="#features">特性</a>
+                <a href="#clients">客户端</a>
+                <a href="#how">使用</a>
+                <a href="#privacy">隐私</a>
                 <a class="github-button" href="https://github.com/chentao1006/NotiForward" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-show-count="true" aria-label="Star chentao1006/NotiForward on GitHub">Star</a>
                 <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge app-store-nav" target="_blank" rel="noopener">
-                    <img data-app-store-badge src="assets/app-store/download-on-app-store-zh.svg" alt="从 App Store 下载知会">
+                    <img src="/assets/app-store/download-on-app-store-zh.svg" alt="从 App Store 下载知会">
                 </a>
-                <button id="lang-toggle" class="btn-lang" type="button">EN</button>
+                <a href="/guides/zh-hans/" class="guides-nav">使用指南</a>
+                <details class="site-language"><summary class="btn-lang" aria-label="语言"><span aria-hidden="true">◎</span> 简体中文</summary><ul><li><a href="/en/" hreflang="en" lang="en" data-homepage-language="en">English</a></li><li><a href="/zh-hans/" hreflang="zh-Hans" lang="zh-Hans" data-homepage-language="zh" aria-current="true">简体中文</a></li><li><a href="/zh-hant/" hreflang="zh-Hant" lang="zh-Hant" data-homepage-language="zh-hant">繁體中文</a></li><li><a href="/ja/" hreflang="ja" lang="ja" data-homepage-language="ja">日本語</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-homepage-language="ko">한국어</a></li><li><a href="/de/" hreflang="de" lang="de" data-homepage-language="de">Deutsch</a></li><li><a href="/es/" hreflang="es" lang="es" data-homepage-language="es">Español</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-homepage-language="fr">Français</a></li><li><a href="/it/" hreflang="it" lang="it" data-homepage-language="it">Italiano</a></li><li><a href="/pt-br/" hreflang="pt-BR" lang="pt-BR" data-homepage-language="pt-br">Português (Brasil)</a></li></ul></details>
             </div>
         </div>
     </nav>
@@ -36,14 +97,14 @@
     <header class="hero">
         <div class="container">
             <div class="hero-content">
-                <div class="badge" data-i18n="hero_badge">macOS 12+ · 支持多种通知客户端</div>
-                <h1 data-i18n="hero_title">Mac 上的通知，<br><span class="accent">每台设备都不错过</span></h1>
-                <p class="subtitle" data-i18n="hero_subtitle">把选定的 Mac 通知同时转发到 Bark、Telegram、ntfy 等多种客户端。每个客户端独立配置和测试，应用与关键词规则在本机执行。</p>
+                <div class="badge">macOS 12+ · 支持多种通知客户端</div>
+                <h1>Mac 上的通知，<br><span class="accent">每台设备都不错过</span></h1>
+                <p class="subtitle">把选定的 Mac 通知同时转发到 Bark、Telegram、ntfy 等多种客户端。每个客户端独立配置和测试，应用与关键词规则在本机执行。</p>
                 <div class="hero-btns">
                     <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
-                        <img data-app-store-badge src="assets/app-store/download-on-app-store-zh.svg" alt="从 App Store 下载知会">
+                        <img src="/assets/app-store/download-on-app-store-zh.svg" alt="从 App Store 下载知会">
                     </a>
-                    <a href="#how" class="btn btn-large btn-secondary" data-i18n="hero_more">如何使用</a>
+                    <a href="#how" class="btn btn-large btn-secondary">如何使用</a>
                 </div>
             </div>
             <div class="flow" aria-hidden="true">
@@ -54,8 +115,8 @@
                     </div>
                     <div class="mac-noti">
                         <div class="noti-head"><span class="app-dot">T</span><span>Telegram</span><span class="noti-time">now</span></div>
-                        <div class="noti-title" data-i18n="mock_title">小明</div>
-                        <div class="noti-body" data-i18n="mock_body">今晚七点见？</div>
+                        <div class="noti-title">小明</div>
+                        <div class="noti-body">今晚七点见？</div>
                     </div>
                     <div class="mac-dock"><span></span><span></span><span></span><span></span><span></span></div>
                 </div>
@@ -64,8 +125,8 @@
                     <div class="clock">9:41</div>
                     <div class="mac-noti">
                         <div class="noti-head"><span class="app-dot">T</span>Telegram</div>
-                        <div class="noti-title" data-i18n="mock_title_phone">Telegram · 小明</div>
-                        <div class="noti-body" data-i18n="mock_body">今晚七点见？</div>
+                        <div class="noti-title">Telegram · 小明</div>
+                        <div class="noti-body">今晚七点见？</div>
                     </div>
                 </div>
             </div>
@@ -75,67 +136,67 @@
     <section id="features">
         <div class="container">
             <div class="section-header">
-                <h2 data-i18n="features_title">只转发你在意的</h2>
-                <p data-i18n="features_subtitle">离开 Mac 时，重要的消息照样第一时间送到手上。</p>
+                <h2>只转发你在意的</h2>
+                <p>离开 Mac 时，重要的消息照样第一时间送到手上。</p>
             </div>
             <div class="feature-grid">
                 <div class="feature-card">
                     <div class="icon">🎯</div>
-                    <h3 data-i18n="f1_title">按应用和关键词筛选</h3>
-                    <p data-i18n="f1_desc">只转发选定的 App，或排除不想要的；后台进程也能从最近来源加入。规则全部在 Mac 本机执行。</p>
+                    <h3>按应用和关键词筛选</h3>
+                    <p>只转发选定的 App，或排除不想要的；后台进程也能从最近来源加入。规则全部在 Mac 本机执行。</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">📲</div>
-                    <h3 data-i18n="f2_title">多个客户端独立配置</h3>
-                    <p data-i18n="f2_desc">每个客户端独立填写参数和测试，不同服务可以同时接收通知。</p>
+                    <h3>多个客户端独立配置</h3>
+                    <p>每个客户端独立填写参数和测试，不同服务可以同时接收通知。</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">🖼️</div>
-                    <h3 data-i18n="f3_title">自定义 Webhook</h3>
-                    <p data-i18n="f3_desc">设置 HTTP 方法、请求头和 JSON 请求体，用标题与正文变量连接自己的系统。</p>
+                    <h3>自定义 Webhook</h3>
+                    <p>设置 HTTP 方法、请求头和 JSON 请求体，用标题与正文变量连接自己的系统。</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">⚡️</div>
-                    <h3 data-i18n="f4_title">事件驱动，几乎零耗电</h3>
-                    <p data-i18n="f4_desc">监听通知数据库的文件变化，有新通知才工作，平时完全休眠，不定时轮询。</p>
+                    <h3>事件驱动，几乎零耗电</h3>
+                    <p>监听通知数据库的文件变化，有新通知才工作，平时完全休眠，不定时轮询。</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">🔒</div>
-                    <h3 data-i18n="f5_title">沙盒运行，最小权限</h3>
-                    <p data-i18n="f5_desc">只读取你授权的通知中心文件夹，不需要“完全磁盘访问权限”。</p>
+                    <h3>沙盒运行，最小权限</h3>
+                    <p>只读取你授权的通知中心文件夹，不需要“完全磁盘访问权限”。</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">🌍</div>
-                    <h3 data-i18n="f6_title">10 种语言</h3>
-                    <p data-i18n="f6_desc">简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Italiano、Português。</p>
+                    <h3>10 种语言</h3>
+                    <p>简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Italiano、Português。</p>
                 </div>
             </div>
         </div>
     </section>
 
-<section id="clients"><div class="container"><div class="section-header"><h2 data-i18n="clients_title">支持的客户端</h2><p data-i18n="clients_subtitle">选择你常用的服务，或通过 Webhook 接入自己的系统。</p></div><ul class="client-grid"><li><img src="assets/clients/Bark.png" width="24" height="24" alt=""> Bark</li><li><img src="assets/clients/Telegram.png" width="24" height="24" alt=""> Telegram</li><li><img src="assets/clients/Ntfy.png" width="24" height="24" alt=""> ntfy</li><li><img src="assets/clients/Gotify.png" width="24" height="24" alt=""> Gotify</li><li><img src="assets/clients/PushDeer.png" width="24" height="24" alt=""> PushDeer</li><li><img src="assets/clients/PushPlus.png" width="24" height="24" alt=""> PushPlus</li><li><img src="assets/clients/ServerChan.png" width="24" height="24" alt=""> Server酱 / Server Chan³</li><li><img src="assets/clients/Pushover.png" width="24" height="24" alt=""> Pushover</li><li><img src="assets/clients/Webhook.svg" width="24" height="24" alt=""> Webhook</li></ul></div></section>
+<section id="clients"><div class="container"><div class="section-header"><h2>支持的客户端</h2><p>选择你常用的服务，或通过 Webhook 接入自己的系统。</p></div><ul class="client-grid"><li><img src="/assets/clients/Bark.png" width="24" height="24" alt=""> Bark</li><li><img src="/assets/clients/Telegram.png" width="24" height="24" alt=""> Telegram</li><li><img src="/assets/clients/Ntfy.png" width="24" height="24" alt=""> ntfy</li><li><img src="/assets/clients/Gotify.png" width="24" height="24" alt=""> Gotify</li><li><img src="/assets/clients/PushDeer.png" width="24" height="24" alt=""> PushDeer</li><li><img src="/assets/clients/PushPlus.png" width="24" height="24" alt=""> PushPlus</li><li><img src="/assets/clients/ServerChan.png" width="24" height="24" alt=""> Server酱 / Server Chan³</li><li><img src="/assets/clients/Pushover.png" width="24" height="24" alt=""> Pushover</li><li><img src="/assets/clients/Webhook.svg" width="24" height="24" alt=""> Webhook</li></ul></div></section>
 
     <section id="how">
         <div class="container">
             <div class="section-header">
-                <h2 data-i18n="how_title">三步开始使用</h2>
-                <p data-i18n="how_subtitle">选择服务，填写参数，再授权通知读取。</p>
+                <h2>三步开始使用</h2>
+                <p>选择服务，填写参数，先选定要转发的 App，再授权通知读取。</p>
             </div>
             <div class="steps">
                 <div class="step">
                     <div class="num">1</div>
-                    <h3 data-i18n="s1_title">选择客户端</h3>
-                    <p data-i18n="s1_desc">在「客户端」页点击添加，选择你使用的服务。支持同时配置多个客户端。</p>
+                    <h3>选择客户端</h3>
+                    <p>在「客户端」页点击添加，选择你使用的服务。支持同时配置多个客户端。</p>
                 </div>
                 <div class="step">
                     <div class="num">2</div>
-                    <h3 data-i18n="s2_title">配置并测试</h3>
-                    <p data-i18n="s2_desc">填写凭据和必要参数，在每个客户端的详情页发送测试通知。公共接口已预填。</p>
+                    <h3>配置并测试</h3>
+                    <p>填写凭据和必要参数，在每个客户端的详情页发送测试通知。公共接口已预填。</p>
                 </div>
                 <div class="step">
                     <div class="num">3</div>
-                    <h3 data-i18n="s3_title">授权并选择应用</h3>
-                    <p data-i18n="s3_desc">授权读取通知中心文件夹，再在「转发规则」里选择要转发的 App，即可开始。</p>
+                    <h3>选择应用，再授权</h3>
+                    <p>先在「转发规则」中选择仅转发指定 App，并加入一个用于测试的 App；再授权读取通知中心文件夹，用一条不含敏感信息的通知确认转发。</p>
                 </div>
             </div>
         </div>
@@ -144,12 +205,12 @@
     <section id="privacy" class="privacy">
         <div class="container">
             <div class="section-header">
-                <h2 data-i18n="privacy_title">你的通知，你做主</h2>
+                <h2>你的通知，你做主</h2>
             </div>
             <ul>
-                <li data-i18n="p1"><strong>无需知会账号。</strong>转发直接连接你配置的服务；匿名使用统计不包含通知内容。</li>
-                <li data-i18n="p2"><strong>规则在本机执行。</strong>不符合规则的通知不会离开你的 Mac。</li>
-                <li data-i18n="p3"><strong>接收服务由你选择。</strong>通知发送到各客户端配置的服务或接口；支持的服务可使用自建服务器。</li>
+                <li><strong>无需知会账号。</strong>转发直接连接你配置的服务；匿名使用统计不包含通知内容。</li>
+                <li><strong>规则在本机执行。</strong>不符合规则的通知不会离开你的 Mac。</li>
+                <li><strong>接收服务由你选择。</strong>通知发送到各客户端配置的服务或接口；支持的服务可使用自建服务器。</li>
             </ul>
         </div>
     </section>
@@ -157,105 +218,22 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-brand">
-                <img src="icon_1024.png" alt="">
-                <span data-i18n="app_name">知会</span>
+                <img src="/icon_1024.png" alt="">
+                <span>知会</span>
             </div>
             <div class="footer-links">
-                <a href="privacy.html" data-i18n="footer_privacy">隐私政策</a>
+                <a href="/privacy.html">隐私政策</a>
                 <a href="https://github.com/chentao1006/NotiForward" target="_blank" rel="noopener">GitHub</a>
-                <a href="https://github.com/chentao1006/NotiForward/issues" target="_blank" rel="noopener" data-i18n="footer_feedback">反馈</a>
+                <a href="https://github.com/chentao1006/NotiForward/issues" target="_blank" rel="noopener">反馈</a>
             </div>
-            <p class="footer-copy" data-i18n="footer_copy">&copy; 2026 知会 NotiForward</p>
+            <p class="footer-copy">&copy; 2026 知会 NotiForward</p>
         </div>
+
     </footer>
 
-    <script>
-        const i18n = {
-            zh: {
-                page_title: "知会 NotiForward - 把 Mac 通知同时转发到多台设备",
-                app_name: "知会",
-                clients_title: "支持的客户端", clients_subtitle: "选择你常用的服务，或通过 Webhook 接入自己的系统。",
-                nav_clients: "客户端", nav_features: "特性", nav_how: "使用", nav_privacy: "隐私",
-                app_store_badge: "assets/app-store/download-on-app-store-zh.svg",
-                app_store_alt: "从 App Store 下载知会",
-                hero_badge: "macOS 12+ · 支持多种通知客户端",
-                hero_title: "Mac 上的通知，<br><span class=\"accent\">每台设备都不错过</span>",
-                hero_subtitle: "把选定的 Mac 通知同时转发到 Bark、Telegram、ntfy 等多种客户端。每个客户端独立配置和测试，应用与关键词规则在本机执行。",
-                hero_more: "如何使用",
-                mock_title: "小明", mock_title_phone: "Telegram · 小明", mock_body: "今晚七点见？",
-                features_title: "只转发你在意的",
-                features_subtitle: "离开 Mac 时，重要的消息照样第一时间送到手上。",
-                f1_title: "按应用和关键词筛选", f1_desc: "只转发选定的 App，或排除不想要的；后台进程也能从最近来源加入。规则全部在 Mac 本机执行。",
-                f2_title: "多个客户端独立配置", f2_desc: "每个客户端独立填写参数和测试，不同服务可以同时接收通知。",
-                f3_title: "自定义 Webhook", f3_desc: "设置 HTTP 方法、请求头和 JSON 请求体，用标题与正文变量连接自己的系统。",
-                f4_title: "事件驱动，几乎零耗电", f4_desc: "监听通知数据库的文件变化，有新通知才工作，平时完全休眠，不定时轮询。",
-                f5_title: "沙盒运行，最小权限", f5_desc: "只读取你授权的通知中心文件夹，不需要“完全磁盘访问权限”。",
-                f6_title: "10 种语言", f6_desc: "简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Italiano、Português。",
-                how_title: "三步开始使用", how_subtitle: "选择服务，填写参数，再授权通知读取。",
-                s1_title: "选择客户端", s1_desc: "在「客户端」页点击添加，选择你使用的服务。支持同时配置多个客户端。",
-                s2_title: "配置并测试", s2_desc: "填写凭据和必要参数，在每个客户端的详情页发送测试通知。公共接口已预填。",
-                s3_title: "授权并选择应用", s3_desc: "授权读取通知中心文件夹，再在「转发规则」里选择要转发的 App，即可开始。",
-                privacy_title: "你的通知，你做主",
-                p1: "<strong>无需知会账号。</strong>转发直接连接你配置的服务；匿名使用统计不包含通知内容。",
-                p2: "<strong>规则在本机执行。</strong>不符合规则的通知不会离开你的 Mac。",
-                p3: "<strong>接收服务由你选择。</strong>通知发送到各客户端配置的服务或接口；支持的服务可使用自建服务器。",
-                footer_privacy: "隐私政策", footer_feedback: "反馈",
-                footer_copy: "&copy; 2026 知会 NotiForward"
-            },
-            en: {
-                page_title: "NotiForward - Mac notifications on all your devices",
-                app_name: "NotiForward",
-                clients_title: "Supported clients", clients_subtitle: "Choose your preferred services, or connect your own system with a webhook.",
-                nav_clients: "Clients", nav_features: "Features", nav_how: "Get Started", nav_privacy: "Privacy",
-                app_store_badge: "assets/app-store/download-on-app-store-en.svg",
-                app_store_alt: "Download NotiForward on the App Store",
-                hero_badge: "macOS 12+ · Multiple notification clients",
-                hero_title: "Your Mac notifications,<br><span class=\"accent\">on every device that matters</span>",
-                hero_subtitle: "Forward selected Mac notifications to Bark, Telegram, ntfy and more. Configure and test each client independently, with app and keyword rules running locally.",
-                hero_more: "How it works",
-                mock_title: "Alex", mock_title_phone: "Telegram · Alex", mock_body: "See you at 7 tonight?",
-                features_title: "Only what matters to you",
-                features_subtitle: "Step away from your Mac without missing the messages that count.",
-                f1_title: "Filter by app and keyword", f1_desc: "Forward only the apps you pick, or exclude a few. Helpers and background processes can be added from Recent Sources. All rules run on your Mac.",
-                f2_title: "Independent client settings", f2_desc: "Configure and test each client independently. Deliver notifications to multiple services at once.",
-                f3_title: "Custom webhooks", f3_desc: "Set the HTTP method, headers and JSON body. Use title and body variables to connect your own system.",
-                f4_title: "Event-driven, near-zero energy", f4_desc: "Watches the notification database for changes and sleeps the rest of the time. No polling.",
-                f5_title: "Sandboxed, least privilege", f5_desc: "Reads only the Notification Center folder you grant. No Full Disk Access needed.",
-                f6_title: "10 languages", f6_desc: "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português.",
-                how_title: "Three steps to start", how_subtitle: "Choose a service, configure it, then grant notification access.",
-                s1_title: "Choose a client", s1_desc: "Add a service from the Client tab. You can configure several clients at once.",
-                s2_title: "Configure and test", s2_desc: "Enter credentials and required parameters, then test from each client’s details. Public endpoints are prefilled.",
-                s3_title: "Grant access, pick apps", s3_desc: "Grant access to the Notification Center folder and choose the apps to forward under Forwarding Rules.",
-                privacy_title: "Your notifications, your call",
-                p1: "<strong>No NotiForward account required.</strong> Delivery connects directly to your services. Anonymous usage analytics exclude notification content.",
-                p2: "<strong>Rules run on your Mac.</strong> Notifications that don't match never leave it.",
-                p3: "<strong>You choose the receiving service.</strong> Notifications go to each client’s configured endpoint. Use self-hosted servers where supported.",
-                footer_privacy: "Privacy Policy", footer_feedback: "Feedback",
-                footer_copy: "&copy; 2026 NotiForward / 知会"
-            }
-        };
 
-        const toggle = document.getElementById("lang-toggle");
-        function setLanguage(lang) {
-            const strings = i18n[lang];
-            document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-            document.title = strings.page_title;
-            document.querySelectorAll("[data-i18n]").forEach(el => {
-                const value = strings[el.dataset.i18n];
-                if (value !== undefined) el.innerHTML = value;
-            });
-            document.querySelectorAll("[data-app-store-badge]").forEach(img => {
-                img.src = strings.app_store_badge;
-                img.alt = strings.app_store_alt;
-            });
-            toggle.textContent = lang === "zh" ? "EN" : "中文";
-            try { localStorage.setItem("lang", lang); } catch (e) {}
-        }
-        let saved = null;
-        try { saved = localStorage.getItem("lang"); } catch (e) {}
-        const initial = saved || (navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en");
-        setLanguage(initial);
-        toggle.addEventListener("click", () => setLanguage(document.documentElement.lang === "en" ? "zh" : "en"));
-    </script>
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5588045684c74577ad583f5a217ec90b"}'></script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>

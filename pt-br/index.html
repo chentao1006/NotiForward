@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotiForward: receba notificações do Mac em outros dispositivos</title>
+    <meta name="description" content="Encaminhe as notificações do Mac que você escolher para Bark, Telegram, ntfy e outros serviços. Configure e teste cada cliente separadamente. As regras de apps e palavras-chave são aplicadas no Mac.">
+    <link rel="icon" href="/icon_1024.png">
+    <link rel="stylesheet" href="/index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script async defer src="https://buttons.github.io/buttons.js"></script>
+<style>.nav-links > .btn-lang { display: inline-flex !important; white-space: nowrap; }</style>
+    <link rel="canonical" href="https://notiforward.ct106.com/pt-br/">
+    <link rel="alternate" hreflang="en" href="https://notiforward.ct106.com/en/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://notiforward.ct106.com/">
+    <link rel="alternate" hreflang="zh-Hant" href="https://notiforward.ct106.com/zh-hant/">
+    <link rel="alternate" hreflang="ja" href="https://notiforward.ct106.com/ja/">
+    <link rel="alternate" hreflang="ko" href="https://notiforward.ct106.com/ko/">
+    <link rel="alternate" hreflang="de" href="https://notiforward.ct106.com/de/">
+    <link rel="alternate" hreflang="es" href="https://notiforward.ct106.com/es/">
+    <link rel="alternate" hreflang="fr" href="https://notiforward.ct106.com/fr/">
+    <link rel="alternate" hreflang="it" href="https://notiforward.ct106.com/it/">
+    <link rel="alternate" hreflang="pt-BR" href="https://notiforward.ct106.com/pt-br/">
+    <link rel="alternate" hreflang="x-default" href="https://notiforward.ct106.com/">
+<style>.site-language { position:relative; display:inline-block; flex:none; }
+.site-language summary { display:inline-flex !important; align-items:center; gap:.35em; cursor:pointer; white-space:nowrap; list-style:none; }
+.site-language summary::-webkit-details-marker { display:none; }
+.site-language[open] ul { position:absolute; top:calc(100% + .4rem); right:0; z-index:30; width:max-content; min-width:10rem; max-width:calc(100vw - 2rem); max-height:min(70vh,32rem); overflow:auto; margin:0; padding:.4rem; list-style:none; background:#161c26; color:#fff; border:1px solid #586175; box-shadow:0 .5rem 2rem #0005; border-radius:.65rem; }
+.site-language li > a { display:block !important; margin:0; padding:.35rem .65rem; color:#fff !important; border-radius:.35rem; text-decoration:none; }
+.site-language li > a:hover,.site-language li > a:focus-visible,.site-language a[aria-current="true"] { background:#334661; }
+@media (max-width: 420px) {
+  .navbar .nav-links > a.app-store-nav { display:none; }
+}
+@media (max-width: 860px) {
+  .navbar .site-language { position:static; }
+  .navbar .site-language[open] ul { right:1rem; top:calc(100% + .35rem); }
+}
+</style>
+<script id="homepage-language">
+(() => {
+  const paths = {"en": "/en/", "zh": "/zh-hans/", "zh-hant": "/zh-hant/", "ja": "/ja/", "ko": "/ko/", "de": "/de/", "es": "/es/", "fr": "/fr/", "it": "/it/", "pt-br": "/pt-br/"};
+  const key = "lang";
+  function supported(value) {
+    const lang = (value || "").trim().toLowerCase().replace(/_/g, "-");
+    if (lang === "zh-hant" || /^zh-(?:hant(?:-|$)|tw$|hk$|mo$)/.test(lang)) return "zh-hant";
+    if (lang === "zh" || /^zh-(?:hans(?:-|$)|cn$|sg$)/.test(lang)) return "zh";
+    if (lang === "pt" || lang === "pt-br") return paths["pt-br"] ? "pt-br" : null;
+    const primary = lang.split("-")[0];
+    return Object.hasOwn(paths, primary) && primary !== "zh" ? primary : null;
+  }
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.("a[data-homepage-language]");
+    if (!link) return;
+    const locale = supported(link.dataset.homepageLanguage);
+    if (!locale) return;
+    try { localStorage.setItem(key, locale); } catch (_) {}
+  });
+  // The explicit paths are never redirected, including the default-language alias.
+  if (window.location.pathname !== "/") return;
+  const url = new URL(window.location.href);
+  const explicit = supported(url.searchParams.get("lang"));
+  let remembered = null;
+  try { remembered = supported(localStorage.getItem(key)); } catch (_) {}
+  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+  const system = Array.from(preferences).map(supported).find(Boolean);
+  const locale = explicit || remembered || system || "zh";
+  if (!explicit && locale === "zh") return;
+  if (explicit) url.searchParams.delete("lang");
+  window.location.replace(paths[locale] + url.search + url.hash);
+})();
+</script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a class="logo" href="#">
+                <img src="/icon_1024.png" alt="">
+                <span>NotiForward</span>
+            </a>
+            <div class="nav-links">
+                <a href="#features">Recursos</a>
+                <a href="#clients">Clientes</a>
+                <a href="#how">Primeiros passos</a>
+                <a href="#privacy">Privacidade</a>
+                <a class="github-button" href="https://github.com/chentao1006/NotiForward" data-color-scheme="no-preference: light; light: light; dark: dark;" data-icon="octicon-star" data-show-count="true" aria-label="Star chentao1006/NotiForward on GitHub">Star</a>
+                <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge app-store-nav" target="_blank" rel="noopener">
+                    <img src="/assets/app-store/download-on-app-store-en.svg" alt="Baixar NotiForward na App Store">
+                </a>
+                <a href="/guides/pt-br/" class="guides-nav">Guias</a>
+                <details class="site-language"><summary class="btn-lang" aria-label="Idioma"><span aria-hidden="true">◎</span> Português (Brasil)</summary><ul><li><a href="/en/" hreflang="en" lang="en" data-homepage-language="en">English</a></li><li><a href="/zh-hans/" hreflang="zh-Hans" lang="zh-Hans" data-homepage-language="zh">简体中文</a></li><li><a href="/zh-hant/" hreflang="zh-Hant" lang="zh-Hant" data-homepage-language="zh-hant">繁體中文</a></li><li><a href="/ja/" hreflang="ja" lang="ja" data-homepage-language="ja">日本語</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-homepage-language="ko">한국어</a></li><li><a href="/de/" hreflang="de" lang="de" data-homepage-language="de">Deutsch</a></li><li><a href="/es/" hreflang="es" lang="es" data-homepage-language="es">Español</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-homepage-language="fr">Français</a></li><li><a href="/it/" hreflang="it" lang="it" data-homepage-language="it">Italiano</a></li><li><a href="/pt-br/" hreflang="pt-BR" lang="pt-BR" data-homepage-language="pt-br" aria-current="true">Português (Brasil)</a></li></ul></details>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="badge">macOS 12 ou posterior · Vários serviços de notificação</div>
+                <h1>As notificações do seu Mac,<br><span class="accent">também nos outros dispositivos</span></h1>
+                <p class="subtitle">Encaminhe as notificações do Mac que você escolher para Bark, Telegram, ntfy e outros serviços. Configure e teste cada cliente separadamente. As regras de apps e palavras-chave são aplicadas no Mac.</p>
+                <div class="hero-btns">
+                    <a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
+                        <img src="/assets/app-store/download-on-app-store-en.svg" alt="Baixar NotiForward na App Store">
+                    </a>
+                    <a href="#how" class="btn btn-large btn-secondary">Como funciona</a>
+                </div>
+            </div>
+            <div class="flow" aria-hidden="true">
+                <div class="mac-desktop">
+                    <div class="mac-menubar">
+                        <strong>Finder</strong><span>File</span><span>Edit</span><span>View</span><span>Go</span>
+                        <span class="mac-clock">Tue 9:41</span>
+                    </div>
+                    <div class="mac-noti">
+                        <div class="noti-head"><span class="app-dot">T</span><span>Telegram</span><span class="noti-time">now</span></div>
+                        <div class="noti-title">Alex</div>
+                        <div class="noti-body">A gente se vê às sete da noite?</div>
+                    </div>
+                    <div class="mac-dock"><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="phone">
+                    <div class="clock">9:41</div>
+                    <div class="mac-noti">
+                        <div class="noti-head"><span class="app-dot">T</span>Telegram</div>
+                        <div class="noti-title">Telegram · Alex</div>
+                        <div class="noti-body">A gente se vê às sete da noite?</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Só as notificações que interessam</h2>
+                <p>Saia de perto do Mac sem perder as mensagens importantes.</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="icon">🎯</div>
+                    <h3>Filtros por app e palavra-chave</h3>
+                    <p>Encaminhe apenas os apps que você escolher ou exclua alguns. Você pode adicionar apps auxiliares e processos em segundo plano pela lista de origens recentes. Todas as regras são aplicadas no Mac.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📲</div>
+                    <h3>Configuração independente por cliente</h3>
+                    <p>Configure e teste cada cliente separadamente. A mesma notificação pode ser enviada a vários serviços de uma vez.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🖼️</div>
+                    <h3>Webhooks personalizados</h3>
+                    <p>Defina o método HTTP, os cabeçalhos e o corpo JSON. Use o título e o texto da notificação como variáveis para integrar seu próprio sistema.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">⚡️</div>
+                    <h3>Só entra em ação quando há mudanças</h3>
+                    <p>NotiForward reage a mudanças no banco de dados de notificações, sem consultá-lo periodicamente.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🔒</div>
+                    <h3>Ambiente isolado e permissões mínimas</h3>
+                    <p>O app lê só a pasta da Central de Notificações que você autorizar. Não precisa de acesso total ao disco.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🌍</div>
+                    <h3>10 idiomas</h3>
+                    <p>English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<section id="clients"><div class="container"><div class="section-header"><h2>Clientes compatíveis</h2><p>Escolha os serviços que você já usa ou conecte seu próprio sistema por webhook.</p></div><ul class="client-grid"><li><img src="/assets/clients/Bark.png" width="24" height="24" alt=""> Bark</li><li><img src="/assets/clients/Telegram.png" width="24" height="24" alt=""> Telegram</li><li><img src="/assets/clients/Ntfy.png" width="24" height="24" alt=""> ntfy</li><li><img src="/assets/clients/Gotify.png" width="24" height="24" alt=""> Gotify</li><li><img src="/assets/clients/PushDeer.png" width="24" height="24" alt=""> PushDeer</li><li><img src="/assets/clients/PushPlus.png" width="24" height="24" alt=""> PushPlus</li><li><img src="/assets/clients/ServerChan.png" width="24" height="24" alt=""> Server酱 / Server Chan³</li><li><img src="/assets/clients/Pushover.png" width="24" height="24" alt=""> Pushover</li><li><img src="/assets/clients/Webhook.svg" width="24" height="24" alt=""> Webhook</li></ul></div></section>
+
+    <section id="how">
+        <div class="container">
+            <div class="section-header">
+                <h2>Comece em três etapas</h2>
+                <p>Escolha os apps de origem, configure o serviço de recebimento e só depois permita o acesso às notificações.</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="num">1</div>
+                    <h3>Escolha a origem e o destino</h3>
+                    <p>Em «Regras de encaminhamento», escolha «Encaminhar apenas os apps selecionados» e adicione um app. Na aba «Cliente», adicione o serviço de recebimento.</p>
+                </div>
+                <div class="step">
+                    <div class="num">2</div>
+                    <h3>Configure e teste</h3>
+                    <p>Informe as credenciais e os parâmetros necessários. Depois, envie uma notificação de teste pelos detalhes do cliente. Os endereços dos serviços públicos já vêm preenchidos.</p>
+                </div>
+                <div class="step">
+                    <div class="num">3</div>
+                    <h3>Permita o acesso às notificações</h3>
+                    <p>Permita o acesso à pasta da Central de Notificações. Gere um aviso sem informações sensíveis no app escolhido e confirme que ele chegou.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="privacy" class="privacy">
+        <div class="container">
+            <div class="section-header">
+                <h2>Você decide como encaminhar suas notificações</h2>
+            </div>
+            <ul>
+                <li><strong>Não é preciso criar uma conta no NotiForward.</strong> As notificações são enviadas diretamente aos serviços escolhidos. As estatísticas anônimas de uso não incluem o conteúdo das notificações.</li>
+                <li><strong>As regras são aplicadas no Mac.</strong> Notificações que não atendem aos critérios não saem do computador.</li>
+                <li><strong>Você escolhe o serviço de recebimento.</strong> As notificações vão para o endereço configurado em cada cliente. Em serviços compatíveis, também é possível usar seu próprio servidor.</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-brand">
+                <img src="/icon_1024.png" alt="">
+                <span>NotiForward</span>
+            </div>
+            <div class="footer-links">
+                <a href="/privacy.html">Política de privacidade</a>
+                <a href="https://github.com/chentao1006/NotiForward" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://github.com/chentao1006/NotiForward/issues" target="_blank" rel="noopener">Enviar sugestões</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 NotiForward / 知会</p>
+        </div>
+
+    </footer>
+
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5588045684c74577ad583f5a217ec90b"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
