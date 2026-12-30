@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 import sys,json
 sys.dont_write_bytecode=True
-from build import BASE,DEFAULT,LANGS,Parsed,canonical_path,guides_path,ROOT
+from build import BASE,DEFAULT,LANGS,Parsed,canonical_path,guides_path,ROOT,SHARE_COPY
 paths={'/':DEFAULT,**{v[2]:k for k,v in LANGS.items()}}
 alternates={v[0]:BASE+canonical_path(l) for l,v in LANGS.items()}|{'x-default':BASE+'/'}
 assert {guides_path(l).split('/')[2] for l in LANGS}=={f.name for f in (ROOT/'guides').iterdir() if f.is_dir()}
@@ -23,9 +23,9 @@ for path,loc in paths.items():
     assert {a['hreflang']:a['href'] for t,a,*_ in tags if t=='a' and a.get('data-homepage-language')}=={v[0]:v[2] for v in LANGS.values()}
     metadata={a.get('property',a.get('name')):a.get('content') for t,a,*_ in tags if t=='meta'}
     assert metadata['og:url']==BASE+canonical_path(loc)
-    assert metadata['og:title']==titles[loc] and metadata['og:description']==descriptions[loc]
+    assert (metadata['og:title'],metadata['og:description'])==SHARE_COPY[loc]
     assert (ROOT/metadata['og:image'].removeprefix(BASE+'/')).is_file()
-    assert metadata['twitter:card']=='summary_large_image'
+    assert metadata['twitter:card']=='summary' and metadata['og:image:width']==metadata['og:image:height']=='512'
     apps=[json.loads(s[y:z]) for t,a,x,y,z,w in tags if t=='script' and a.get('type')=='application/ld+json']
     assert len(apps)==1 and apps[0]['@type']=='SoftwareApplication'
     assert apps[0]['offers']['price']==0 and apps[0]['url']==BASE+canonical_path(loc)

@@ -20,6 +20,16 @@ LABELS=dict(en='Language',zh='语言',ja='言語',ko='언어',de='Sprache',es='I
 DEFAULT='en' if FLUX else 'zh'
 BASE='https://'+HOST
 
+# Concise localized share copy, separate from search titles and descriptions.
+SHARE_COPY={'en': ('NotiForward – Forward Mac notifications', 'Send selected Mac notifications to your phone and other devices with Bark, Telegram, ntfy and more.'), 'zh': ('知会 - Mac 通知转发', '免费把选定的 Mac 通知发送到手机等设备，支持 Bark、Telegram、ntfy 等服务及应用、关键词筛选。'), 'zh-hant': ('知會 - Mac 通知轉送', '免費將選定的 Mac 通知轉送到手機等裝置，支援 Bark、Telegram、ntfy 等服務及 App、關鍵字篩選。'), 'ja': ('NotiForward – Mac の通知を転送', '選んだ Mac の通知をスマートフォンなどへ転送。Bark、Telegram、ntfy などに対応し、アプリやキーワードで絞り込めます。'), 'ko': ('NotiForward – Mac 알림 전달', '선택한 Mac 알림을 휴대전화 등으로 전달합니다. Bark, Telegram, ntfy 등과 앱·키워드 필터를 지원합니다.'), 'de': ('NotiForward – Mac-Mitteilungen weiterleiten', 'Ausgewählte Mac-Mitteilungen an andere Geräte senden, mit Bark, Telegram, ntfy und mehr. Nach App und Stichwort filtern.'), 'fr': ('NotiForward – Transférer les notifications Mac', 'Recevez les notifications Mac sélectionnées sur votre mobile avec Bark, Telegram, ntfy et plus. Filtrez par app et mot-clé.'), 'es': ('NotiForward – Reenvía avisos del Mac', 'Envía notificaciones seleccionadas del Mac al móvil con Bark, Telegram, ntfy y más. Filtra por app y palabra clave.'), 'it': ('NotiForward – Inoltra le notifiche del Mac', 'Ricevi notifiche Mac selezionate sul telefono con Bark, Telegram, ntfy e altri servizi. Filtra per app e parola chiave.'), 'pt-br': ('NotiForward – Encaminhe notificações do Mac', 'Envie notificações escolhidas do Mac para o celular com Bark, Telegram, ntfy e outros serviços. Filtre por app e palavra-chave.')}
+SHARE_ALT={'en': '{brand} app icon', 'zh': '{brand} 应用图标', 'zh-hant': '{brand} App 圖示', 'ja': '{brand} のアプリアイコン', 'ko': '{brand} 앱 아이콘', 'de': '{brand} App-Symbol', 'es': 'Icono de la app {brand}', 'fr': 'Icône de l’application {brand}', 'it': 'Icona dell’app {brand}', 'pt-br': 'Ícone do app {brand}'}
+SHARE_BRAND=('NotiForward', '知会', '知會')
+
+def share_icon_alt(loc):
+    brand=SHARE_BRAND[1 if loc=="zh" else 2 if loc=="zh-hant" else 0]
+    return SHARE_ALT[loc].format(brand=brand)
+
+
 def canonical_path(loc):
     return '/' if loc==DEFAULT else LANGS[loc][2]
 def guides_path(loc):
@@ -167,20 +177,24 @@ def render(loc,path):
     canonical+=''.join(f'    <link rel="alternate" hreflang="{l}" href="{BASE+p}">\n' for l,p in alternates)
     if not FLUX:
         url=BASE+canonical_path(loc)
-        image=BASE+'/AppStore/screenshots/'+('zh-Hans' if loc in {'zh','zh-hant'} else 'en')+'/1280x800/01.png'
+        image=BASE+'/assets/share-app-icon.png'
+        screenshot=BASE+'/AppStore/screenshots/'+('zh-Hans' if loc in {'zh','zh-hant'} else 'en')+'/1280x800/01.png'
+        share_title,share_description=SHARE_COPY[loc]
+        alt=share_icon_alt(loc)
         meta={
-            'og:type':'website','og:site_name':'NotiForward','og:title':t,'og:description':d,
-            'og:url':url,'og:image':image,'og:image:width':'1280','og:image:height':'800',
+            'og:type':'website','og:site_name':'NotiForward','og:title':share_title,'og:description':share_description,
+            'og:url':url,'og:image':image,'og:image:secure_url':image,'og:image:type':'image/png','og:image:width':'512','og:image:height':'512','og:image:alt':alt,
             'og:locale':{'en':'en_US','zh':'zh_CN','zh-hant':'zh_TW','de':'de_DE','es':'es_ES','fr':'fr_FR','it':'it_IT','ja':'ja_JP','ko':'ko_KR','pt-br':'pt_BR'}[loc]
         }
         canonical+=''.join(f'    <meta property="{k}" content="{escape(v,quote=True)}">\n' for k,v in meta.items())
-        for k,v in {'twitter:card':'summary_large_image','twitter:title':t,'twitter:description':d,'twitter:image':image}.items():
+        for k,v in {'twitter:card':'summary','twitter:title':share_title,'twitter:description':share_description,'twitter:image':image,'twitter:image:alt':alt}.items():
             canonical+=f'    <meta name="{k}" content="{escape(v,quote=True)}">\n'
+        canonical+=f'    <link rel="image_src" href="{image}">\n'
         structured={
             '@context':'https://schema.org','@type':'SoftwareApplication','name':'NotiForward',
             'alternateName':'知会','description':d,'url':url,'inLanguage':LANGS[loc][0],
             'operatingSystem':'macOS 12 or later','applicationCategory':'UtilitiesApplication',
-            'image':BASE+'/icon_1024.png','screenshot':image,
+            'image':image,'screenshot':screenshot,
             'downloadUrl':'https://apps.apple.com/app/id6826877013',
             'offers':{'@type':'Offer','price':0,'priceCurrency':'USD'}
         }
