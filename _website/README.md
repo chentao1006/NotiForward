@@ -15,3 +15,7 @@ The root stays static without JavaScript. In a browser, a recognized legacy
 the first supported language in `navigator.languages`. Explicit locale URLs
 always stay in the chosen language. Check the enhancement using Node:
 `node _website/test-homepage-language.cjs`.
+
+Older bilingual builds wrote automatic language choices to `lang`. The new
+versioned key `notiforward-manual-language-v2` records only deliberate picker
+choices, so existing automatically saved values never override system locales.

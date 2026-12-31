@@ -1,10 +1,15 @@
 (() => {
   const paths = __PATHS__;
+  // Legacy code saved even automatic choices; do not treat old storage as a manual preference.
   const key = "__STORAGE_KEY__";
   function supported(value) {
     const lang = (value || "").trim().toLowerCase().replace(/_/g, "-");
-    if (lang === "zh-hant" || /^zh-(?:hant(?:-|$)|tw$|hk$|mo$)/.test(lang)) return "zh-hant";
-    if (lang === "zh" || /^zh-(?:hans(?:-|$)|cn$|sg$)/.test(lang)) return "zh";
+    if (lang === "zh" || lang.startsWith("zh-")) {
+      const parts = lang.split("-");
+      if (parts.includes("hans")) return "zh";
+      if (parts.includes("hant") || parts.some(part => ["tw","hk","mo"].includes(part))) return "zh-hant";
+      return "zh";
+    }
     if (lang === "pt" || lang === "pt-br") return paths["pt-br"] ? "pt-br" : null;
     const primary = lang.split("-")[0];
     return Object.hasOwn(paths, primary) && primary !== "zh" ? primary : null;

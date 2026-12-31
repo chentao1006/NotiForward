@@ -203,7 +203,7 @@ def render(loc,path):
     s=s.replace('</head>', '<link rel="stylesheet" href="/language-menu.css?v=20261231"><script src="/language-menu.js?v=20261231" defer></script>\n</head>', 1)
     locale_script=(ROOT/'_website/homepage-language.js').read_text()
     s=s.replace('</head>', '<style>'+ (ROOT/'_website/homepage-language.css').read_text()+'</style>\n</head>',1)
-    locale_script=locale_script.replace('__PATHS__',json.dumps({l:v[2] for l,v in LANGS.items()})).replace('__DEFAULT__',DEFAULT).replace('__STORAGE_KEY__','flux-lang' if FLUX else 'lang')
+    locale_script=locale_script.replace('__PATHS__',json.dumps({l:v[2] for l,v in LANGS.items()})).replace('__DEFAULT__',DEFAULT).replace('__STORAGE_KEY__','flux-lang' if FLUX else 'notiforward-manual-language-v2')
     s=s.replace('</head>', '<script id="homepage-language">\n'+locale_script+'</script>\n</head>',1)
     s=re.sub(r'<p><a href="/guides/[^"]+">[^<]*</a>[^\n]*</p>', '', s)
     return '\n'.join(l.rstrip() for l in normalize(s).splitlines()).rstrip()+'\n'
