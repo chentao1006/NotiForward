@@ -43,11 +43,11 @@
   "app_name": "NotiForward",
   "app_store_badge": "assets/app-store/download-on-app-store-ja.svg",
   "mock_title": "Alex",
-  "mock_title_phone": "メール · Alex[Mac]",
+  "mock_title_phone": "Telegram · Alex[Mac]",
   "f6_desc": "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).",
   "footer_copy": "&copy; 2026 NotiForward / 知会",
   "see_app_title": "受信サービスと転送ルール",
   "cta_intro": "Mac と NotiForward を起動した状態で、受信サービスを設定してください。ルールに一致する通知だけを転送します。",
   "guide_home_title": "ガイド",
-  "mock_app": "メール"
+  "mock_app": "Telegram"
 }
