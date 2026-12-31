@@ -94,69 +94,59 @@ code { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 0.92em
 .hero-btns { display: flex; flex-wrap: wrap; gap: 0.8rem; }
 .hero-content { min-width: 0; }
 
-/* Hero mockup: Mac notification → iPhone notification */
-.flow { display: flex; align-items: center; justify-content: center; gap: 1.25rem; }
-.phone {
-    background: var(--card-bg); border: 1px solid var(--glass-border);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+/* Forwarding illustration: one notification, same payload, explicit receive service.
+   Use the real app artwork and restrained platform-specific device silhouettes. */
+.forwarding-illustration {
+    position: relative; isolation: isolate; width: 100%; min-width: 0;
+    max-width: 550px; margin-inline: auto; padding: clamp(1.15rem, 2.5vw, 2rem);
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    border-radius: 28px; border: 1px solid color-mix(in srgb, var(--primary) 12%, var(--glass-border));
+    background:
+        radial-gradient(ellipse at 10% 5%, color-mix(in srgb,var(--primary) 13%,transparent),transparent 55%),
+        radial-gradient(ellipse at 100% 100%, color-mix(in srgb,var(--primary) 9%,transparent),transparent 62%),
+        color-mix(in srgb,var(--background) 96%,var(--primary));
 }
-.mac-noti { width: 230px; border-radius: 16px; padding: 0.8rem 0.9rem; font-size: 0.8rem; }
-.noti-head { display: flex; align-items: center; gap: 0.45rem; color: var(--text-muted); font-size: 0.72rem; margin-bottom: 0.35rem; }
-.noti-head .app-dot { width: 18px; height: 18px; border-radius: 5px; background: #2aabee; display: grid; place-items: center; color: #fff; font-size: 0.6rem; font-weight: 700; }
-.noti-title { font-weight: 600; }
-.noti-body { color: var(--text-muted); }
-.mac-desktop {
-    position: relative; flex: 0 0 310px; height: 210px; overflow: hidden; border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: radial-gradient(ellipse at 70% 120%, #eaaa62 0, transparent 38%),
-        radial-gradient(ellipse at 20% 100%, #72a8aa, transparent 44%),
-        linear-gradient(150deg, #183749, #326ba9 52%, #526db1);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+.relay-device {
+    position: relative; z-index: 1; width: 90%; min-width: 0;
+    padding: .8rem; border-radius: 20px;
+    border: 1px solid color-mix(in srgb,var(--foreground) 11%,transparent);
+    background: color-mix(in srgb,var(--background) 76%,transparent);
+    box-shadow: 0 14px 35px -24px color-mix(in srgb,var(--foreground) 28%,transparent);
 }
-.mac-menubar {
-    height: 24px; display: flex; align-items: center; gap: 0.45rem; padding: 0 0.5rem;
-    background: rgba(20, 21, 26, 0.78); color: rgba(255, 255, 255, 0.92);
-    font-size: 0.48rem; white-space: nowrap; backdrop-filter: blur(12px);
+.relay-mac { justify-self: start; }
+.relay-iphone { justify-self: end; }
+.relay-device-label {
+    display:flex; align-items:center; gap:.5rem; margin:0 .15rem .65rem;
+    color:var(--text-muted); font-size:.9rem; line-height:1.2; font-weight:600;
 }
-.mac-menubar strong { font-weight: 700; }
-.mac-clock { margin-left: auto; }
-.mac-desktop .mac-noti {
-    position: absolute; top: 37px; right: 10px; width: 170px; padding: 0.55rem 0.65rem;
-    border: 1px solid rgba(255, 255, 255, 0.68); border-radius: 12px;
-    background: rgba(249, 249, 251, 0.92); color: #1d1d1f;
-    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.2); backdrop-filter: blur(14px); font-size: 0.68rem;
+.relay-device-label svg { width:22px; height:22px; flex:none; color:var(--text-muted); }
+.relay-notification {
+    display:grid; grid-template-columns:44px minmax(0,1fr); gap:.75rem; align-items:start;
+    padding:1rem; border:1px solid color-mix(in srgb,var(--foreground) 8%,transparent);
+    background:var(--card-bg); border-radius:14px;
+    box-shadow:0 6px 18px -12px color-mix(in srgb,var(--foreground) 32%,transparent);
 }
-.mac-desktop .noti-head { color: #666; font-size: 0.55rem; }
-.mac-desktop .noti-time { margin-left: auto; color: #888; font-size: 0.52rem; }
-.mac-desktop .noti-title { font-size: 0.7rem; }
-.mac-desktop .noti-body { color: #505057; font-size: 0.62rem; }
-.mac-dock {
-    position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%);
-    display: flex; gap: 4px; padding: 4px 6px; border-radius: 8px;
-    background: rgba(245, 245, 247, 0.42); backdrop-filter: blur(10px);
+.relay-app-icon { display:block; width:44px; height:44px; object-fit:contain; border-radius:10px; }
+.relay-notification-copy { min-width:0; display:grid; align-content:start; gap:.1rem; }
+.relay-app-name { color:var(--text-muted); font-size:.84rem; font-weight:500; line-height:1.25; }
+.relay-notification-copy strong { font-size:1.05rem; line-height:1.4; font-weight:650; overflow-wrap:anywhere; }
+.relay-notification-copy > span { font-size:.94rem; line-height:1.45; color:var(--text-muted); overflow-wrap:anywhere; }
+.relay-connector { display:grid; justify-items:center; color:var(--primary); padding-block:.25rem; }
+.relay-connector > svg { display:block; width:24px; height:36px; }
+.relay-brand {
+    display:flex; align-items:center; gap:.5rem; padding:.4rem .85rem .4rem .5rem;
+    background:var(--card-bg); color:var(--foreground); border:1px solid color-mix(in srgb,var(--primary) 26%,var(--glass-border));
+    border-radius:40px; box-shadow:0 3px 12px -7px color-mix(in srgb,var(--primary) 35%,transparent);
+    font-weight:650; font-size:.88rem; letter-spacing:-.01em;
 }
-.mac-dock span { width: 12px; height: 12px; border-radius: 3px; }
-.mac-dock span:nth-child(1) { background: linear-gradient(135deg, #5ac8fa, #007aff); }
-.mac-dock span:nth-child(2) { background: linear-gradient(135deg, #ffcc00, #ff9500); }
-.mac-dock span:nth-child(3) { background: linear-gradient(135deg, #ff6b6b, #af52de); }
-.mac-dock span:nth-child(4) { background: linear-gradient(135deg, #34c759, #00a88f); }
-.mac-dock span:nth-child(5) { background: linear-gradient(135deg, #d1d1d6, #8e8e93); }
-.arrow { color: var(--primary); font-size: 1.8rem; font-weight: 700; }
-.phone {
-    width: 160px; height: 300px; border-radius: 28px; padding: 2.6rem 0.5rem 0;
-    background: linear-gradient(160deg, #1a6be0, #6f3fd8); position: relative;
+.relay-brand img { width:30px; height:30px; border-radius:8px; object-fit:contain; }
+@media (max-width: 520px) {
+    .forwarding-illustration { padding:1rem; border-radius:22px; }
+    .relay-device { width:100%; padding:.65rem; border-radius:17px; }
+    .relay-notification { padding:.8rem; grid-template-columns:36px minmax(0,1fr); gap:.65rem; }
+    .relay-app-icon { width:36px; height:36px; border-radius:8px; }
+    .relay-connector > svg { height:26px; }
 }
-.phone::before {
-    content: ""; position: absolute; top: 0.6rem; left: 50%; transform: translateX(-50%);
-    width: 58px; height: 18px; border-radius: 12px; background: #000;
-}
-.phone .clock { color: #fff; text-align: center; font-size: 2rem; font-weight: 300; letter-spacing: -0.02em; margin-bottom: 0.9rem; }
-.phone .mac-noti { width: 100%; padding: 0.6rem 0.55rem; border-radius: 12px; box-shadow: none; background: rgba(255, 255, 255, 0.85); color: #121212; border: none; font-size: 0.65rem; }
-.phone .noti-head { gap: 0.3rem; font-size: 0.58rem; }
-.phone .noti-head .app-dot { width: 15px; height: 15px; border-radius: 4px; font-size: 0.55rem; }
-.phone .noti-title { font-size: 0.66rem; }
-.phone .noti-body { font-size: 0.6rem; }
-.phone .noti-head, .phone .noti-body { color: #555; }
 
 /* Sections */
 section { padding: 5rem 0; }
@@ -201,7 +191,6 @@ section { padding: 5rem 0; }
 @media (max-width: 960px) {
     .hero { padding-top: 3.5rem; }
     .hero .container { grid-template-columns: 1fr; }
-    .flow { transform: scale(0.9); }
 }
 @media (max-width: 860px) {
     .feature-grid { grid-template-columns: repeat(2, 1fr); }
@@ -209,8 +198,6 @@ section { padding: 5rem 0; }
 }
 @media (max-width: 520px) {
     .feature-grid { grid-template-columns: 1fr; }
-    .flow { flex-direction: column; }
-    .arrow { transform: rotate(90deg); }
 }
 
 .client-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
@@ -241,9 +228,6 @@ main > section[id] { scroll-margin-top: 84px; }
 .hero-btns { align-items: center; }
 .hero-link { font-weight: 600; color: var(--primary); padding: .6rem .2rem; }
 .hero-link:hover { text-decoration: underline; }
-.flow { gap: clamp(.6rem,1.5vw,1.15rem); min-width:0; }
-.mac-desktop { flex: 1 1 auto; min-width: 0; height: 230px; }
-.phone { flex: 0 1 150px; min-width: 115px; }
 .showcase { padding-top: 0; }
 .showcase-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; }
 .showcase-grid figure { overflow: hidden; border: 1px solid var(--glass-border); border-radius: 24px; background: var(--card-bg); }
@@ -278,7 +262,6 @@ main > section.showcase { padding-top:0; }
 }
 @media (max-width: 860px) {
     .hero .container { grid-template-columns: minmax(0,1fr); }
-    .flow { max-width:550px; margin-inline:auto; width:100%; transform:none; }
     .hero h1 { max-width: 760px; }
 }
 @media (max-width: 600px) {
@@ -298,14 +281,6 @@ main > section.showcase { padding-top:0; }
     .nav-links .app-store-nav { display:none; }
 }
 @media (max-width: 520px) {
-    .flow { flex-direction:row; align-items:center; gap:.5rem; }
-    .arrow { transform:none; font-size:1.3rem; }
-    .mac-desktop { flex:1 1 auto; width:0; height:160px; }
-    .mac-desktop .mac-noti { width:calc(100% - 12px); top:32px; right:6px; }
-    .mac-menubar { font-size:.42rem; gap:.2rem; }
-    .mac-menubar span:nth-child(3),.mac-menubar span:nth-child(4) { display:none; }
-    .phone { width:116px; flex:0 0 116px; height:220px; border-radius:22px; padding-top:2rem; }
-    .phone .clock { font-size:1.6rem; margin-bottom:.5rem; }
     .nav-links { gap:.5rem; font-size:.83rem; }
     .logo { gap:.3rem; font-size:.94rem; }
     .logo img { width:28px;height:28px; }

@@ -43,11 +43,11 @@
   "app_name": "NotiForward",
   "app_store_badge": "assets/app-store/download-on-app-store-de.svg",
   "mock_title": "Alex",
-  "mock_title_phone": "Mail · Alex",
+  "mock_title_phone": "Mail · Alex[Mac]",
   "f6_desc": "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).",
   "footer_copy": "&copy; 2026 NotiForward / 知会",
-  "see_app_title": "Die App im Detail",
-  "see_app_desc": "Screenshots aus einer früheren Version.",
+  "see_app_title": "Empfangsdienste und Weiterleitungsregeln",
   "cta_intro": "Lassen Sie Mac und NotiForward laufen und richten Sie einen Empfangsdienst ein. Nur passende Mitteilungen werden weitergeleitet.",
-  "guide_home_title": "Anleitungen"
+  "guide_home_title": "Anleitungen",
+  "mock_app": "Mail"
 }

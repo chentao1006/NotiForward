@@ -43,11 +43,11 @@
   "app_name": "NotiForward",
   "app_store_badge": "assets/app-store/download-on-app-store-es.svg",
   "mock_title": "Alex",
-  "mock_title_phone": "Mail · Alex",
+  "mock_title_phone": "Mail · Alex[Mac]",
   "f6_desc": "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).",
   "footer_copy": "&copy; 2026 NotiForward / 知会",
-  "see_app_title": "Así es la aplicación",
-  "see_app_desc": "Capturas reales de una versión anterior.",
+  "see_app_title": "Servicios y reglas de reenvío",
   "cta_intro": "Mantén el Mac y NotiForward en funcionamiento y configura un servicio receptor. Solo se reenvían las notificaciones que cumplen las reglas.",
-  "guide_home_title": "Guías"
+  "guide_home_title": "Guías",
+  "mock_app": "Mail"
 }
