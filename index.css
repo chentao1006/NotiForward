@@ -220,7 +220,7 @@ main > section[id] { scroll-margin-top: 84px; }
 .navbar .container { min-height: 72px; height: auto; }
 .nav-links { gap: clamp(.65rem,1.4vw,1.2rem); }
 .logo { flex-shrink: 0; }
-.hero { padding: clamp(3.5rem,8vw,7.5rem) 0; }
+.hero { padding: clamp(1.6rem,3vw,3rem) 0 clamp(2rem,4vw,3.5rem); }
 .hero .container { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 2rem; }
 .hero h1 { font-size: clamp(2.45rem,4.8vw,4rem); font-weight: 800; line-height: 1.13; }
 .hero h1 .accent { display: inline; }
@@ -229,10 +229,12 @@ main > section[id] { scroll-margin-top: 84px; }
 .hero-link { font-weight: 600; color: var(--primary); padding: .6rem .2rem; }
 .hero-link:hover { text-decoration: underline; }
 .showcase { padding-top: 0; }
+.showcase .section-header { margin-bottom: 1.65rem; }
+.showcase .section-header h2 { margin-bottom: 0; }
 .showcase-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; }
 .showcase-grid figure { overflow: hidden; border: 1px solid var(--glass-border); border-radius: 24px; background: var(--card-bg); }
-.shot-frame { display: flex; justify-content:center; align-items:center; background:linear-gradient(140deg,#e8eef9,#d4e3f6); padding:2rem 1rem; }
-.shot-frame img { display:block; max-width:100%; width:auto; height:clamp(270px,35vw,430px); object-fit:contain; border-radius:10px; filter:drop-shadow(0 12px 19px #203a6830); }
+.shot-frame { display: flex; justify-content:center; align-items:center; background:linear-gradient(140deg,#e8eef9,#d4e3f6); padding:1.7rem 1rem; }
+.shot-frame img { display:block; max-width:100%; width:auto; height:auto; max-height:490px; object-fit:contain; border-radius:10px; filter:drop-shadow(0 12px 19px #203a6830); }
 .showcase-grid figcaption { padding:1.5rem 1.7rem 1.75rem; }
 .showcase-grid h3 { font-size:1.24rem; line-height:1.4; margin-bottom:.4rem; }
 .showcase-grid figcaption p { color:var(--text-muted); }
@@ -266,9 +268,9 @@ main > section.showcase { padding-top:0; }
 }
 @media (max-width: 600px) {
     .container { padding-inline:1.1rem; }
-    .hero { padding:2.8rem 0; }
+    .hero { padding:1.75rem 0 2rem; }
     .hero h1 { font-size:clamp(2rem,8vw,3rem); }
-    .hero .container { gap:2.3rem; }
+    .hero .container { gap:1.5rem; }
     .showcase-grid,.feature-grid,.guide-home-grid { grid-template-columns:1fr; gap:1rem; }
     .shot-frame { padding:1.1rem; }
     .shot-frame img { height:auto; max-height:400px; }

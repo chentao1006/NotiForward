@@ -147,8 +147,8 @@ def noti_page(locale):
                 html=html.replace('/guides/zh-hans/',guides_path(locale))
             edits.extend([(x,y,html),(y,z,data[key])])
         elif 'data-shot' in a:
-            folder='zh-Hans' if locale in {'zh','zh-hant'} else 'en'
-            src=f'/AppStore/captures/{folder}/{a["data-shot"]}.png'
+            folder=LANGS[locale][0]
+            src=f'/AppStore/captures/v1.4.6/{folder}/{a["data-shot"]}.png'
             html=re.sub(r'\s+data-(?:shot|alt)="[^"]+"','',TEMPLATE[x:y])
             html=re.sub(r'src="[^"]+"',f'src="{src}"',html)
             html=html.replace('alt=""',f'alt="{escape(data[a["data-alt"]],quote=True)}"')
@@ -178,7 +178,7 @@ def render(loc,path):
     if not FLUX:
         url=BASE+canonical_path(loc)
         image=BASE+'/assets/share-app-icon.png'
-        screenshot=BASE+'/AppStore/screenshots/'+('zh-Hans' if loc in {'zh','zh-hant'} else 'en')+'/1280x800/01.png'
+        screenshot=BASE+'/AppStore/captures/v1.4.6/'+LANGS[loc][0]+'/01.png'
         share_title,share_description=SHARE_COPY[loc]
         alt=share_icon_alt(loc)
         meta={

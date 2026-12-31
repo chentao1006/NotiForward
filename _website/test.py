@@ -30,7 +30,16 @@ for path,loc in paths.items():
     assert len(apps)==1 and apps[0]['@type']=='SoftwareApplication'
     assert apps[0]['offers']['price']==0 and apps[0]['url']==BASE+canonical_path(loc)
     assert apps[0]['downloadUrl']=='https://apps.apple.com/app/id6826877013'
-    assert len([a for t,a,*_ in tags if t=='img' and '/AppStore/captures/' in a.get('src','') and a.get('loading')=='lazy' and a.get('alt')])==2
+    gallery=[a for t,a,*_ in tags if t=='img' and '/AppStore/captures/' in a.get('src','') and a.get('loading')=='lazy' and a.get('alt')]
+    folder=LANGS[loc][0]
+    expected={f'/AppStore/captures/v1.4.6/{folder}/{n}.png' for n in ('01','02')}
+    assert len(gallery)==2 and {item['src'] for item in gallery}==expected
+    assert apps[0]['screenshot']==BASE+f'/AppStore/captures/v1.4.6/{folder}/01.png'
+    for item in gallery:
+        from struct import unpack
+        data=(ROOT/item['src'].lstrip('/')).read_bytes()
+        assert data.startswith(b'\x89PNG\r\n\x1a\n')
+        assert unpack('>II',data[16:24])==(int(item['width']),int(item['height']))==(1300,1160)
     footer=s.split('<footer',1)[1].split('</footer>',1)[0]
     assert 'data-homepage-language=' not in footer and 'href="/guides/' not in footer
     before=s.split('<main',1)[0] if '<main' in s else s.split('</nav>',1)[0]
