@@ -12,7 +12,7 @@
   "hero_title": "Las notificaciones de tu Mac,<br><span class=\"accent\">también en tus otros dispositivos</span>",
   "hero_subtitle": "Reenvía las notificaciones seleccionadas del Mac al iPhone y otros dispositivos con Bark, Telegram, ntfy y seis servicios más. Filtra por aplicación y palabras clave en tu Mac.",
   "hero_more": "Cómo funciona",
-  "mock_body": "¿Nos vemos hoy a las siete?",
+  "mock_body": "El disco de copia está lleno.",
   "features_title": "Solo las notificaciones que te importan",
   "features_subtitle": "Recibe las notificaciones que te importan cuando no estás delante del Mac.",
   "f1_title": "Filtra por app y palabra clave",
@@ -42,12 +42,12 @@
   "footer_feedback": "Enviar comentarios",
   "app_name": "NotiForward",
   "app_store_badge": "assets/app-store/download-on-app-store-es.svg",
-  "mock_title": "Alex",
-  "mock_title_phone": "Telegram · Alex[Mac]",
+  "mock_title": "Error de copia de seguridad",
+  "mock_title_phone": "Time Machine · Error de copia de seguridad[Mac]",
   "f6_desc": "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).",
   "footer_copy": "&copy; 2026 NotiForward / 知会",
   "see_app_title": "Servicios y reglas de reenvío",
   "cta_intro": "Mantén el Mac y NotiForward en funcionamiento y configura un servicio receptor. Solo se reenvían las notificaciones que cumplen las reglas.",
   "guide_home_title": "Guías",
-  "mock_app": "Telegram"
+  "mock_app": "Time Machine"
 }

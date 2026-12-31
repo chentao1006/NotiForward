@@ -12,7 +12,7 @@
   "hero_title": "Mac に届いた通知を、<br><span class=\"accent\">手元のデバイスでも</span>",
   "hero_subtitle": "Bark、Telegram、ntfy など9種類のサービスで、選んだ Mac の通知を iPhone などに転送。アプリやキーワードで Mac 上で通知を絞り込めます。",
   "hero_more": "仕組みを見る",
-  "mock_body": "今夜7時に会える？",
+  "mock_body": "バックアップディスクがいっぱいです。",
   "features_title": "必要な通知だけを手元に",
   "features_subtitle": "Mac から離れていても、必要な通知を確認できます。",
   "f1_title": "アプリやキーワードで絞り込む",
@@ -42,12 +42,12 @@
   "footer_feedback": "フィードバック",
   "app_name": "NotiForward",
   "app_store_badge": "assets/app-store/download-on-app-store-ja.svg",
-  "mock_title": "Alex",
-  "mock_title_phone": "Telegram · Alex[Mac]",
+  "mock_title": "バックアップ失敗",
+  "mock_title_phone": "Time Machine · バックアップ失敗[Mac]",
   "f6_desc": "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).",
   "footer_copy": "&copy; 2026 NotiForward / 知会",
   "see_app_title": "受信サービスと転送ルール",
   "cta_intro": "Mac と NotiForward を起動した状態で、受信サービスを設定してください。ルールに一致する通知だけを転送します。",
   "guide_home_title": "ガイド",
-  "mock_app": "Telegram"
+  "mock_app": "Time Machine"
 }

@@ -12,7 +12,7 @@
   "hero_title": "Les notifications de votre Mac,<br><span class=\"accent\">aussi sur vos autres appareils</span>",
   "hero_subtitle": "Transférez les notifications sélectionnées du Mac vers votre iPhone ou d’autres appareils avec Bark, Telegram, ntfy et six autres services. Filtrez localement par application et mot-clé.",
   "hero_more": "Comment ça marche",
-  "mock_body": "On se retrouve à 19 h ce soir ?",
+  "mock_body": "Le disque de sauvegarde est plein.",
   "features_title": "Ne recevez que ce qui compte",
   "features_subtitle": "Recevez les notifications importantes même loin de votre Mac.",
   "f1_title": "Filtrage par app et mot-clé",
@@ -42,12 +42,12 @@
   "footer_feedback": "Donner votre avis",
   "app_name": "NotiForward",
   "app_store_badge": "assets/app-store/download-on-app-store-fr.svg",
-  "mock_title": "Alex",
-  "mock_title_phone": "Telegram · Alex[Mac]",
+  "mock_title": "Échec de la sauvegarde",
+  "mock_title_phone": "Time Machine · Échec de la sauvegarde[Mac]",
   "f6_desc": "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).",
   "footer_copy": "&copy; 2026 NotiForward / 知会",
   "see_app_title": "Services et règles de transfert",
   "cta_intro": "Laissez le Mac et NotiForward fonctionner et configurez un service de réception. Seules les notifications correspondant aux règles sont transférées.",
   "guide_home_title": "Guides",
-  "mock_app": "Telegram"
+  "mock_app": "Time Machine"
 }

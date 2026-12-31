@@ -12,7 +12,7 @@
   "hero_title": "Mac에 도착한 알림,<br><span class=\"accent\">다른 기기에서도 확인하세요</span>",
   "hero_subtitle": "Bark, Telegram, ntfy 등 9가지 서비스로 선택한 Mac 알림을 iPhone과 다른 기기에 전달합니다. 앱과 키워드로 Mac에서 알림을 필터링하세요.",
   "hero_more": "작동 방식",
-  "mock_body": "오늘 저녁 7시에 볼까?",
+  "mock_body": "백업 디스크의 공간이 부족합니다.",
   "features_title": "중요한 알림만 받아보세요",
   "features_subtitle": "Mac에서 멀리 떨어져 있어도 중요한 알림을 확인하세요.",
   "f1_title": "앱과 키워드로 필터링",
@@ -42,12 +42,12 @@
   "footer_feedback": "의견 보내기",
   "app_name": "NotiForward",
   "app_store_badge": "assets/app-store/download-on-app-store-ko.svg",
-  "mock_title": "Alex",
-  "mock_title_phone": "Telegram · Alex[Mac]",
+  "mock_title": "백업 실패",
+  "mock_title_phone": "Time Machine · 백업 실패[Mac]",
   "f6_desc": "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).",
   "footer_copy": "&copy; 2026 NotiForward / 知会",
   "see_app_title": "수신 서비스 및 전달 규칙",
   "cta_intro": "Mac과 NotiForward를 실행 상태로 유지하고 수신 서비스를 설정하세요. 규칙에 맞는 알림만 전달됩니다.",
   "guide_home_title": "가이드",
-  "mock_app": "Telegram"
+  "mock_app": "Time Machine"
 }

@@ -12,7 +12,7 @@
   "hero_title": "Mac 上收到的通知，<br><span class=\"accent\">換個裝置也能看</span>",
   "hero_subtitle": "將選定的 Mac 通知轉發至 iPhone 等裝置，支援 Bark、Telegram、ntfy 等 9 種接收服務。透過本機的 App 與關鍵字規則篩選通知。",
   "hero_more": "運作方式",
-  "mock_body": "今晚七點見？",
+  "mock_body": "備份磁碟空間不足。",
   "features_title": "只轉送你在意的通知",
   "features_subtitle": "離開 Mac 時，也能及時查看你在意的通知。",
   "f1_title": "依 App 與關鍵字篩選",
@@ -42,12 +42,12 @@
   "footer_feedback": "意見回饋",
   "app_name": "NotiForward",
   "app_store_badge": "assets/app-store/download-on-app-store-zh-hant.svg",
-  "mock_title": "小明",
-  "mock_title_phone": "Telegram · 小明[Mac]",
+  "mock_title": "備份失敗",
+  "mock_title_phone": "時光機 · 備份失敗[Mac]",
   "f6_desc": "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).",
   "footer_copy": "&copy; 2026 NotiForward / 知会",
   "see_app_title": "用戶端與轉發規則",
   "cta_intro": "保持 Mac 和知會運作，並設定接收服務。只轉發符合規則的通知。",
   "guide_home_title": "使用指南",
-  "mock_app": "Telegram"
+  "mock_app": "時光機"
 }

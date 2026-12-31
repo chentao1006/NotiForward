@@ -103,7 +103,7 @@ code { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 0.92em
     background:radial-gradient(ellipse at 48% 55%,color-mix(in srgb,var(--primary) 12%,transparent),transparent 72%);
 }
 .relay-mac {
-    position:absolute; top:3%; left:-1.5%; width:84%; height:78%;
+    position:absolute; top:3%; left:5%; width:77.5%; height:78%;
     border:1px solid #8d929b; border-radius:13px 13px 5px 5px;
     padding:clamp(5px,1.5cqw,10px); background:linear-gradient(145deg,#d3d6db,#8b929d 58%,#dce0e6);
     box-shadow:0 16px 35px -19px #13233166,0 0 0 1px #2028332b;
@@ -181,7 +181,7 @@ code { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 0.92em
     border:1px solid #ffffff81; box-shadow:0 5px 14px #11263d27;
     backdrop-filter:blur(18px) saturate(150%);
 }
-.relay-mac .relay-notification { position:absolute; top:15%; right:3%; width:62%; }
+.relay-mac .relay-notification { position:absolute; top:12%; right:3%; width:67%; }
 .relay-iphone .relay-notification {
     position:relative; margin:clamp(11px,3.2cqw,20px) 5% 0;
     --app-size:clamp(21px,5.2cqw,33px);

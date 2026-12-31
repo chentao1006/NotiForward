@@ -12,7 +12,7 @@
   "hero_title": "As notificações do seu Mac,<br><span class=\"accent\">também nos outros dispositivos</span>",
   "hero_subtitle": "Encaminhe notificações selecionadas do Mac ao iPhone e a outros dispositivos com Bark, Telegram, ntfy e mais seis serviços. Filtre por app e palavra-chave no próprio Mac.",
   "hero_more": "Como funciona",
-  "mock_body": "A gente se vê às sete da noite?",
+  "mock_body": "O disco de backup está cheio.",
   "features_title": "Só as notificações que interessam",
   "features_subtitle": "Receba as notificações importantes mesmo longe do Mac.",
   "f1_title": "Filtros por app e palavra-chave",
@@ -42,12 +42,12 @@
   "footer_feedback": "Enviar sugestões",
   "app_name": "NotiForward",
   "app_store_badge": "assets/app-store/download-on-app-store-pt-br.svg",
-  "mock_title": "Alex",
-  "mock_title_phone": "Telegram · Alex[Mac]",
+  "mock_title": "Falha no backup",
+  "mock_title_phone": "Time Machine · Falha no backup[Mac]",
   "f6_desc": "English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (Brasil).",
   "footer_copy": "&copy; 2026 NotiForward / 知会",
   "see_app_title": "Serviços e regras de encaminhamento",
   "cta_intro": "Mantenha o Mac e o NotiForward em execução e configure um serviço receptor. Apenas notificações que correspondem às regras são encaminhadas.",
   "guide_home_title": "Guias",
-  "mock_app": "Telegram"
+  "mock_app": "Time Machine"
 }
