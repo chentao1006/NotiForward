@@ -158,7 +158,16 @@
                 font-size: 32px;
             }
         }
-    </style>
+
+/* The same compact bilingual language picker as the official homepage. */
+.privacy-language { position:relative; display:inline-block; flex:none; text-align:start; font-size:14px; }
+.privacy-language summary { color:inherit; background:transparent; border:1px solid #8886; border-radius:10px; padding:.38rem .75rem; font:inherit; font-weight:600; }
+.privacy-language .language-list { position:absolute; z-index:50; top:calc(100% + .3rem); inset-inline-end:0; min-width:9rem; border-radius:12px; border:1px solid #8886; padding:.3rem; background:white; color:#18181b; box-shadow:0 .5rem 1.5rem #0002; }
+.privacy-language .language-list button,.privacy-language .language-list a { display:block; width:100%; font:inherit; color:inherit; text-align:start; text-decoration:none; background:transparent; padding:.4rem .65rem; border:0; border-radius:6px; cursor:pointer; margin:0; }
+.privacy-language .language-list [aria-current=true],.privacy-language .language-list button:hover,.privacy-language .language-list a:hover { background:#007aff1a; color:#005bc4; }
+@media(prefers-color-scheme:dark) { .privacy-language .language-list{background:#232329;color:#f5f5f7}.privacy-language .language-list [aria-current=true],.privacy-language .language-list button:hover,.privacy-language .language-list a:hover{background:#74aaff29;color:#88bcff} }
+
+</style>
 <meta name="description" content="Learn how NotiForward handles notification contents, app icons, local storage and anonymous usage analytics.">
 <link rel="canonical" href="https://notiforward.ct106.com/privacy.html">
 <link rel="icon" type="image/png" href="/assets/share-app-icon.png">
@@ -180,14 +189,12 @@
 <meta name="twitter:image" content="https://notiforward.ct106.com/assets/share-app-icon.png">
 <meta name="twitter:image:alt" content="NotiForward app icon">
 <link rel="image_src" href="https://notiforward.ct106.com/assets/share-app-icon.png">
+<link rel="stylesheet" href="/language-menu.css?v=20261231"><script src="/language-menu.js?v=20261231" defer></script>
 </head>
 <body>
 
 <div class="container">
-    <div class="language-switcher">
-        <a href="#en" class="btn-lang">English</a>
-        <a href="#zh" class="btn-lang">简体中文</a>
-    </div>
+    <div class="language-switcher"><details class="language privacy-language"><summary aria-label="Language: English"><svg class="language-globe" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> <span id="language-current">English</span></summary><div class="language-list"><a data-lang="en" aria-current="true" href="#en">English</a><a data-lang="zh" aria-current="false" href="#zh">简体中文</a></div></details></div>
 
     <header id="en">
         <div class="badge">NotiForward Privacy Policy</div>
@@ -280,5 +287,17 @@
     </div>
 </div>
 
+<script>function syncLanguagePicker(lang) {
+    const picker = document.querySelector('.privacy-language');
+    const label = lang === 'zh' ? '简体中文' : 'English';
+    document.getElementById('language-current').textContent = label;
+    picker.querySelector('summary').setAttribute('aria-label', (lang === 'zh' ? '语言: ' : 'Language: ') + label);
+    picker.querySelectorAll('[data-lang]').forEach(item => item.setAttribute('aria-current', String(item.dataset.lang === lang)));
+    picker.open = false;
+}
+window.addEventListener('hashchange', () => syncLanguagePicker(location.hash === '#zh' ? 'zh' : 'en'));
+document.querySelectorAll('.privacy-language a').forEach(link => link.addEventListener('click', () => syncLanguagePicker(link.dataset.lang)));
+syncLanguagePicker(location.hash === '#zh' ? 'zh' : 'en');
+</script>
 </body>
 </html>
