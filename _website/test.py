@@ -2,7 +2,7 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
-import sys,json
+import sys,json,re
 sys.dont_write_bytecode=True
 from build import BASE,DEFAULT,LANGS,Parsed,canonical_path,guides_path,ROOT,SHARE_COPY
 paths={'/':DEFAULT,**{v[2]:k for k,v in LANGS.items()}}
@@ -74,8 +74,8 @@ print('Unique localized homepage H1, title and description; reciprocal locale me
 # Blog: verify each locale is reachable from the homepage and every published
 # article has the right canonical URL, available translations, and working links.
 import blog
-from build import blog_downloads
-blogfiles=blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path,blog_downloads)
+from build import blog_downloads,blog_nav
+blogfiles=blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path,blog_downloads,blog_nav)
 assert (ROOT/'blog/index.html').read_text()==blogfiles[ROOT/blog.path(DEFAULT).strip('/')/'index.html']
 for path,loc in paths.items():
     html=(ROOT/path.lstrip('/')/'index.html').read_text()
@@ -97,6 +97,9 @@ for file,expected in blogfiles.items():
             target=ROOT/urlsplit(val).path.lstrip('/')/'index.html'
             assert target in blogfiles and url in target.read_text()
     assert 'assets/share-app-icon.png' in html
+    assert re.search(r'/blog/blog.css\?v=[a-f0-9]{12}',html)
+    assert 'class="navbar"' in html and 'class="site-language"' in html
+    assert 'data-homepage-language=' not in html
 print(f'{len(blogfiles)} canonical localized blog pages checked; every homepage links to its blog.')
 
 # The visible index abstract is long and localized; SEO stays concise.
@@ -126,3 +129,12 @@ for post in blog.posts(ROOT):
         assert 'post-download' not in article.split('<main',1)[0]
         assert 'github.com' not in tail
 print('Long localized abstracts, concise SEO, and matching article-end official download badges verified.')
+
+for p in blog.posts(ROOT):
+    for loc,copy in p['translations'].items():
+        index=blogfiles[ROOT/blog.path(loc).strip('/')/'index.html']
+        card=index.split('<a class="post-card"',1)[1].split('</a>',1)[0]
+        assert '<img' not in card
+        assert re.search(r'<div class="post-card-content"[^>]*><time[^>]*>.*?</time><h2>.*?</h2><p class="post-abstract">.*?</p></div>',card)
+        assert 'grid-column:1/-1' in card
+print('Single wrapper list cards, applicable cached-CSS fallback, versioned CSS and common site nav verified.')

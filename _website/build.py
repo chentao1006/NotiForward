@@ -221,6 +221,19 @@ def blog_downloads(locale):
     assert badges, locale
     return normalize(''.join(badges))
 
+def blog_nav(locale, slug, supported):
+    source=noti_page(locale)[0]
+    nav=re.search(r'<nav class="navbar">.*?</nav>',source,re.S)[0]
+    nav=re.sub(r'href="#([^"]*)"', lambda m:'href="'+canonical_path(locale)+(('#'+m[1]) if m[1] else '')+'"',nav)
+    for loc,(_,_,home) in LANGS.items():
+        if loc in supported:
+            nav=nav.replace(f'href="{home}" hreflang=',f'href="{blog.path(loc,slug)}" hreflang=')
+        else:
+            nav=re.sub(r'<li><a href="'+re.escape(home)+r'" hreflang=.*?</li>','',nav)
+    nav=re.sub(r' data-homepage-language="[^"]+"','',nav)
+    nav=nav.replace('class="blog-nav"','class="blog-nav" aria-current="page"')
+    return normalize(nav)
+
 def sitemap():
     f=ROOT/'sitemap.xml'
     txt=f.read_text()
@@ -232,7 +245,7 @@ def sitemap():
             target=f'  <url><loc>{BASE}/</loc></url>\n'
             assert target in txt
             txt=txt.replace(target,target+row,1)
-    for target in blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path,blog_downloads):
+    for target in blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path,blog_downloads,blog_nav):
         url=BASE+'/'+str(target.relative_to(ROOT).parent)+'/'
         row=f'  <url><loc>{url}</loc></url>\n'
         if row not in txt: txt=txt.replace('</urlset>',row+'</urlset>',1)
@@ -243,7 +256,7 @@ def main():
     files={ROOT/'index.html':render(DEFAULT,'/'),ROOT/'sitemap.xml':sitemap()}
     for loc,(_,_,p) in LANGS.items():
         files[ROOT/p.lstrip('/')/'index.html']=render(loc,p)
-    files.update(blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path,blog_downloads))
+    files.update(blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path,blog_downloads,blog_nav))
     files[ROOT/'blog/index.html']=files[ROOT/blog.path(DEFAULT).strip('/')/'index.html']
     for f,s in files.items():
         if args.check:
