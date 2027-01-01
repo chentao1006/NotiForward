@@ -116,7 +116,7 @@ Suggested review notes:
 
 ## Privacy
 
-- There is no account, advertising, or cross-app tracking. The Aptabase SDK sends anonymous product-interaction events and standard technical context over HTTPS to the developer-operated AppStats service at `appstats.ct106.cc` in updated builds; older builds continue to use Aptabase. These events do not contain notification content, client credentials, app bundle identifiers, or rule keywords.
+- There is no account, advertising, or cross-app tracking. The Aptabase SDK sends anonymous product-interaction events and standard technical context over HTTPS to the developer-operated AppStats service at `appstats.ct106.cc` in updated builds; older builds continue to use Aptabase. Events cover feature usage, settings actions and generic success/failure outcomes; background forwarding results are limited to once per category per day. They do not contain notification content, client credentials, app bundle identifiers, rule keywords, endpoint addresses, recipients or raw errors.
 - Rules run on the Mac; only notifications that pass them are sent.
 - Forwarded text goes to the services and endpoints configured for each client. Those services handle onward delivery; self-hosted endpoints are available where supported.
 - Bark automatically uses real local macOS icons through the built-in icon service. Users only need the **Show app icons** switch; no storage URL or token is required. Only rendered icons are uploaded and made public, never notification content or app identifiers. Disabling the switch stops icon uploads. [Service implementation](cloudflare/icon-host/README.md).

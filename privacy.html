@@ -199,38 +199,38 @@
     <header id="en">
         <div class="badge">NotiForward Privacy Policy</div>
         <h1>Privacy Policy</h1>
-        <p class="last-updated">Last updated: December 2026</p>
+        <p class="last-updated">Last updated: January 2027</p>
     </header>
 
     <div class="section">
         <p>
-            NotiForward (知会 in Chinese) is a macOS menu bar app that forwards notifications you choose from your Mac to your iPhone through Bark. This policy explains what data the app handles and where it goes.
+            NotiForward (知会 in Chinese) is a macOS menu bar app that forwards notifications you choose from your Mac to your configured notification services, including Bark, Telegram and custom webhooks. This policy explains what data the app handles and where it goes.
         </p>
     </div>
 
     <div class="section">
         <h2>1. Anonymous, Content-Free Analytics Only</h2>
-        <p>There is no account and no advertising tracking. NotiForward uses the Aptabase SDK to send a small set of anonymous usage events: app launch, daily check-in, test delivery, pause or resume, and notification-access request. Older builds may also send a successful-forwarding event. These events include standard technical context supplied by the SDK, such as app version, macOS version, device model, locale, and a temporary session identifier. They never include notification titles or content, Bark keys or device tokens, app bundle identifiers, or rule keywords.</p>
+        <p>There is no account and no advertising tracking. NotiForward uses the Aptabase SDK to send anonymous product-interaction events such as app launch, daily check-in, settings navigation, client and rule configuration actions, permissions, updates, and test or forwarding outcomes. Background forwarding and capture outcomes are limited to once per category per day. These events include standard technical context supplied by the SDK, such as app version, macOS version, device model, locale, and a temporary session identifier. They never include notification titles or content, Bark keys or device tokens, app bundle identifiers, rule keywords, endpoint addresses, recipients, or raw error messages.</p>
     </div>
     <div class="section">
         <h2>2. Notification Content</h2>
         <ul>
-            <li>With your permission, NotiForward reads the macOS Notification Center folder (<code>~/Library/Group Containers/group.com.apple.usernoted</code>), which you select once in a system file dialog. It reads nothing else on your Mac.</li>
+            <li>With your permission, NotiForward reads the macOS Notification Center folder (<code>~/Library/Group Containers/group.com.apple.usernoted</code>), which you select once in a system file dialog. Notification capture does not read other folders. The optional app-icon feature separately reads the corresponding local application icon.</li>
             <li>Your forwarding rules (apps and keywords) are applied on your Mac. Notifications that do not match are never sent anywhere.</li>
-            <li>Notifications that match are sent over HTTPS to the <strong>Bark server you configure</strong> (by default <code>api.day.app</code>, operated by the Bark project), which delivers them to your iPhone through Apple Push Notification service. Use a self-hosted Bark server if you do not want notification content to pass through a third-party server.</li>
+            <li>Notifications that match are sent directly to the <strong>clients and endpoints you configure</strong>, including Bark, Telegram, ntfy, Gotify, PushDeer, PushPlus, ServerChan, Pushover and custom webhooks. The selected service handles onward delivery and may process or retain notifications under its own policy. Public default endpoints use HTTPS. For supported self-hosted clients, use your own HTTPS server if you do not want content to pass through a third-party service.</li>
         </ul>
     </div>
     <div class="section">
         <h2>3. App Icons</h2>
-        <p>To show app icons in forwarded notifications, NotiForward looks up the sending app's bundle identifier (for example <code>ru.keepcoder.Telegram</code>) in Apple's public App Store lookup service. No notification content is included. This can be turned off in Settings.</p>
+        <p>When you enable Show app icons for Bark, NotiForward renders a 128 × 128 PNG of the sending app’s local macOS icon. It checks a content-hash URL on the developer-operated icon service and uploads only the PNG when no identical image exists. Published icons are publicly readable by their hash and do not automatically expire. The upload contains no notification text, app names, bundle identifiers or client credentials. Turning off the switch stops icon extraction and uploads; older builds used Apple’s public App Store artwork lookup.</p>
     </div>
     <div class="section">
         <h2>4. Local Storage</h2>
-        <p>Settings, your Bark keys, recent notification source names and identifiers, and a short-lived queue of notifications waiting to be sent are stored only on your Mac, inside the app's sandbox container. Recent sources do not contain notification titles or bodies. Queued notifications are deleted once sent, or after six hours.</p>
+        <p>Settings, your client credentials, recent notification source names and identifiers, and a short-lived queue of notifications waiting to be sent are stored only on your Mac, inside the app's sandbox container. Recent sources do not contain notification titles or bodies. Queued notifications are deleted once sent, or after six hours.</p>
     </div>
     <div class="section">
         <h2>5. Anonymous Usage Analytics</h2>
-        <p>In updated builds, anonymous usage events are sent over HTTPS to the developer-operated AppStats service at <code>appstats.ct106.cc</code>. Older builds continue to send analytics to <a href="https://aptabase.com/legal/privacy">Aptabase</a> in its US region. They are used only to understand whether the app works and which basic features are used. NotiForward does not use advertising networks or cross-app tracking.</p>
+        <p>In updated builds, anonymous usage events are sent over HTTPS to the developer-operated AppStats service at <code>appstats.ct106.cc</code>. Older builds continue to send analytics to <a href="https://aptabase.com/legal/privacy">Aptabase</a> in its US region. They are used only to understand whether the app works and which features are used. NotiForward does not use advertising networks or cross-app tracking.</p>
     </div>
     <div class="section">
         <h2>6. Changes to This Policy</h2>
@@ -246,36 +246,36 @@
     <header id="zh">
         <div class="badge">知会 隐私政策</div>
         <h1>隐私政策</h1>
-        <p class="last-updated">最后更新：2026 年 12 月</p>
+        <p class="last-updated">最后更新：2027 年 1 月</p>
     </header>
 
     <div class="section">
-        <p>知会（NotiForward）是一款 macOS 菜单栏应用，通过 Bark 把你在 Mac 上选定的通知转发到 iPhone。本政策说明应用会处理哪些数据，以及数据去向。</p>
+        <p>知会（NotiForward）是一款 macOS 菜单栏应用，把你在 Mac 上选定的通知转发给你配置的通知服务，包括 Bark、Telegram 及自定义 Webhook。本政策说明应用会处理哪些数据，以及数据去向。</p>
     </div>
 
     <div class="section">
         <h2>1. 仅收集不含内容的匿名统计</h2>
-        <p>知会没有账号，也不进行广告追踪。知会使用 Aptabase SDK 发送少量匿名使用事件：应用启动、每日活跃、测试发送、暂停或恢复转发，以及请求通知访问权限。旧版本可能还会发送成功转发事件。事件还包含 SDK 提供的标准技术信息，例如 App 版本、macOS 版本、设备型号、语言地区和临时会话标识；绝不包含通知标题或正文、Bark 密钥或设备 Token、应用 Bundle ID、规则关键词。</p>
+        <p>知会没有账号，也不进行广告追踪。知会使用 Aptabase SDK 发送匿名产品交互事件，例如应用启动、每日活跃、设置导航、客户端和规则配置操作、权限、更新、测试发送或转发结果。后台转发与采集结果按类别每天最多发送一次。事件还包含 SDK 提供的标准技术信息，例如 App 版本、macOS 版本、设备型号、语言地区和临时会话标识；绝不包含通知标题或正文、Bark 密钥或设备 Token、应用 Bundle ID、规则关键词、服务端地址、接收者或原始错误信息。</p>
     </div>
     <div class="section">
         <h2>2. 通知内容</h2>
         <ul>
-            <li>经你授权后，知会读取 macOS 通知中心文件夹（<code>~/Library/Group Containers/group.com.apple.usernoted</code>），该文件夹由你在系统文件对话框中选择一次。不会读取 Mac 上的其他任何内容。</li>
+            <li>经你授权后，知会读取 macOS 通知中心文件夹（<code>~/Library/Group Containers/group.com.apple.usernoted</code>），该文件夹由你在系统文件对话框中选择一次。通知采集不会读取其他文件夹。启用可选图标功能时，会单独读取对应 App 的本地图标。</li>
             <li>转发规则（应用和关键词）在你的 Mac 上执行，不符合规则的通知不会被发送到任何地方。</li>
-            <li>符合规则的通知通过 HTTPS 发送到<strong>你设置的 Bark 服务器</strong>（默认为 Bark 项目运营的 <code>api.day.app</code>），再经 Apple 推送通知服务送达你的 iPhone。如不希望通知内容经过第三方服务器，请使用自建的 Bark 服务器。</li>
+            <li>符合规则的通知直接发送到<strong>你配置的客户端及服务端点</strong>，包括 Bark、Telegram、ntfy、Gotify、PushDeer、PushPlus、ServerChan、Pushover 和自定义 Webhook。由选定服务继续投递，服务可能按自身隐私政策处理或保留通知。公共默认端点使用 HTTPS。如不希望通知内容经过第三方服务，可在支持自建的客户端中配置自己的 HTTPS 服务。</li>
         </ul>
     </div>
     <div class="section">
         <h2>3. 应用图标</h2>
-        <p>为在转发的通知中显示应用图标，知会会把发送通知的应用的 Bundle ID（例如 <code>ru.keepcoder.Telegram</code>）提交给 Apple 公开的 App Store 查询服务，不包含任何通知内容。可在设置中关闭。</p>
+        <p>当你在 Bark 客户端启用「显示应用图标」时，知会将发送通知的 Mac App 本地图标渲染为 128 × 128 PNG。知会通过内容哈希查询开发者自建的图标服务，仅在没有相同图片时上传该 PNG。已上传图标可通过哈希地址公开访问，不会自动过期。上传不包含通知正文、应用名称、Bundle ID 或客户端凭据。关闭开关即停止提取和上传图标；较早版本通过 Apple 公开的 App Store 查询图标。</p>
     </div>
     <div class="section">
         <h2>4. 本地存储</h2>
-        <p>设置、Bark 密钥、最近通知来源的名称与标识，以及等待发送的通知队列仅保存在你的 Mac 上、应用的沙盒容器内。最近来源不包含通知标题或正文。队列中的通知发送后即删除，最长保留 6 小时。</p>
+        <p>设置、客户端凭据、最近通知来源的名称与标识，以及等待发送的通知队列仅保存在你的 Mac 上、应用的沙盒容器内。最近来源不包含通知标题或正文。队列中的通知发送后即删除，最长保留 6 小时。</p>
     </div>
     <div class="section">
         <h2>5. 匿名使用统计</h2>
-        <p>更新后的版本将匿名使用事件通过 HTTPS 发送至开发者自建的 AppStats 服务 <code>appstats.ct106.cc</code>；旧版本仍由 <a href="https://aptabase.com/legal/privacy">Aptabase</a> 美国区域处理。统计仅用于了解 App 是否正常运行以及基本功能的使用情况。知会不使用广告网络，也不进行跨 App 追踪。</p>
+        <p>更新后的版本将匿名使用事件通过 HTTPS 发送至开发者自建的 AppStats 服务 <code>appstats.ct106.cc</code>；旧版本仍由 <a href="https://aptabase.com/legal/privacy">Aptabase</a> 美国区域处理。统计仅用于了解 App 是否正常运行以及功能的使用情况。知会不使用广告网络，也不进行跨 App 追踪。</p>
     </div>
     <div class="section">
         <h2>6. 政策更新</h2>

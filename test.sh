@@ -43,6 +43,7 @@ fi
 
 echo "🌐 2. Checking localizations..."
 python3 scripts/localization.py check
+python3 scripts/test-analytics-safety.py
 
 echo "🧪 3. Running unit tests..."
 run_logged "${LOG_DIR}/test.log" xcodebuild test \

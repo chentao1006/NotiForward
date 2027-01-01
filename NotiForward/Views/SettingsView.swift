@@ -16,6 +16,13 @@ struct SettingsView: View {
                 .tabItem { Label(L("Forwarding Rules"), systemImage: "line.3.horizontal.decrease.circle") }
                 .tag(AppModel.SettingsTab.rules)
         }
+        .onChange(of: model.settingsTab) { tab in
+            switch tab {
+            case .general: AnalyticsManager.shared.track(.settings_general_opened)
+            case .client: AnalyticsManager.shared.track(.settings_clients_opened)
+            case .rules: AnalyticsManager.shared.track(.settings_rules_opened)
+            }
+        }
         .id(model.language.language)
         .environment(\.locale, model.language.locale)
     }

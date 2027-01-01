@@ -195,6 +195,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func quit() { NSApp.terminate(nil) }
 
     @objc private func showSettings() {
+        if settingsWindow?.isVisible != true { AnalyticsManager.shared.track(.settings_opened) }
         model.restoreMenuBar()
         if settingsWindow == nil {
             let contentView = SettingsView(model: model)

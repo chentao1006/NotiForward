@@ -6,7 +6,7 @@
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
-	<!-- Forwarded notification text is sent to the Bark server the user configures. -->
+	<!-- Forwarded notification text is sent to the client endpoints the user configures. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>

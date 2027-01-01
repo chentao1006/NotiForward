@@ -87,6 +87,7 @@ final class AppModel: ObservableObject {
             recentSources = try await store.recentSources()
         } catch {
             captureStatus = .failed(error.localizedDescription)
+            AnalyticsManager.shared.track(.startup_failed)
         }
     }
 
@@ -97,6 +98,7 @@ final class AppModel: ObservableObject {
             guard let folder = NotificationFolderAccess.resolveFolder() else {
                 if captureStatus != .permissionRequired { Log.capture.notice("Waiting for notification folder access") }
                 captureStatus = .permissionRequired
+                AnalyticsManager.shared.trackOncePerDay(.notification_access_required)
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 continue
             }
@@ -119,6 +121,7 @@ final class AppModel: ObservableObject {
                     try await store.saveCaptureSnapshot(seen)
                 }
                 captureStatus = .running
+                AnalyticsManager.shared.trackOncePerDay(.capture_ready)
                 Log.capture.info("Capturing with \(seen.count) known notification(s)")
                 let monitor = DatabaseChangeMonitor(databasePath: reader.databasePath)
                 defer { monitor.stop() }
@@ -154,9 +157,11 @@ final class AppModel: ObservableObject {
                     Log.capture.notice("Notification folder is not readable (scope active: \(scoped)); waiting for access")
                 }
                 captureStatus = .permissionRequired
+                AnalyticsManager.shared.trackOncePerDay(.notification_access_required)
             } catch {
                 Log.capture.error("Capture failed: \(error.localizedDescription, privacy: .public)")
                 captureStatus = .failed(error.localizedDescription)
+                AnalyticsManager.shared.trackOncePerDay(.capture_failed)
             }
             try? await Task.sleep(nanoseconds: 3_000_000_000)
         }
@@ -166,12 +171,16 @@ final class AppModel: ObservableObject {
         do {
             if try await coordinator.flush() > 0 {
                 lastForwardedAt = Date()
+                AnalyticsManager.shared.trackOncePerDay(.forwarding_succeeded)
+                if deliveryError != nil { AnalyticsManager.shared.trackOncePerDay(.forwarding_recovered) }
                 deliveryError = nil
             }
         } catch is DeliverySafetyError {
+            AnalyticsManager.shared.trackOncePerDay(.safety_pause_triggered)
             pauseForSafety(until: Date().addingTimeInterval(300))
         } catch {
             deliveryError = error.localizedDescription
+            AnalyticsManager.shared.trackOncePerDay(.forwarding_failed)
         }
     }
 
@@ -211,17 +220,31 @@ final class AppModel: ObservableObject {
     func addClient(_ client: ClientConfiguration = .webhook(ExternalClientConfiguration())) {
         clients.clients.append(client)
         saveSettings()
+        AnalyticsManager.shared.track(.client_added)
     }
 
     func updateClient(_ client: ClientConfiguration) {
         guard let index = clients.clients.firstIndex(where: { $0.id == client.id }) else { return }
+        let previous = clients.clients[index]
         clients.clients[index] = client
         saveSettings()
+        guard previous != client else { return }
+        let analytics = AnalyticsManager.shared
+        analytics.track(.client_configuration_saved)
+        if !previous.isConfigured && client.isConfigured { analytics.track(.client_configured) }
+        if case .bark(let before) = previous, case .bark(let after) = client {
+            if before.groupByApp != after.groupByApp { analytics.track(after.groupByApp ? .bark_grouping_enabled : .bark_grouping_disabled) }
+            if before.showsAppIcon != after.showsAppIcon { analytics.track(after.showsAppIcon ? .bark_icons_enabled : .bark_icons_disabled) }
+            if before.opensAppOnTap != after.opensAppOnTap { analytics.track(after.opensAppOnTap ? .bark_open_on_tap_enabled : .bark_open_on_tap_disabled) }
+            if before.level != after.level { analytics.track(.bark_level_changed) }
+        }
     }
 
     func removeClient(id: UUID) {
+        guard clients.clients.contains(where: { $0.id == id }) else { return }
         clients.clients.removeAll { $0.id == id }
         saveSettings()
+        AnalyticsManager.shared.track(.client_removed)
     }
 
     /// Accepts a device token, a bare key or a full Bark URL pasted from the iPhone app.
@@ -345,6 +368,7 @@ final class AppModel: ObservableObject {
         let configuredClients = clients.clients.filter(\.isConfigured)
         guard !configuredClients.isEmpty else { return }
         testStatus = .sending
+        AnalyticsManager.shared.track(.test_notification_requested)
         Task {
             let failures = await withTaskGroup(of: String?.self, returning: [String].self) { group in
                 for configuration in configuredClients {
@@ -370,9 +394,10 @@ final class AppModel: ObservableObject {
             }
             if failures.isEmpty {
                 testStatus = .succeeded
-                AnalyticsManager.shared.track("test_notification_sent")
+                AnalyticsManager.shared.track(.test_notification_sent)
             } else {
                 testStatus = .failed(failures.joined(separator: "; "))
+                AnalyticsManager.shared.track(.test_notification_failed)
             }
         }
     }
@@ -385,8 +410,14 @@ final class AppModel: ObservableObject {
             body: L("Test notification from \(Host.current().localizedName ?? "Mac")"),
             originalDate: Date(), capturedDate: Date()
         )
-        try await ClientSender().send(notification, to: client)
-        AnalyticsManager.shared.track("test_notification_sent")
+        AnalyticsManager.shared.track(.test_notification_requested)
+        do {
+            try await ClientSender().send(notification, to: client)
+            AnalyticsManager.shared.track(.test_notification_sent)
+        } catch {
+            AnalyticsManager.shared.track(.test_notification_failed)
+            throw error
+        }
     }
 
     private func pauseForSafety(until deadline: Date) {
@@ -403,6 +434,7 @@ final class AppModel: ObservableObject {
             guard !Task.isCancelled else { return }
             self.safetyPaused = false
             self.isPaused = false
+            AnalyticsManager.shared.trackOncePerDay(.safety_pause_recovered)
             UserDefaults.standard.removeObject(forKey: "forwardSafetyPauseUntil")
         }
     }
@@ -415,22 +447,31 @@ final class AppModel: ObservableObject {
                 safetyPaused = false
                 UserDefaults.standard.removeObject(forKey: "forwardSafetyPauseUntil")
                 isPaused = false
-                AnalyticsManager.shared.track("forwarding_resumed")
+                AnalyticsManager.shared.track(.forwarding_resumed)
             }
         } else {
             isPaused = true
-            AnalyticsManager.shared.track("forwarding_paused")
+            AnalyticsManager.shared.track(.forwarding_paused)
         }
     }
-    func hideMenuBar() { isMenuBarVisible = false }
-    func restoreMenuBar() { isMenuBarVisible = true }
+    func hideMenuBar() {
+        guard isMenuBarVisible else { return }
+        isMenuBarVisible = false
+        AnalyticsManager.shared.track(.menu_bar_hidden)
+    }
+    func restoreMenuBar() {
+        guard !isMenuBarVisible else { return }
+        isMenuBarVisible = true
+        AnalyticsManager.shared.track(.menu_bar_restored)
+    }
 
     func requestNotificationAccess() {
-        AnalyticsManager.shared.track("notification_access_requested")
+        AnalyticsManager.shared.track(.notification_access_requested)
         NotificationFolderAccess.request()
     }
 
     func updateLaunchAtLogin(_ enabled: Bool) {
+        let previous = general.launchAtLogin
         if #available(macOS 13.0, *) {
             do {
                 if enabled && SMAppService.mainApp.status != .enabled { try SMAppService.mainApp.register() }
@@ -445,5 +486,10 @@ final class AppModel: ObservableObject {
             }
         }
         saveSettings()
+        if general.launchAtLogin != enabled {
+            AnalyticsManager.shared.track(.launch_at_login_failed)
+        } else if previous != general.launchAtLogin {
+            AnalyticsManager.shared.track(enabled ? .launch_at_login_enabled : .launch_at_login_disabled)
+        }
     }
 }

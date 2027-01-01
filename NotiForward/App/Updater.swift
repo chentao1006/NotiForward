@@ -14,7 +14,12 @@ final class Updater: ObservableObject {
 
     /// Mirrors Sparkle's setting so SwiftUI can observe it.
     @Published var automaticallyChecks: Bool {
-        didSet { controller.updater.automaticallyChecksForUpdates = automaticallyChecks }
+        didSet {
+            controller.updater.automaticallyChecksForUpdates = automaticallyChecks
+            if oldValue != automaticallyChecks {
+                AnalyticsManager.shared.track(automaticallyChecks ? .automatic_updates_enabled : .automatic_updates_disabled)
+            }
+        }
     }
 
     init() {
@@ -23,6 +28,7 @@ final class Updater: ObservableObject {
     }
 
     func checkForUpdates() {
+        AnalyticsManager.shared.track(.update_check_requested)
         // A menu bar app isn't frontmost, so Sparkle's window would open behind other apps.
         NSApp.activate(ignoringOtherApps: true)
         controller.checkForUpdates(nil)

@@ -8,7 +8,10 @@ struct ClientSettingsView: View {
         SettingsForm {
             Section(L("Client")) {
                 List(model.clients.clients) { client in
-                    Button { selectedClient = client } label: {
+                    Button {
+                        AnalyticsManager.shared.track(.client_editor_opened)
+                        selectedClient = client
+                    } label: {
                         HStack {
                             client.brandImage.resizable().scaledToFit()
                                 .frame(width: 32, height: 32)
@@ -46,6 +49,7 @@ struct ClientSettingsView: View {
 
     private func addAndConfigure(_ client: ClientConfiguration) {
         model.addClient(client)
+        AnalyticsManager.shared.track(.client_editor_opened)
         selectedClient = client
     }
 }
@@ -135,7 +139,10 @@ private struct ClientDetailView: View {
             HStack {
                 Button(L("Remove"), role: .destructive) { showsRemoveConfirmation = true }
                 Spacer()
-                Button(L("Cancel")) { dismiss() }
+                Button(L("Cancel")) {
+                    AnalyticsManager.shared.track(.client_editor_cancelled)
+                    dismiss()
+                }
                 Button(L("Save")) { model.updateClient(client); dismiss() }.keyboardShortcut(.defaultAction)
             }
         }.padding().frame(width: 480, height: isBark ? 500 : isWebhook ? 540 : 340)

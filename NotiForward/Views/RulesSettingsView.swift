@@ -31,7 +31,10 @@ struct RulesSettingsView: View {
                     Text(L("Only forward selected apps")).tag(AppFilterMode.onlyAllowed)
                     Text(L("Forward all except selected apps")).tag(AppFilterMode.allExceptBlocked)
                 }
-                .onChange(of: model.rules.appMode) { _, _ in model.saveSettings() }
+                .onChange(of: model.rules.appMode) { _, _ in
+                    AnalyticsManager.shared.track(.app_filter_mode_changed)
+                    model.saveSettings()
+                }
                 VStack(spacing: 0) {
                     if selectedApps.isEmpty {
                         Text(L("No apps selected."))
@@ -175,9 +178,11 @@ struct RulesSettingsView: View {
                 case .appFilter(let bundleID):
                     model.rules.appBundleIDs = model.rules.appBundleIDs.filter { $0.lowercased() != bundleID.lowercased() }
                     selectedAppID = nil
+                    AnalyticsManager.shared.track(.app_filter_apps_removed)
                 case .keywordFilter(let bundleID):
                     model.rules.removeKeywordApp(bundleID: bundleID)
                     selectedKeywordAppID = nil
+                    AnalyticsManager.shared.track(.keyword_profile_removed)
                 }
                 model.saveSettings()
                 self.pendingAppRemoval = nil
@@ -213,6 +218,7 @@ struct RulesSettingsView: View {
     private func presentPendingKeywordEditor() {
         guard let pendingKeywordEditor else { return }
         self.pendingKeywordEditor = nil
+        AnalyticsManager.shared.track(.keyword_editor_opened)
         keywordEditor = pendingKeywordEditor
     }
 
@@ -245,6 +251,7 @@ struct RulesSettingsView: View {
                 .truncationMode(.middle)
                 .frame(maxWidth: 150, alignment: .trailing)
             Button {
+                AnalyticsManager.shared.track(.keyword_editor_opened)
                 keywordEditor = KeywordEditorTarget(title: title, bundleID: app?.bundleID)
             } label: {
                 Image(systemName: "slider.horizontal.3")
@@ -273,6 +280,8 @@ struct RulesSettingsView: View {
         Binding(
             get: { model.rules.appBundleIDs },
             set: {
+                if !$0.subtracting(model.rules.appBundleIDs).isEmpty { AnalyticsManager.shared.track(.app_filter_apps_added) }
+                if !model.rules.appBundleIDs.subtracting($0).isEmpty { AnalyticsManager.shared.track(.app_filter_apps_removed) }
                 model.rules.appBundleIDs = $0
                 model.saveSettings()
             }
@@ -284,6 +293,8 @@ struct RulesSettingsView: View {
             get: { Set(model.rules.keywordAppBundleIDs.map { $0.lowercased() }) },
             set: { selectedIDs in
                 let currentIDs = Set(model.rules.keywordAppBundleIDs.map { $0.lowercased() })
+                if !currentIDs.subtracting(selectedIDs).isEmpty { AnalyticsManager.shared.track(.keyword_profile_removed) }
+                if !selectedIDs.subtracting(currentIDs).isEmpty { AnalyticsManager.shared.track(.keyword_profile_added) }
                 for bundleID in currentIDs.subtracting(selectedIDs) {
                     model.rules.removeKeywordApp(bundleID: bundleID)
                 }
@@ -299,6 +310,16 @@ struct RulesSettingsView: View {
         Binding(
             get: { model.rules.keywordConfiguration(forBundleID: bundleID) },
             set: {
+                let previous = model.rules.keywordConfiguration(forBundleID: bundleID)
+                let analytics = AnalyticsManager.shared
+                if previous.enabled != $0.enabled { analytics.track($0.enabled ? .keyword_filter_enabled : .keyword_filter_disabled) }
+                // Imported duplicate rule IDs must not cause a telemetry-only crash.
+                let oldModes = Dictionary(previous.rules.map { ($0.id, $0.mode) }, uniquingKeysWith: { first, _ in first })
+                let newModes = Dictionary($0.rules.map { ($0.id, $0.mode) }, uniquingKeysWith: { first, _ in first })
+                if !Set(newModes.keys).subtracting(oldModes.keys).isEmpty { analytics.track(.keyword_rule_added) }
+                if !Set(oldModes.keys).subtracting(newModes.keys).isEmpty { analytics.track(.keyword_rule_removed) }
+                if newModes.contains(where: { oldModes[$0.key] != nil && oldModes[$0.key] != $0.value }) { analytics.track(.keyword_rule_mode_changed) }
+                // Do not track changes to the keyword text itself.
                 model.rules.setKeywordConfiguration($0, forBundleID: bundleID)
                 model.saveSettings()
             }
