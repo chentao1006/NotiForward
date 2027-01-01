@@ -4,6 +4,7 @@ from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 import json,re
+import blog
 
 ROOT=Path(__file__).resolve().parent.parent
 TEMPLATE=(ROOT/'_website/homepage.template.html').read_text()
@@ -163,6 +164,10 @@ def noti_page(locale):
         title=re.search(r'<h1>(.*?)</h1>',guide,re.S)[1]
         description=next(a['content'] for tag,a,*_ in Parsed(guide).tags if tag=='meta' and a.get('name')=='description')
         cards.append(f'<a href="{href}"><strong>{title}</strong><span>{escape(description)}</span><b aria-hidden="true">→</b></a>')
+    blog_label=escape(blog.posts(ROOT)[0]['translations'][locale]['blog'])
+    blog_link=f'<a href="{blog.path(locale)}" class="blog-nav">{blog_label}</a>'
+    s=re.sub(r'(<a href="[^"]+" class="guides-nav">.*?</a>)', lambda match: match[1]+blog_link,s,count=1)
+    s=s.replace('<div class="footer-links">','<div class="footer-links">'+blog_link,1)
     s=s.replace('<!-- GUIDE-CARDS -->','<div class="guide-home-grid">'+''.join(cards)+'</div>')
     s=s.replace('</head>','<style>.nav-links > .btn-lang { display: inline-flex !important; white-space: nowrap; }</style>\n</head>',1)
     return s,data['page_title'],data['hero_subtitle']
@@ -219,6 +224,10 @@ def sitemap():
             target=f'  <url><loc>{BASE}/</loc></url>\n'
             assert target in txt
             txt=txt.replace(target,target+row,1)
+    for target in blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path):
+        url=BASE+'/'+str(target.relative_to(ROOT).parent)+'/'
+        row=f'  <url><loc>{url}</loc></url>\n'
+        if row not in txt: txt=txt.replace('</urlset>',row+'</urlset>',1)
     return txt
 
 def main():
@@ -226,6 +235,8 @@ def main():
     files={ROOT/'index.html':render(DEFAULT,'/'),ROOT/'sitemap.xml':sitemap()}
     for loc,(_,_,p) in LANGS.items():
         files[ROOT/p.lstrip('/')/'index.html']=render(loc,p)
+    files.update(blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path))
+    files[ROOT/'blog/index.html']=files[ROOT/blog.path(DEFAULT).strip('/')/'index.html']
     for f,s in files.items():
         if args.check:
             if not f.is_file() or f.read_text()!=s: raise SystemExit(f'Stale generated file: {f.relative_to(ROOT)}')

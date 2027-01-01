@@ -1,0 +1,17 @@
+.post-shell{width:min(880px,calc(100% - 40px));margin:0 auto;padding:clamp(2.5rem,7vw,5rem) 0 5rem;min-height:65vh}
+.post-shell h1{font-size:clamp(2rem,5vw,3rem);line-height:1.2;letter-spacing:-.03em;margin:0 0 1.2rem;overflow-wrap:anywhere}
+.post-shell h2{font-size:1.4rem;line-height:1.35;letter-spacing:-.02em;margin:2rem 0 .65rem}
+.post-body{max-width:740px;margin:0 auto}
+.post-body p{font-size:1.08rem;line-height:1.85;margin:.7rem 0}
+.post-body .post-lead{font-size:1.3rem;color:var(--text-muted);line-height:1.6}
+.post-body .post-kicker{font-size:.94rem;color:var(--text-muted)}
+.post-kicker a,.post-next a{color:var(--primary)}
+.post-next{border-top:1px solid var(--glass-border);padding-top:1.5rem}
+.post-list{display:grid;gap:1rem}
+.post-card{display:flex;gap:1.35rem;align-items:start;padding:1.5rem;border-radius:16px;background:var(--card-bg);border:1px solid var(--glass-border);color:var(--foreground);overflow-wrap:anywhere}
+.post-card:hover{border-color:var(--primary)}
+.post-card img{flex:none;border-radius:14px}
+.post-card h2{margin:.35rem 0}
+.post-card p,.post-card time{margin:0;color:var(--text-muted)}
+.post-card time{font-size:.86rem}
+@media(max-width:500px){.post-card{padding:1rem;gap:.9rem}.post-card img{width:44px;height:44px}.post-shell{width:calc(100% - 32px)}}

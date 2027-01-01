@@ -19,3 +19,13 @@ always stay in the chosen language. Check the enhancement using Node:
 Older bilingual builds wrote automatic language choices to `lang`. The new
 versioned key `notiforward-manual-language-v2` records only deliberate picker
 choices, so existing automatically saved values never override system locales.
+
+## Blog
+Add a post to `blog-posts.json` with a stable slug, ISO publication date, and
+localized entries (`blog`, `title`, `summary`, `sections` as heading/body
+pairs, `guide`, `home`). Posts are rendered into static /blog/<locale>/<slug>/
+URLs with a reciprocal language menu, canonical metadata and sitemap entries.
+The locale blog index lists available translations only, newest first.
+Rebuild and run the checks above. Verify the article against the current
+released app/source before publishing; no claims of personal experience or
+unreleased functionality.

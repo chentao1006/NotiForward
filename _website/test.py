@@ -68,3 +68,30 @@ for key,(_,_,path) in LANGS.items():
     assert (BASE+path in urls)==(key!=DEFAULT)
 assert len(urls)==len(set(urls))
 print('Unique localized homepage H1, title and description; reciprocal locale menu, locales match guides, canonical-only sitemap.')
+
+# Blog: verify each locale is reachable from the homepage and every published
+# article has the right canonical URL, available translations, and working links.
+import blog
+blogfiles=blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path)
+assert (ROOT/'blog/index.html').read_text()==blogfiles[ROOT/blog.path(DEFAULT).strip('/')/'index.html']
+for path,loc in paths.items():
+    html=(ROOT/path.lstrip('/')/'index.html').read_text()
+    assert f'href="{blog.path(loc)}" class="blog-nav"' in html
+for file,expected in blogfiles.items():
+    html=file.read_text()
+    assert html==expected
+    url=BASE+'/'+str(file.relative_to(ROOT).parent)+'/'
+    tags=Parsed(html).tags
+    assert [a['href'] for t,a,*_ in tags if a.get('rel')=='canonical']==[url]
+    assert url in urls
+    assert len([a for t,a,*_ in tags if t=='h1'])==1
+    for t,a,*_ in tags:
+        val=a.get('href',a.get('src',''))
+        if val.startswith('/'):
+            target=ROOT/urlsplit(val).path.lstrip('/')
+            assert target.is_file() or (target/'index.html').is_file(),(file,val)
+        if t=='link' and a.get('rel')=='alternate':
+            target=ROOT/urlsplit(val).path.lstrip('/')/'index.html'
+            assert target in blogfiles and url in target.read_text()
+    assert 'assets/share-app-icon.png' in html
+print(f'{len(blogfiles)} canonical localized blog pages checked; every homepage links to its blog.')

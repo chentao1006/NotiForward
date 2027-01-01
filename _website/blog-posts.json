@@ -1,0 +1,218 @@
+[
+  {
+    "slug": "selective-mac-notification-forwarding",
+    "date": "2027-01-01",
+    "translations": {
+      "zh": {
+        "blog": "博客",
+        "title": "选择性转发：让重要的 Mac 通知找到你",
+        "summary": "离开 Mac 后，不妨只转发真正需要你处理的通知。",
+        "sections": [
+          [
+            "从需要行动的消息开始",
+            "Mac 上的通知并不都值得传到手机。设想你正在外出，而家里的 Mac 发生备份错误：这条消息可能值得关注，普通的促销、新闻提示却不一定。先列出你确实想在其他设备上看到的消息。"
+          ],
+          [
+            "先选应用，再选关键词",
+            "知会可以仅转发选定的应用。确定来源后，再用关键词缩小范围。关键词会在通知的标题、副标题和正文中匹配；排除规则优先于包含规则。不要直接复制示例里的文字，先看看你的 Mac 实际发送的通知用语。"
+          ],
+          [
+            "测试两种消息",
+            "向你已配置的接收客户端发送一条测试通知，再等待一条被选中的真实通知，同时确认无关通知没有出现。Mac 需要保持运行，知会也需要适当的通知访问权限和可用的网络连接。转发的消息会发往你选定的服务，避免转发敏感内容。"
+          ]
+        ],
+        "guide": "了解筛选规则",
+        "home": "返回首页"
+      },
+      "en": {
+        "blog": "Blog",
+        "title": "Selective forwarding: make important Mac alerts reach you",
+        "summary": "When you step away from the Mac, forward only the notifications that deserve your attention.",
+        "sections": [
+          [
+            "Start with messages that require action",
+            "Not every Mac notification belongs on your phone. Imagine being away when your Mac reports a backup failure: that might be worth seeing, unlike an ordinary promotion or a news alert. Decide which messages you genuinely want on another device."
+          ],
+          [
+            "Choose apps, then keywords",
+            "NotiForward can forward notifications only from selected apps. Once you know the source, narrow the rules with keywords. Keywords match notification titles, subtitles and bodies; an exclusion takes priority over an inclusion. Check the actual wording of the notifications on your Mac rather than copying sample keywords blindly."
+          ],
+          [
+            "Test both sides of the rule",
+            "Send a test to your configured receiving client, then wait for a matching real notification and confirm that an unrelated notification stays on the Mac. The Mac needs to be running, and NotiForward needs suitable notification access and a usable network connection. Forwarded messages are sent to the service you choose, so avoid forwarding sensitive content."
+          ]
+        ],
+        "guide": "Explore filtering rules",
+        "home": "Product homepage"
+      },
+      "zh-hant": {
+        "blog": "部落格",
+        "title": "選擇性轉送：讓重要的 Mac 通知找到你",
+        "summary": "離開 Mac 後，只轉送真正需要你處理的通知。",
+        "sections": [
+          [
+            "從需要行動的訊息開始",
+            "Mac 上的通知並不都值得傳到手機。假設你外出時，家裡的 Mac 發生備份錯誤：這則訊息可能值得關注，普通促銷或新聞提示則不一定。先列出你確實想在其他裝置上看到的訊息。"
+          ],
+          [
+            "先選 App，再選關鍵字",
+            "知會可以僅轉送選定 App 的通知。確定來源後，再用關鍵字縮小範圍。關鍵字比對通知的標題、副標題及內文；排除規則優先於包含規則。先確認 Mac 實際通知的措辭，不要直接照抄範例。"
+          ],
+          [
+            "測試兩種訊息",
+            "向已設定的接收端傳送測試通知，再等待一則符合條件的真實通知，確認無關通知不會出現在接收端。Mac 需要保持運作，知會也需要適當的通知存取權限及可用網路。轉送訊息會傳到你選擇的服務，應避免轉送敏感內容。"
+          ]
+        ],
+        "guide": "瞭解篩選規則",
+        "home": "產品首頁"
+      },
+      "ja": {
+        "blog": "ブログ",
+        "title": "必要な Mac の通知だけを転送する",
+        "summary": "Mac から離れるときも、本当に確認が必要な通知だけを受け取りましょう。",
+        "sections": [
+          [
+            "対応が必要な通知を考える",
+            "Mac の通知すべてをスマートフォンに送る必要はありません。外出中に自宅の Mac でバックアップエラーが起きたら、知っておきたいかもしれません。一方、広告やニュースの通知は不要な場合もあります。別のデバイスで確認したい通知を選びましょう。"
+          ],
+          [
+            "アプリを選んでからキーワードで絞る",
+            "NotiForward では選択したアプリの通知だけを転送できます。通知元を決めてからキーワードで絞り込みます。タイトル、サブタイトル、本文が照合対象で、除外ルールが許可ルールより優先されます。例文ではなく、Mac で実際に表示される言葉を確認してください。"
+          ],
+          [
+            "両方の条件をテストする",
+            "設定したクライアントにテスト通知を送信し、条件に合う実際の通知が届き、対象外の通知は送られないことを確認します。Mac の稼働、通知への適切なアクセス、ネットワーク接続が必要です。通知は選んだサービスに送信されるため、機密情報の転送は避けてください。"
+          ]
+        ],
+        "guide": "フィルターの設定を見る",
+        "home": "製品ホーム"
+      },
+      "ko": {
+        "blog": "블로그",
+        "title": "중요한 Mac 알림만 전달하기",
+        "summary": "Mac에서 자리를 비워도 확인할 필요가 있는 알림만 받아 보세요.",
+        "sections": [
+          [
+            "조치가 필요한 메시지부터",
+            "Mac의 모든 알림을 휴대전화로 보낼 필요는 없습니다. 외출 중 집에 있는 Mac에서 백업 오류가 발생했다면 확인할 가치가 있을 수 있지만, 일반 광고나 뉴스 알림은 다릅니다. 다른 기기에서 보고 싶은 메시지를 먼저 정하세요."
+          ],
+          [
+            "앱을 고르고 키워드로 좁히기",
+            "NotiForward는 선택한 앱의 알림만 전달할 수 있습니다. 출처를 정한 다음 키워드로 범위를 좁히세요. 알림의 제목, 부제목, 본문을 검색하며 제외 규칙이 허용 규칙보다 우선합니다. 예시를 그대로 복사하지 말고 실제 Mac 알림의 문구를 확인하세요."
+          ],
+          [
+            "두 가지 알림을 테스트하기",
+            "설정한 수신 클라이언트에 테스트 알림을 보낸 후, 조건에 맞는 실제 알림은 도착하고 무관한 알림은 전달되지 않는지 확인하세요. Mac이 실행 중이어야 하며 적절한 알림 접근 권한과 네트워크 연결이 필요합니다. 선택한 서비스로 메시지를 전송하므로 민감한 내용은 전달하지 마세요."
+          ]
+        ],
+        "guide": "필터링 규칙 알아보기",
+        "home": "제품 홈페이지"
+      },
+      "de": {
+        "blog": "Blog",
+        "title": "Nur wichtige Mac-Mitteilungen weiterleiten",
+        "summary": "Wenn Sie den Mac verlassen, sollen nur die wirklich wichtigen Hinweise ankommen.",
+        "sections": [
+          [
+            "Mitteilungen mit Handlungsbedarf",
+            "Nicht jede Mac-Mitteilung gehört aufs Smartphone. Ein Backup-Fehler am heimischen Mac kann unterwegs wichtig sein, normale Werbung oder Nachrichten hingegen nicht. Entscheiden Sie zuerst, welche Mitteilungen Sie auf einem anderen Gerät sehen möchten."
+          ],
+          [
+            "Erst Apps, dann Stichwörter",
+            "NotiForward kann Mitteilungen ausschließlich ausgewählter Apps weiterleiten. Grenzen Sie danach die Auswahl mit Stichwörtern ein. Titel, Untertitel und Inhalt werden durchsucht; Ausschlüsse haben Vorrang vor Einschlüssen. Prüfen Sie die tatsächliche Formulierung auf Ihrem Mac, statt Beispielwörter blind zu übernehmen."
+          ],
+          [
+            "Beide Seiten testen",
+            "Senden Sie eine Testmitteilung an den eingerichteten Empfänger. Prüfen Sie bei echten Mitteilungen, dass passende ankommen und andere nicht weitergeleitet werden. Der Mac muss laufen; entsprechender Mitteilungszugriff und Netzwerkverbindung sind erforderlich. Die Nachrichten gehen an den gewählten Dienst. Vermeiden Sie vertrauliche Inhalte."
+          ]
+        ],
+        "guide": "Filterregeln ansehen",
+        "home": "Produktseite"
+      },
+      "es": {
+        "blog": "Blog",
+        "title": "Reenvía solo los avisos importantes del Mac",
+        "summary": "Cuando te alejes del Mac, recibe solo los avisos que merecen tu atención.",
+        "sections": [
+          [
+            "Empieza por los mensajes que requieren actuar",
+            "No todas las notificaciones del Mac deben llegar al móvil. Imagina que estás fuera y tu Mac informa de un error de copia de seguridad: quizá sea importante, a diferencia de una promoción o una noticia corriente. Decide qué mensajes quieres ver en otro dispositivo."
+          ],
+          [
+            "Primero las apps, luego las palabras clave",
+            "NotiForward puede reenviar solo las notificaciones de las apps seleccionadas. Después limita el contenido con palabras clave. Se comprueban el título, el subtítulo y el texto, y una exclusión tiene prioridad sobre una inclusión. Revisa el texto real de tus avisos en el Mac en lugar de copiar ejemplos."
+          ],
+          [
+            "Prueba ambos casos",
+            "Envía un aviso de prueba al cliente receptor configurado y comprueba que llega un aviso real coincidente y no otro ajeno a las reglas. El Mac debe estar en funcionamiento, con acceso adecuado a las notificaciones y conexión de red. Los mensajes llegan al servicio elegido: evita reenviar información delicada."
+          ]
+        ],
+        "guide": "Consulta las reglas de filtrado",
+        "home": "Inicio del producto"
+      },
+      "fr": {
+        "blog": "Blog",
+        "title": "Ne transférer que les notifications Mac importantes",
+        "summary": "Lorsque vous quittez votre Mac, recevez uniquement les notifications qui méritent votre attention.",
+        "sections": [
+          [
+            "Commencer par les messages qui nécessitent une action",
+            "Toutes les notifications du Mac ne méritent pas d’arriver sur votre téléphone. Une erreur de sauvegarde pendant votre absence peut être importante, contrairement à une publicité ou une actualité ordinaire. Choisissez les messages que vous voulez retrouver sur un autre appareil."
+          ],
+          [
+            "Choisir les apps, puis les mots-clés",
+            "NotiForward peut transférer uniquement les notifications des apps sélectionnées. Affinez ensuite les règles avec des mots-clés. Le titre, le sous-titre et le texte sont examinés ; une exclusion prime sur une inclusion. Vérifiez le libellé réel des notifications de votre Mac avant de choisir les termes."
+          ],
+          [
+            "Tester les deux cas",
+            "Envoyez une notification de test au client configuré, puis vérifiez qu’une notification réelle correspondante arrive et que les autres ne sont pas transférées. Le Mac doit fonctionner avec un accès adapté aux notifications et une connexion réseau. Les messages sont envoyés au service choisi : évitez les contenus sensibles."
+          ]
+        ],
+        "guide": "Découvrir les règles de filtrage",
+        "home": "Accueil du produit"
+      },
+      "it": {
+        "blog": "Blog",
+        "title": "Inoltrare solo le notifiche Mac importanti",
+        "summary": "Quando ti allontani dal Mac, ricevi solo le notifiche che meritano attenzione.",
+        "sections": [
+          [
+            "Parti dai messaggi che richiedono un’azione",
+            "Non tutte le notifiche del Mac devono arrivare sul telefono. Un errore di backup mentre sei fuori casa potrebbe essere importante, a differenza di una promozione o una notizia comune. Decidi quali messaggi vuoi vedere su un altro dispositivo."
+          ],
+          [
+            "Prima le app, poi le parole chiave",
+            "NotiForward può inoltrare solo le notifiche delle app selezionate. Dopo aver scelto la fonte, restringi le regole con parole chiave. Vengono esaminati titolo, sottotitolo e testo; le esclusioni prevalgono sulle inclusioni. Controlla i messaggi effettivi del Mac invece di copiare le parole degli esempi."
+          ],
+          [
+            "Verifica entrambi i casi",
+            "Invia una notifica di prova al client configurato, poi controlla che una notifica reale corrispondente arrivi e che quelle estranee non vengano inoltrate. Il Mac deve essere in funzione e servono accesso alle notifiche e connessione di rete. I messaggi arrivano al servizio scelto: evita i contenuti sensibili."
+          ]
+        ],
+        "guide": "Scopri le regole dei filtri",
+        "home": "Pagina del prodotto"
+      },
+      "pt-br": {
+        "blog": "Blog",
+        "title": "Encaminhe apenas os avisos importantes do Mac",
+        "summary": "Quando estiver longe do Mac, receba apenas as notificações que merecem atenção.",
+        "sections": [
+          [
+            "Comece pelas mensagens que exigem uma ação",
+            "Nem toda notificação do Mac precisa chegar ao celular. Um erro de backup em casa enquanto você está fora pode merecer atenção, ao contrário de uma promoção ou notícia comum. Escolha quais mensagens gostaria de receber em outro dispositivo."
+          ],
+          [
+            "Escolha os apps e depois as palavras-chave",
+            "O NotiForward pode encaminhar somente notificações de apps selecionados. Depois de escolher a origem, refine as regras com palavras-chave. Título, subtítulo e corpo são verificados; exclusões têm prioridade sobre inclusões. Confira os textos reais das notificações no Mac, em vez de copiar exemplos."
+          ],
+          [
+            "Teste os dois casos",
+            "Envie uma notificação de teste ao cliente configurado. Depois verifique se uma notificação real correspondente chega e se outras ficam de fora. O Mac precisa estar em funcionamento, com acesso apropriado às notificações e conexão de rede. Mensagens serão enviadas ao serviço escolhido; evite conteúdo sensível."
+          ]
+        ],
+        "guide": "Conheça as regras de filtragem",
+        "home": "Página do produto"
+      }
+    }
+  }
+]
