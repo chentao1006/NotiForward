@@ -209,8 +209,8 @@
     </div>
 
     <div class="section">
-        <h2>1. Anonymous, Content-Free Analytics Only</h2>
-        <p>There is no account and no advertising tracking. NotiForward uses the Aptabase SDK to send anonymous product-interaction events such as app launch, daily check-in, settings navigation, client and rule configuration actions, permissions, updates, and test or forwarding outcomes. Background forwarding and capture outcomes are limited to once per category per day. These events include standard technical context supplied by the SDK, such as app version, macOS version, device model, locale, and a temporary session identifier. They never include notification titles or content, Bark keys or device tokens, app bundle identifiers, rule keywords, endpoint addresses, recipients, or raw error messages.</p>
+        <h2>1. Content-Free Usage Analytics</h2>
+        <p>There is no account and no advertising tracking. NotiForward uses the Aptabase SDK to send content-free product-interaction events such as app launch, daily check-in, settings navigation, client and rule configuration actions, permissions, updates, and test or forwarding outcomes. Background forwarding and capture outcomes are limited to once per category per day. These events include standard technical context supplied by the SDK, such as app version, macOS version, device model, locale, and a temporary session identifier. They never include notification titles or content, Bark keys or device tokens, app bundle identifiers, rule keywords, endpoint addresses, recipients, or raw error messages.</p>
     </div>
     <div class="section">
         <h2>2. Notification Content</h2>
@@ -230,7 +230,8 @@
     </div>
     <div class="section">
         <h2>5. Anonymous Usage Analytics</h2>
-        <p>In updated builds, anonymous usage events are sent over HTTPS to the developer-operated AppStats service at <code>appstats.ct106.cc</code>. Older builds continue to send analytics to <a href="https://aptabase.com/legal/privacy">Aptabase</a> in its US region. They are used only to understand whether the app works and which features are used. NotiForward does not use advertising networks or cross-app tracking.</p>
+        <p>In updated builds, content-free usage events are sent over HTTPS to the developer-operated AppStats service at <code>appstats.ct106.cc</code>. Older builds continue to send analytics to <a href="https://aptabase.com/legal/privacy">Aptabase</a> in its US region. They are used only to understand whether the app works and which features are used. NotiForward does not use advertising networks or cross-app tracking.</p>
+        <p>AppStats receives an approximate country code from Cloudflare and estimates daily usage with a pseudonymous identifier produced server-side using a keyed hash of the connecting IP address, the app, the UTC date and the request’s user-agent (or coarse operating-system and locale information when no user-agent is supplied). The identifier is scoped to one app and one UTC day, and is not a permanent device ID. SDK session identifiers are also hashed per app and day. AppStats does not retain raw IP addresses or raw user-agent strings in its event database. Country estimates and these daily pseudonyms are used for aggregate usage analytics, not GPS location, account identification or cross-app tracking.</p>
     </div>
     <div class="section">
         <h2>6. Changes to This Policy</h2>
@@ -254,8 +255,8 @@
     </div>
 
     <div class="section">
-        <h2>1. 仅收集不含内容的匿名统计</h2>
-        <p>知会没有账号，也不进行广告追踪。知会使用 Aptabase SDK 发送匿名产品交互事件，例如应用启动、每日活跃、设置导航、客户端和规则配置操作、权限、更新、测试发送或转发结果。后台转发与采集结果按类别每天最多发送一次。事件还包含 SDK 提供的标准技术信息，例如 App 版本、macOS 版本、设备型号、语言地区和临时会话标识；绝不包含通知标题或正文、Bark 密钥或设备 Token、应用 Bundle ID、规则关键词、服务端地址、接收者或原始错误信息。</p>
+        <h2>1. 不含内容的使用统计</h2>
+        <p>知会没有账号，也不进行广告追踪。知会使用 Aptabase SDK 发送不含内容的产品交互事件，例如应用启动、每日活跃、设置导航、客户端和规则配置操作、权限、更新、测试发送或转发结果。后台转发与采集结果按类别每天最多发送一次。事件还包含 SDK 提供的标准技术信息，例如 App 版本、macOS 版本、设备型号、语言地区和临时会话标识；绝不包含通知标题或正文、Bark 密钥或设备 Token、应用 Bundle ID、规则关键词、服务端地址、接收者或原始错误信息。</p>
     </div>
     <div class="section">
         <h2>2. 通知内容</h2>
@@ -275,7 +276,8 @@
     </div>
     <div class="section">
         <h2>5. 匿名使用统计</h2>
-        <p>更新后的版本将匿名使用事件通过 HTTPS 发送至开发者自建的 AppStats 服务 <code>appstats.ct106.cc</code>；旧版本仍由 <a href="https://aptabase.com/legal/privacy">Aptabase</a> 美国区域处理。统计仅用于了解 App 是否正常运行以及功能的使用情况。知会不使用广告网络，也不进行跨 App 追踪。</p>
+        <p>更新后的版本将不含内容的使用事件通过 HTTPS 发送至开发者自建的 AppStats 服务 <code>appstats.ct106.cc</code>；旧版本仍由 <a href="https://aptabase.com/legal/privacy">Aptabase</a> 美国区域处理。统计仅用于了解 App 是否正常运行以及功能的使用情况。知会不使用广告网络，也不进行跨 App 追踪。</p>
+        <p>AppStats 接收 Cloudflare 根据网络连接推断的大致国家代码，并在服务端对连接 IP、当前 App、UTC 日期及请求的用户代理（若无用户代理则使用粗粒度操作系统与语言地区信息）进行带密钥哈希，以估算每日用户数。该假名标识仅限同一个 App、同一个 UTC 日期，不是永久设备 ID。SDK 会话标识也会按 App 和日期哈希。AppStats 的事件数据库不保存原始 IP 或用户代理字符串。国家估算和每日假名标识仅用于汇总使用统计，不使用 GPS 定位、不用于识别账户或跨 App 追踪。</p>
     </div>
     <div class="section">
         <h2>6. 政策更新</h2>

@@ -108,7 +108,7 @@ The direct release bumps the version in `project.yml` and runs the tests. It the
 Before the first submission, in App Store Connect:
 
 - Set the privacy policy URL to `https://notiforward.ct106.com/privacy.html`.
-- Fill in App Privacy: **Other User Content** for App Functionality and **Product Interaction** for Analytics; neither is linked to the user or used for tracking. This matches the app and Aptabase privacy manifests.
+- Fill in App Privacy: **Other User Content** for App Functionality; **Product Interaction**, **Coarse Location** (country only) and **User ID** (app/day-scoped pseudonym) for Analytics. These are not linked to an account or used for tracking. The country and daily pseudonym are derived by AppStats on the server.
 
 Suggested review notes:
 
@@ -116,7 +116,7 @@ Suggested review notes:
 
 ## Privacy
 
-- There is no account, advertising, or cross-app tracking. The Aptabase SDK sends anonymous product-interaction events and standard technical context over HTTPS to the developer-operated AppStats service at `appstats.ct106.cc` in updated builds; older builds continue to use Aptabase. Events cover feature usage, settings actions and generic success/failure outcomes; background forwarding results are limited to once per category per day. They do not contain notification content, client credentials, app bundle identifiers, rule keywords, endpoint addresses, recipients or raw errors.
+- There is no account, advertising, or cross-app tracking. The Aptabase SDK sends content-free product-interaction events and standard technical context over HTTPS to the developer-operated AppStats service at `appstats.ct106.cc` in updated builds; older builds continue to use Aptabase. Events cover feature usage, settings actions and generic success/failure outcomes; background forwarding results are limited to once per category per day. They do not contain notification content, client credentials, app bundle identifiers, rule keywords, endpoint addresses, recipients or raw errors. AppStats receives an approximate country code from Cloudflare and estimates daily usage with a pseudonymous identifier produced server-side using a keyed hash of the connecting IP address, the app, the UTC date and the request’s user-agent (or coarse operating-system and locale information when no user-agent is supplied). The identifier is scoped to one app and one UTC day, and is not a permanent device ID. SDK session identifiers are also hashed per app and day. AppStats does not retain raw IP addresses or raw user-agent strings in its event database. Country estimates and these daily pseudonyms are used for aggregate usage analytics, not GPS location, account identification or cross-app tracking.
 - Rules run on the Mac; only notifications that pass them are sent.
 - Forwarded text goes to the services and endpoints configured for each client. Those services handle onward delivery; self-hosted endpoints are available where supported.
 - Bark automatically uses real local macOS icons through the built-in icon service. Users only need the **Show app icons** switch; no storage URL or token is required. Only rendered icons are uploaded and made public, never notification content or app identifiers. Disabling the switch stops icon uploads. [Service implementation](cloudflare/icon-host/README.md).
