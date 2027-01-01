@@ -138,3 +138,6 @@ for p in blog.posts(ROOT):
         assert re.search(r'<div class="post-card-content"[^>]*><time[^>]*>.*?</time><h2>.*?</h2><p class="post-abstract">.*?</p></div>',card)
         assert 'grid-column:1/-1' in card
 print('Single wrapper list cards, applicable cached-CSS fallback, versioned CSS and common site nav verified.')
+
+assert '<span>知會</span>' in (ROOT/'zh-hant/index.html').read_text().split('</nav>',1)[0]
+assert '<span>知會</span>' in (ROOT/'blog/zh-hant/index.html').read_text().split('</nav>',1)[0]
