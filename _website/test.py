@@ -74,7 +74,8 @@ print('Unique localized homepage H1, title and description; reciprocal locale me
 # Blog: verify each locale is reachable from the homepage and every published
 # article has the right canonical URL, available translations, and working links.
 import blog
-blogfiles=blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path)
+from build import blog_downloads
+blogfiles=blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path,blog_downloads)
 assert (ROOT/'blog/index.html').read_text()==blogfiles[ROOT/blog.path(DEFAULT).strip('/')/'index.html']
 for path,loc in paths.items():
     html=(ROOT/path.lstrip('/')/'index.html').read_text()
@@ -97,3 +98,31 @@ for file,expected in blogfiles.items():
             assert target in blogfiles and url in target.read_text()
     assert 'assets/share-app-icon.png' in html
 print(f'{len(blogfiles)} canonical localized blog pages checked; every homepage links to its blog.')
+
+# The visible index abstract is long and localized; SEO stays concise.
+import re
+from html import escape
+for post in blog.posts(ROOT):
+    for loc,copy in post['translations'].items():
+        abstract=copy['abstract']
+        if loc in ('zh','zh-hant'):
+            assert len(re.findall(r'[\u4e00-\u9fff]',abstract))>=200,loc
+        elif loc in ('ja','ko'):
+            assert len(abstract)>=400,loc
+        else:
+            assert len(abstract.split())>=150,loc
+        index=blogfiles[ROOT/blog.path(loc).strip('/')/'index.html']
+        assert f'<p class="post-abstract">{escape(abstract)}</p>' in index
+        article=blogfiles[ROOT/blog.path(loc,post['slug']).strip('/')/'index.html']
+        assert escape(copy['summary'],quote=True) in article.split('</head>')[0]
+        assert escape(abstract) not in article.split('</head>')[0]
+        tail=article.split('<aside class="post-download">')[1].split('</aside>')[0]
+        assert escape(copy['download_title']) in tail and escape(copy['download_intro']) in tail
+        home=(ROOT/canonical_path(loc).strip('/')/'index.html').read_text()
+        hero=home.split('<div class="hero-btns">',1)[1].split('</div>',1)[0]
+        def badge_targets(markup):
+            return {(a['href'],a.get('src')) for t,a,*_ in Parsed(markup).tags if t=='a' and a.get('class')=='app-store-badge'}, {a['src'] for t,a,*_ in Parsed(markup).tags if t=='img' and '/assets/app-store/' in a.get('src','')}
+        assert badge_targets(tail)==badge_targets(hero) and badge_targets(tail)[0]
+        assert 'post-download' not in article.split('<main',1)[0]
+        assert 'github.com' not in tail
+print('Long localized abstracts, concise SEO, and matching article-end official download badges verified.')

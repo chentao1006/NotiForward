@@ -22,7 +22,10 @@
           ]
         ],
         "guide": "了解筛选规则",
-        "home": "返回首页"
+        "home": "返回首页",
+        "abstract": "离开电脑以后，手机是否需要收到 Mac 上的每一条通知？答案取决于通知是不是值得立即处理。一条家庭电脑的备份错误提示，和一条普通新闻或促销消息，显然不该占用同样的注意力。本文从这样的实际场景出发，介绍如何用知会建立一套有针对性的转发规则：先确定需要关注的应用，再结合真实通知的标题、副标题和正文，设置包含或排除关键词。排除规则优先，避免同一条通知因为包含了允许词就被意外放行。设置完成后，不仅要向已配置的接收端发送测试消息，也要用符合条件和不符合条件的真实通知检查规则是否生效。文中还提醒你关注 Mac 的运行状态、通知访问权限、网络连接以及接收服务的数据处理方式。通知转发的价值在于减少遗漏，而不是制造更多干扰；从少数重要消息开始，再慢慢扩大范围，更容易发现问题，也能减少敏感信息被意外转发的风险。",
+        "download_title": "让重要通知找到你",
+        "download_intro": "免费下载知会，先试用一条通知转发规则，再按需完善自己的筛选设置。"
       },
       "en": {
         "blog": "Blog",
@@ -43,7 +46,10 @@
           ]
         ],
         "guide": "Explore filtering rules",
-        "home": "Product homepage"
+        "home": "Product homepage",
+        "abstract": "Do you really need every notification from your Mac on your phone when you are away? A backup error on a computer at home may deserve attention, while a routine news alert or promotion usually does not. This article explains how to turn that distinction into practical forwarding rules with NotiForward. Start by selecting the apps that genuinely matter to you, then narrow the selection using the wording you actually see in notifications. Keywords are checked against titles, subtitles and message bodies, and exclusion rules take precedence over inclusion rules. Once configured, test the receiving client and check that a real matching notification arrives while an unrelated one does not. We also cover the conditions required for forwarding: the Mac must remain running, notification access and a network connection must be available, and forwarded content goes to the receiving service you choose. The goal is fewer missed alerts, not more interruptions. Start with a small set of important messages rather than forwarding everything, and consider sensitive content before enabling additional alerts.",
+        "download_title": "Make important alerts reach you",
+        "download_intro": "Download NotiForward for free and start with one forwarding rule before expanding your setup."
       },
       "zh-hant": {
         "blog": "部落格",
@@ -64,7 +70,10 @@
           ]
         ],
         "guide": "瞭解篩選規則",
-        "home": "產品首頁"
+        "home": "產品首頁",
+        "abstract": "離開電腦以後，手機是否需要收到 Mac 上的每一則通知？答案取決於通知是不是值得立即處理。一則家用電腦的備份錯誤提示，和一則普通新聞或促銷訊息，顯然不該占用同樣的注意力。本文從這樣的實際情境出發，介紹如何用知會建立一套有針對性的轉送規則：先確定需要關注的 App，再根據真實通知的標題、副標題與內文設定包含或排除關鍵字。排除規則優先，避免同一則通知因為包含允許詞就被意外放行。設定完成後，不僅要向已設定的接收端傳送測試訊息，也要用符合條件和不符合條件的真實通知檢查規則是否生效。文中還提醒你注意 Mac 的運作狀態、通知存取權限、網路連線與接收服務的資料處理方式。通知轉送的價值在於減少遺漏，而不是製造更多干擾；從少數重要訊息開始，再逐步擴大範圍，更容易發現問題，也能降低敏感資訊被意外轉送的風險。",
+        "download_title": "讓重要通知找到你",
+        "download_intro": "免費下載知會，先試用一條通知轉送規則，再依需要完善篩選設定。"
       },
       "ja": {
         "blog": "ブログ",
@@ -85,7 +94,10 @@
           ]
         ],
         "guide": "フィルターの設定を見る",
-        "home": "製品ホーム"
+        "home": "製品ホーム",
+        "abstract": "Mac の前を離れている間、すべての通知をスマートフォンでも受け取る必要があるでしょうか。自宅の Mac でバックアップに失敗したという通知なら気になる一方で、日常的な広告やニュースは必ずしも今すぐ確認する必要がありません。この記事では、NotiForward でこの違いを実際の転送ルールに変える方法を紹介します。まず重要なアプリを選び、普段の通知の文面を参考にしてキーワードで絞り込みます。照合されるのはタイトル、サブタイトル、本文であり、許可と除外の両方に当てはまる場合には除外が優先されます。設定した受信クライアントでテスト送信をした後、条件に一致する実際の通知だけが届くか確認しましょう。また、Mac が稼働していること、適切な通知アクセスとネットワークが利用できること、通知の内容は選んだサービスに送信されることにも触れます。大切なのは通知の量を増やすことではなく、見落としを減らすことです。必要な通知を少しずつ追加し、機密情報の転送にも注意しながら運用できます。",
+        "download_title": "必要な通知を受け取ろう",
+        "download_intro": "NotiForward を無料でダウンロードし、まず一つの転送ルールから試してみましょう。"
       },
       "ko": {
         "blog": "블로그",
@@ -106,7 +118,10 @@
           ]
         ],
         "guide": "필터링 규칙 알아보기",
-        "home": "제품 홈페이지"
+        "home": "제품 홈페이지",
+        "abstract": "Mac에서 자리를 비우면 모든 알림을 휴대전화로 받아야 할까요? 집에 있는 Mac에서 백업이 실패했다는 알림은 바로 확인할 가치가 있지만, 평범한 광고나 뉴스 알림까지 같은 관심을 기울일 필요는 없습니다. 이 글은 NotiForward로 이러한 차이를 구체적인 전달 규칙으로 설정하는 방법을 설명합니다. 먼저 실제로 확인해야 할 앱을 선택하고, 평소 Mac에 나타나는 알림 문구를 바탕으로 키워드 조건을 정합니다. 알림 제목과 부제목, 본문에서 키워드를 확인하며 허용과 제외 조건에 모두 해당하면 제외 규칙이 우선합니다. 수신 클라이언트에 테스트 메시지를 보낸 뒤에는 조건에 맞는 실제 알림이 도착하고 무관한 알림은 전달되지 않는지도 확인합니다. Mac이 작동 중이어야 한다는 점과 적절한 알림 접근 권한, 네트워크 연결이 필요하다는 점도 함께 살펴봅니다. 전달된 알림 내용은 선택한 서비스로 전송되므로 민감한 정보가 포함된 경우 주의해야 합니다. 목표는 알림을 늘리는 것이 아니라 중요한 메시지를 놓치지 않는 것입니다. 꼭 필요한 소수의 메시지로 시작하고 필요한 경우에만 범위를 넓혀 보세요.",
+        "download_title": "중요한 알림을 받아 보세요",
+        "download_intro": "NotiForward를 무료로 다운로드하고 하나의 전달 규칙부터 설정해 보세요."
       },
       "de": {
         "blog": "Blog",
@@ -127,7 +142,10 @@
           ]
         ],
         "guide": "Filterregeln ansehen",
-        "home": "Produktseite"
+        "home": "Produktseite",
+        "abstract": "Müssen wirklich alle Mitteilungen Ihres Mac unterwegs auf dem Smartphone erscheinen? Ein Backup-Fehler am heimischen Rechner kann wichtig sein, während eine gewöhnliche Werbe- oder Nachrichtenmeldung meist keine sofortige Aufmerksamkeit verlangt. Dieser Beitrag zeigt, wie Sie mit NotiForward aus dieser Unterscheidung praktische Weiterleitungsregeln machen. Wählen Sie zunächst ausschließlich die Apps aus, deren Hinweise für Sie relevant sind. Grenzen Sie die Auswahl anschließend anhand der tatsächlichen Formulierungen in Ihren Mitteilungen mit Stichwörtern ein. Geprüft werden Titel, Untertitel und Inhalt einer Mitteilung; ein Ausschluss hat Vorrang vor einem Einschluss. Senden Sie anschließend eine Testmitteilung an Ihren eingerichteten Empfänger und prüfen Sie mit echten Mitteilungen beide Fälle: relevante Hinweise sollen ankommen, andere dagegen nicht weitergeleitet werden. Der Beitrag erläutert auch die Voraussetzungen: Der Mac muss in Betrieb sein, der passende Mitteilungszugriff und eine Netzwerkverbindung müssen verfügbar sein. Die weitergeleiteten Inhalte werden an den von Ihnen gewählten Dienst gesendet. Achten Sie daher auf vertrauliche Daten. Ziel sind weniger verpasste Hinweise und nicht mehr Ablenkungen. Beginnen Sie mit wenigen wirklich wichtigen Mitteilungen.",
+        "download_title": "Wichtige Mitteilungen empfangen",
+        "download_intro": "Laden Sie NotiForward kostenlos herunter und beginnen Sie mit einer einzigen Weiterleitungsregel."
       },
       "es": {
         "blog": "Blog",
@@ -148,7 +166,10 @@
           ]
         ],
         "guide": "Consulta las reglas de filtrado",
-        "home": "Inicio del producto"
+        "home": "Inicio del producto",
+        "abstract": "¿Necesitas recibir en el teléfono todas las notificaciones de tu Mac cuando estás fuera? Un error de copia de seguridad en el ordenador de casa puede merecer atención, mientras que un anuncio o una noticia corriente normalmente no requieren una reacción inmediata. Este artículo muestra cómo convertir esa diferencia en reglas prácticas de reenvío con NotiForward. Primero selecciona las aplicaciones que realmente te interesan y después delimita las notificaciones con palabras clave que aparezcan en sus mensajes reales. Se comprueban el título, el subtítulo y el contenido, y las exclusiones tienen prioridad sobre las inclusiones. Una vez configurado el receptor, envía una notificación de prueba y verifica ambos casos con avisos reales: uno que deba llegar y otro que no deba reenviarse. También repasamos los requisitos del sistema: el Mac debe estar en funcionamiento, con acceso adecuado a las notificaciones y conexión de red disponible. Los mensajes reenviados se envían al servicio que hayas elegido, por lo que conviene evitar el contenido delicado. El objetivo es no perder avisos importantes sin multiplicar las interrupciones.",
+        "download_title": "Recibe los avisos que importan",
+        "download_intro": "Descarga NotiForward gratis y empieza por configurar una sola regla de reenvío."
       },
       "fr": {
         "blog": "Blog",
@@ -169,7 +190,10 @@
           ]
         ],
         "guide": "Découvrir les règles de filtrage",
-        "home": "Accueil du produit"
+        "home": "Accueil du produit",
+        "abstract": "Faut-il vraiment recevoir sur son téléphone toutes les notifications du Mac lorsqu'on s'en éloigne ? Une erreur de sauvegarde sur l'ordinateur de la maison mérite parfois votre attention, alors qu'une publicité ou une actualité ordinaire ne demande pas toujours une réaction immédiate. Cet article explique comment traduire cette distinction en règles de transfert concrètes avec NotiForward. Sélectionnez d'abord les applications dont les messages vous sont réellement utiles. Affinez ensuite cette sélection avec des mots-clés tirés du texte de vos véritables notifications. Le titre, le sous-titre et le contenu du message sont examinés ; une règle d'exclusion prime sur une règle d'inclusion. Une fois le client destinataire configuré, envoyez une notification de test puis testez les deux situations avec de vrais messages : celui qui doit arriver et celui qui doit rester sur le Mac. L'article rappelle également les conditions nécessaires : le Mac doit fonctionner avec un accès adapté aux notifications et une connexion réseau. Les messages transférés parviennent au service sélectionné, d'où l'importance d'éviter les informations sensibles. L'idée est de manquer moins d'alertes essentielles sans multiplier les interruptions.",
+        "download_title": "Recevez les notifications importantes",
+        "download_intro": "Téléchargez NotiForward gratuitement et commencez par configurer une seule règle de transfert."
       },
       "it": {
         "blog": "Blog",
@@ -190,7 +214,10 @@
           ]
         ],
         "guide": "Scopri le regole dei filtri",
-        "home": "Pagina del prodotto"
+        "home": "Pagina del prodotto",
+        "abstract": "È davvero necessario ricevere sul telefono tutte le notifiche del Mac quando ci si allontana dal computer? Un errore di backup sul computer di casa può meritare attenzione, mentre una pubblicità o una notizia comune raramente richiede di intervenire subito. Questo articolo illustra come trasformare tale distinzione in regole pratiche di inoltro con NotiForward. Seleziona innanzitutto le app davvero rilevanti per te, quindi restringi le notifiche con parole chiave basate sui messaggi che il tuo Mac mostra effettivamente. Vengono esaminati il titolo, il sottotitolo e il contenuto del messaggio; le esclusioni hanno precedenza sulle inclusioni. Dopo aver configurato il client ricevente, invia una notifica di prova e verifica entrambi i casi con avvisi reali: quelli pertinenti devono arrivare, gli altri non devono essere inoltrati. L'articolo ricorda anche i requisiti: il Mac deve essere in funzione e devono essere disponibili l'accesso alle notifiche e la connessione di rete. I messaggi vengono inviati al servizio scelto, quindi evita i contenuti sensibili. L'obiettivo è non perdere avvisi importanti, non aumentare le interruzioni.",
+        "download_title": "Ricevi le notifiche importanti",
+        "download_intro": "Scarica NotiForward gratuitamente e comincia configurando una sola regola di inoltro."
       },
       "pt-br": {
         "blog": "Blog",
@@ -211,7 +238,10 @@
           ]
         ],
         "guide": "Conheça as regras de filtragem",
-        "home": "Página do produto"
+        "home": "Página do produto",
+        "abstract": "Você realmente precisa receber no celular todas as notificações do Mac quando estiver longe do computador? Uma falha de backup no computador de casa pode merecer atenção, enquanto um anúncio ou notícia comum geralmente não exige uma reação imediata. Este artigo mostra como transformar essa diferença em regras práticas de encaminhamento com o NotiForward. Primeiro, escolha os aplicativos cujos avisos realmente importam para você. Depois, refine a seleção usando palavras-chave encontradas nas mensagens que o Mac realmente apresenta. O título, o subtítulo e o corpo da notificação são verificados, e as regras de exclusão têm prioridade sobre as de inclusão. Após configurar o cliente receptor, envie uma notificação de teste e verifique os dois casos com avisos reais: aqueles que devem chegar e aqueles que não devem ser encaminhados. O artigo também explica os requisitos: o Mac precisa estar em funcionamento, com acesso apropriado às notificações e conexão de rede disponível. As mensagens encaminhadas são enviadas ao serviço escolhido, portanto evite informações sensíveis. O objetivo é perder menos avisos importantes, sem aumentar as interrupções.",
+        "download_title": "Receba os avisos que importam",
+        "download_intro": "Baixe o NotiForward gratuitamente e comece configurando uma única regra de encaminhamento."
       }
     }
   }

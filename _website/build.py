@@ -213,6 +213,14 @@ def render(loc,path):
     s=re.sub(r'<p><a href="/guides/[^"]+">[^<]*</a>[^\n]*</p>', '', s)
     return '\n'.join(l.rstrip() for l in normalize(s).splitlines()).rstrip()+'\n'
 
+def blog_downloads(locale):
+    # Use the same localized badges and store URLs as the homepage hero.
+    source=noti_page(locale)[0]
+    hero=re.search(r'<div class="hero-btns">(.+?)</div>',source,re.S)[1]
+    badges=re.findall(r'<a\b[^>]*class="[^"]*app-store-badge[^"]*"[^>]*>.*?</a>',hero,re.S)
+    assert badges, locale
+    return normalize(''.join(badges))
+
 def sitemap():
     f=ROOT/'sitemap.xml'
     txt=f.read_text()
@@ -224,7 +232,7 @@ def sitemap():
             target=f'  <url><loc>{BASE}/</loc></url>\n'
             assert target in txt
             txt=txt.replace(target,target+row,1)
-    for target in blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path):
+    for target in blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path,blog_downloads):
         url=BASE+'/'+str(target.relative_to(ROOT).parent)+'/'
         row=f'  <url><loc>{url}</loc></url>\n'
         if row not in txt: txt=txt.replace('</urlset>',row+'</urlset>',1)
@@ -235,7 +243,7 @@ def main():
     files={ROOT/'index.html':render(DEFAULT,'/'),ROOT/'sitemap.xml':sitemap()}
     for loc,(_,_,p) in LANGS.items():
         files[ROOT/p.lstrip('/')/'index.html']=render(loc,p)
-    files.update(blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path))
+    files.update(blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path,blog_downloads))
     files[ROOT/'blog/index.html']=files[ROOT/blog.path(DEFAULT).strip('/')/'index.html']
     for f,s in files.items():
         if args.check:

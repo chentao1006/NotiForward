@@ -23,7 +23,10 @@ choices, so existing automatically saved values never override system locales.
 ## Blog
 Add a post to `blog-posts.json` with a stable slug, ISO publication date, and
 localized entries (`blog`, `title`, `summary`, `sections` as heading/body
-pairs, `guide`, `home`). Posts are rendered into static /blog/<locale>/<slug>/
+pairs, `guide`, `home`). Include a substantial localized `abstract` (at least 200
+Chinese characters or roughly 150–200 words or equivalent in other languages), a concise
+`summary` for search metadata and article lead, and localized `download_title`
+and `download_intro`; the article-end download badge is taken from the homepage. Posts are rendered into static /blog/<locale>/<slug>/
 URLs with a reciprocal language menu, canonical metadata and sitemap entries.
 The locale blog index lists available translations only, newest first.
 Rebuild and run the checks above. Verify the article against the current

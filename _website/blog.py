@@ -9,7 +9,7 @@ def posts(root):
 def path(locale, slug=''):
     return '/blog/'+('zh-hans' if locale=='zh' else locale)+'/'+(slug+'/' if slug else '')
 
-def page_files(root, base, langs, canon, guides):
+def page_files(root, base, langs, canon, guides, downloads):
     items=posts(root)
     files={}
     for locale, (tag,native,_) in langs.items():
@@ -37,9 +37,10 @@ def page_files(root, base, langs, canon, guides):
             if post:
                 content='<article class="post-body"><p class="post-kicker"><a href="'+path(locale)+'">'+escape(label)+'</a> · <time datetime="'+post['date']+'">'+post['date']+'</time></p><h1>'+escape(title)+'</h1><p class="post-lead">'+escape(description)+'</p>'
                 content+=''.join('<h2>'+escape(t)+'</h2><p>'+escape(p)+'</p>' for t,p in copy['sections'])
-                content+='<p class="post-next"><a href="'+guides(locale)+'filter-mac-notifications/">'+escape(copy['guide'])+' →</a></p></article>'
+                content+='<p class="post-next"><a href="'+guides(locale)+'filter-mac-notifications/">'+escape(copy['guide'])+' →</a></p>'
+                content+='<aside class="post-download"><h2>'+escape(copy['download_title'])+'</h2><p>'+escape(copy['download_intro'])+'</p><div class="post-download-links">'+downloads(locale)+'</div></aside></article>'
             else:
-                content='<h1>'+escape(label)+'</h1><div class="post-list">'+''.join('<a class="post-card" href="'+path(locale,p['slug'])+'"><img src="/assets/share-app-icon.png" alt="" width="64" height="64"><div><time datetime="'+p['date']+'">'+p['date']+'</time><h2>'+escape(p['translations'][locale]['title'])+'</h2><p>'+escape(p['translations'][locale]['summary'])+'</p></div></a>' for p in sorted(articles,key=lambda p:p['date'],reverse=True))+'</div>'
+                content='<h1>'+escape(label)+'</h1><div class="post-list">'+''.join('<a class="post-card" href="'+path(locale,p['slug'])+'"><img src="/assets/share-app-icon.png" alt="" width="64" height="64"><div class="post-card-heading"><time datetime="'+p['date']+'">'+p['date']+'</time><h2>'+escape(p['translations'][locale]['title'])+'</h2></div><p class="post-abstract">'+escape(p['translations'][locale]['abstract'])+'</p></a>' for p in sorted(articles,key=lambda p:p['date'],reverse=True))+'</div>'
             supported=[l for l in langs if not post or l in post['translations']]
             alternates={langs[l][0]:base+path(l,slug) for l in supported}
             alternates['x-default']=base+path('en' if 'en' in supported else supported[0],slug)
