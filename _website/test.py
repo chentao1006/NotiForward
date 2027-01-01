@@ -45,6 +45,8 @@ for path,loc in paths.items():
     before=s.split('<main',1)[0] if '<main' in s else s.split('</nav>',1)[0]
     assert 'href="'+guides_path(loc)+'"' in before
     assert 'site-language' in before
+    assert 'apps.apple.com/app/id6826877013' not in s.split('<nav class="navbar">',1)[1].split('</nav>',1)[0], 'Top navigation must not contain a download button'
+    assert s.split('<main',1)[1].count('class="app-store-badge"') >= 2, 'Keep body download buttons'
     assert s.count('static.cloudflareinsights.com/beacon.min.js')==1
     for t,a,*_ in tags:
         for key in ('src','href'):
