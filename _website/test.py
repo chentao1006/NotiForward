@@ -141,3 +141,5 @@ print('Single wrapper list cards, applicable cached-CSS fallback, versioned CSS 
 
 assert '<span>知會</span>' in (ROOT/'zh-hant/index.html').read_text().split('</nav>',1)[0]
 assert '<span>知會</span>' in (ROOT/'blog/zh-hant/index.html').read_text().split('</nav>',1)[0]
+from check_blog_seo import verify_local
+verify_local()
