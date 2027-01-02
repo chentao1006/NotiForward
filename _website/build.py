@@ -245,10 +245,24 @@ def sitemap():
             target=f'  <url><loc>{BASE}/</loc></url>\n'
             assert target in txt
             txt=txt.replace(target,target+row,1)
+    new_lists={BASE+blog.path(l) for p in blog.posts(ROOT) for l in p['translations']
+               if f'<loc>{BASE+blog.path(l,p["slug"])}</loc>' not in txt}
     for target in blog.page_files(ROOT,BASE,LANGS,canonical_path,guides_path,blog_downloads,blog_nav):
         url=BASE+'/'+str(target.relative_to(ROOT).parent)+'/'
-        row=f'  <url><loc>{url}</loc></url>\n'
-        if row not in txt: txt=txt.replace('</urlset>',row+'</urlset>',1)
+        loc=f'<loc>{url}</loc>'
+        # Article publication dates and the newest visible article on each list
+        # provide deterministic lastmod dates; never touch unrelated site URLs.
+        dates=[p['date'] for p in blog.posts(ROOT) for l in p['translations']
+               if url in (BASE+blog.path(l,p['slug']),BASE+blog.path(l))]
+        row=f'  <url>{loc}<lastmod>{max(dates)}</lastmod></url>\n'
+        match=re.search(r'  <url>'+re.escape(loc)+r'(?:<lastmod>[^<]+</lastmod>)?</url>\n',txt)
+        if match:
+            # Preserve old entries that do not have dates unless a new article
+            # has actually changed this list (or the entry is itself new).
+            if '<lastmod>' in match.group() or url in new_lists:
+                txt=txt[:match.start()]+row+txt[match.end():]
+        else:
+            txt=txt.replace('</urlset>',row+'</urlset>',1)
     return txt
 
 def main():

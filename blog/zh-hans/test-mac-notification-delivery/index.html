@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知会 – 测试通知发送成功，为什么真实的 Mac 通知没有到达？</title><meta name="description" content="分别验证接收服务、通知读取与转发规则，查找 Mac 通知未送达手机的原因。">
+<link rel="canonical" href="https://notiforward.ct106.com/blog/zh-hans/test-mac-notification-delivery/">
+<link rel="alternate" hreflang="en" href="https://notiforward.ct106.com/blog/en/test-mac-notification-delivery/">
+<link rel="alternate" hreflang="zh-Hans" href="https://notiforward.ct106.com/blog/zh-hans/test-mac-notification-delivery/">
+<link rel="alternate" hreflang="x-default" href="https://notiforward.ct106.com/blog/en/test-mac-notification-delivery/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="知会 – 测试通知发送成功，为什么真实的 Mac 通知没有到达？">
+<meta property="og:description" content="分别验证接收服务、通知读取与转发规则，查找 Mac 通知未送达手机的原因。">
+<meta property="og:site_name" content="知会">
+<meta property="og:url" content="https://notiforward.ct106.com/blog/zh-hans/test-mac-notification-delivery/">
+<meta property="og:image" content="https://notiforward.ct106.com/assets/share-app-icon.png">
+<meta property="og:image:secure_url" content="https://notiforward.ct106.com/assets/share-app-icon.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="知会应用图标">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:section" content="博客">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="知会 – 测试通知发送成功，为什么真实的 Mac 通知没有到达？"><meta name="twitter:description" content="分别验证接收服务、通知读取与转发规则，查找 Mac 通知未送达手机的原因。"><meta name="twitter:image" content="https://notiforward.ct106.com/assets/share-app-icon.png"><meta name="twitter:image:alt" content="知会应用图标">
+<link rel="image_src" href="https://notiforward.ct106.com/assets/share-app-icon.png">
+<link rel="icon" href="/icon_1024.png"><link rel="stylesheet" href="/index.css?v=b467c7855cb4"><link rel="stylesheet" href="/guides/guide.css"><link rel="stylesheet" href="/blog/blog.css?v=2601f6316cbd"><style>.site-language { position:relative; display:inline-block; flex:none; }
+.site-language summary { display:inline-flex !important; align-items:center; gap:.35em; cursor:pointer; white-space:nowrap; list-style:none; }
+.site-language summary::-webkit-details-marker { display:none; }
+.site-language[open] ul { position:absolute; top:calc(100% + .4rem); right:0; z-index:30; width:max-content; min-width:10rem; max-width:calc(100vw - 2rem); max-height:min(70vh,32rem); overflow:auto; margin:0; padding:.4rem; list-style:none; background:#161c26; color:#fff; border:1px solid #586175; box-shadow:0 .5rem 2rem #0005; border-radius:.65rem; }
+.site-language li > a { display:block !important; margin:0; padding:.35rem .65rem; color:#fff !important; border-radius:.35rem; text-decoration:none; }
+.site-language li > a:hover,.site-language li > a:focus-visible,.site-language a[aria-current="true"] { background:#334661; }
+@media (max-width: 860px) {
+  .navbar .site-language { position:static; }
+  .navbar .site-language[open] ul { right:1rem; top:calc(100% + .35rem); }
+}
+</style>
+<link rel="stylesheet" href="/language-menu.css?v=20261231"><script src="/language-menu.js?v=20261231" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "测试通知发送成功，为什么真实的 Mac 通知没有到达？", "description": "分别验证接收服务、通知读取与转发规则，查找 Mac 通知未送达手机的原因。", "url": "https://notiforward.ct106.com/blog/zh-hans/test-mac-notification-delivery/", "inLanguage": "zh-Hans", "image": {"@type": "ImageObject", "url": "https://notiforward.ct106.com/assets/share-app-icon.png", "width": 512, "height": 512, "caption": "知会应用图标"}, "publisher": {"@type": "Organization", "name": "知会", "url": "https://notiforward.ct106.com/", "logo": {"@type": "ImageObject", "url": "https://notiforward.ct106.com/assets/share-app-icon.png", "width": 512, "height": 512}}, "datePublished": "2027-01-02", "author": {"@type": "Organization", "name": "知会", "url": "https://notiforward.ct106.com/", "logo": {"@type": "ImageObject", "url": "https://notiforward.ct106.com/assets/share-app-icon.png", "width": 512, "height": 512}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://notiforward.ct106.com/blog/zh-hans/test-mac-notification-delivery/"}, "isPartOf": {"@type": "Blog", "name": "博客", "url": "https://notiforward.ct106.com/blog/zh-hans/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "知会", "item": "https://notiforward.ct106.com/"}, {"@type": "ListItem", "position": 2, "name": "博客", "item": "https://notiforward.ct106.com/blog/zh-hans/"}, {"@type": "ListItem", "position": 3, "name": "测试通知发送成功，为什么真实的 Mac 通知没有到达？", "item": "https://notiforward.ct106.com/blog/zh-hans/test-mac-notification-delivery/"}]}]}</script></head>
+<body class="noti-guide"><nav class="navbar">
+        <div class="container">
+            <a class="logo" href="/">
+                <img src="/icon_1024.png" width="32" height="32" alt="">
+                <span>知会</span>
+            </a>
+            <div class="nav-links">
+                <a href="/#features">特性</a>
+                <a href="/#clients">客户端</a>
+                <a href="/#how">使用</a>
+                <a href="/#privacy">隐私</a>
+                <a href="/guides/zh-hans/" class="guides-nav">使用指南</a><a href="/blog/zh-hans/" class="blog-nav" aria-current="page">博客</a>
+                <details class="site-language"><summary class="btn-lang" aria-label="语言: 简体中文"><svg class="language-globe" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> 简体中文</summary><ul><li><a href="/blog/en/test-mac-notification-delivery/" hreflang="en" lang="en">English</a></li><li><a href="/blog/zh-hans/test-mac-notification-delivery/" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li></ul></details>
+            </div>
+        </div>
+    </nav><main class="post-shell"><article class="post-body"><p class="post-kicker"><a href="/blog/zh-hans/">博客</a> · <time datetime="2027-01-02">2027-01-02</time></p><h1>测试通知发送成功，为什么真实的 Mac 通知没有到达？</h1><p class="post-lead">分别验证接收服务、通知读取与转发规则，查找 Mac 通知未送达手机的原因。</p><h2>测试按钮验证的是哪一段？</h2><p>知会（NotiForward）是一款 macOS 菜单栏应用，适合想在外出时接收重要电脑通知的人。假设手机已经安装 Bark，打开知会的设置，在客户端中添加 Bark，填写所需参数，再点击“发送测试通知”。这一步直接使用当前编辑的客户端配置发送测试消息，并不依赖通知中心读取或应用关键词筛选。接收服务返回成功后，仍应在手机上确认确实收到消息，之后保存配置。若这一关失败，先确认服务配置、接收端状态和网络，不必先改转发规则。</p><h2>再走一遍真实通知的完整路径</h2><p>确认 Mac 正在运行且知会已获得通知中心文件夹的访问权限。选择一个能主动产生普通通知的应用，安排一次不含个人信息的真实通知，确认该应用已纳入实际规则且通知文字符合关键词条件。不要把客户端的测试消息当成这次检查。真实通知还要经过来源判定：例如转发给 Telegram 时，知会会避免把来自同一已识别服务的通知送回对应客户端，以减少循环转发。</p><h2>多个客户端，分别判断结果</h2><p>如果同时配置 Bark 和 Telegram，可分别发送测试消息，确认各自可用。对于符合规则的一条真实通知，知会把它放入本地 SQLite 待发送队列，向符合条件的客户端分发。如果一端成功，另一端失败，队列会保留失败的客户端并按退避策略重试，而非主动重复发送给已报告成功的客户端。若服务实际收到但没有返回成功，仍不能保证绝对没有重复。队列中超过六小时的通知会被丢弃。</p><h2>按顺序排查，不扩大转发范围</h2><p>先看测试能否送达，再检查权限、Mac 运行状态、真实通知来源和规则，最后分别验证各接收端。对一条不需要转发的普通消息也进行检查，可以帮助确认没有误开范围。这个过程不仅能定位问题，还能保留原本精心挑选的转发规则。接收服务会处理转发的内容，所以排查时不要使用验证码、私人信息或敏感工作消息作为样本。</p><p class="post-next"><a href="/guides/zh-hans/filter-mac-notifications/">了解怎样设置应用与关键词筛选 →</a></p><aside class="post-download"><h2>用知会建立可靠的通知转发</h2><p>免费下载知会，先配置一个接收端并通过测试，再验证一条真实通知的转发。</p><div class="post-download-links"><a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
+                        <img src="/assets/app-store/download-on-app-store-zh.svg" alt="从 App Store 下载知会">
+                    </a></div></aside></article></main>
+<footer class="guide-footer"><div class="guide-footer-inner"><a href="/"><img src="/icon_1024.png" width="28" height="28" alt="">知会</a><a href="/">返回首页</a><a href="/blog/zh-hans/">博客</a></div></footer>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5588045684c74577ad583f5a217ec90b"}'></script>
+</body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotiForward – Mac notification forwarding: why a successful test is not the whole story</title><meta name="description" content="Troubleshoot missing Mac alerts by checking the receiving service, notification access and forwarding rules separately.">
+<link rel="canonical" href="https://notiforward.ct106.com/blog/en/test-mac-notification-delivery/">
+<link rel="alternate" hreflang="en" href="https://notiforward.ct106.com/blog/en/test-mac-notification-delivery/">
+<link rel="alternate" hreflang="zh-Hans" href="https://notiforward.ct106.com/blog/zh-hans/test-mac-notification-delivery/">
+<link rel="alternate" hreflang="x-default" href="https://notiforward.ct106.com/blog/en/test-mac-notification-delivery/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="NotiForward – Mac notification forwarding: why a successful test is not the whole story">
+<meta property="og:description" content="Troubleshoot missing Mac alerts by checking the receiving service, notification access and forwarding rules separately.">
+<meta property="og:site_name" content="NotiForward">
+<meta property="og:url" content="https://notiforward.ct106.com/blog/en/test-mac-notification-delivery/">
+<meta property="og:image" content="https://notiforward.ct106.com/assets/share-app-icon.png">
+<meta property="og:image:secure_url" content="https://notiforward.ct106.com/assets/share-app-icon.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="NotiForward app icon">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:section" content="Blog">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="NotiForward – Mac notification forwarding: why a successful test is not the whole story"><meta name="twitter:description" content="Troubleshoot missing Mac alerts by checking the receiving service, notification access and forwarding rules separately."><meta name="twitter:image" content="https://notiforward.ct106.com/assets/share-app-icon.png"><meta name="twitter:image:alt" content="NotiForward app icon">
+<link rel="image_src" href="https://notiforward.ct106.com/assets/share-app-icon.png">
+<link rel="icon" href="/icon_1024.png"><link rel="stylesheet" href="/index.css?v=b467c7855cb4"><link rel="stylesheet" href="/guides/guide.css"><link rel="stylesheet" href="/blog/blog.css?v=2601f6316cbd"><style>.site-language { position:relative; display:inline-block; flex:none; }
+.site-language summary { display:inline-flex !important; align-items:center; gap:.35em; cursor:pointer; white-space:nowrap; list-style:none; }
+.site-language summary::-webkit-details-marker { display:none; }
+.site-language[open] ul { position:absolute; top:calc(100% + .4rem); right:0; z-index:30; width:max-content; min-width:10rem; max-width:calc(100vw - 2rem); max-height:min(70vh,32rem); overflow:auto; margin:0; padding:.4rem; list-style:none; background:#161c26; color:#fff; border:1px solid #586175; box-shadow:0 .5rem 2rem #0005; border-radius:.65rem; }
+.site-language li > a { display:block !important; margin:0; padding:.35rem .65rem; color:#fff !important; border-radius:.35rem; text-decoration:none; }
+.site-language li > a:hover,.site-language li > a:focus-visible,.site-language a[aria-current="true"] { background:#334661; }
+@media (max-width: 860px) {
+  .navbar .site-language { position:static; }
+  .navbar .site-language[open] ul { right:1rem; top:calc(100% + .35rem); }
+}
+</style>
+<link rel="stylesheet" href="/language-menu.css?v=20261231"><script src="/language-menu.js?v=20261231" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "Mac notification forwarding: why a successful test is not the whole story", "description": "Troubleshoot missing Mac alerts by checking the receiving service, notification access and forwarding rules separately.", "url": "https://notiforward.ct106.com/blog/en/test-mac-notification-delivery/", "inLanguage": "en", "image": {"@type": "ImageObject", "url": "https://notiforward.ct106.com/assets/share-app-icon.png", "width": 512, "height": 512, "caption": "NotiForward app icon"}, "publisher": {"@type": "Organization", "name": "NotiForward", "url": "https://notiforward.ct106.com/en/", "logo": {"@type": "ImageObject", "url": "https://notiforward.ct106.com/assets/share-app-icon.png", "width": 512, "height": 512}}, "datePublished": "2027-01-02", "author": {"@type": "Organization", "name": "NotiForward", "url": "https://notiforward.ct106.com/en/", "logo": {"@type": "ImageObject", "url": "https://notiforward.ct106.com/assets/share-app-icon.png", "width": 512, "height": 512}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://notiforward.ct106.com/blog/en/test-mac-notification-delivery/"}, "isPartOf": {"@type": "Blog", "name": "Blog", "url": "https://notiforward.ct106.com/blog/en/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NotiForward", "item": "https://notiforward.ct106.com/en/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://notiforward.ct106.com/blog/en/"}, {"@type": "ListItem", "position": 3, "name": "Mac notification forwarding: why a successful test is not the whole story", "item": "https://notiforward.ct106.com/blog/en/test-mac-notification-delivery/"}]}]}</script></head>
+<body class="noti-guide"><nav class="navbar">
+        <div class="container">
+            <a class="logo" href="/en/">
+                <img src="/icon_1024.png" width="32" height="32" alt="">
+                <span>NotiForward</span>
+            </a>
+            <div class="nav-links">
+                <a href="/en/#features">Features</a>
+                <a href="/en/#clients">Clients</a>
+                <a href="/en/#how">Get Started</a>
+                <a href="/en/#privacy">Privacy</a>
+                <a href="/guides/en/" class="guides-nav">Guides</a><a href="/blog/en/" class="blog-nav" aria-current="page">Blog</a>
+                <details class="site-language"><summary class="btn-lang" aria-label="Language: English"><svg class="language-globe" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> English</summary><ul><li><a href="/blog/en/test-mac-notification-delivery/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/blog/zh-hans/test-mac-notification-delivery/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li></ul></details>
+            </div>
+        </div>
+    </nav><main class="post-shell"><article class="post-body"><p class="post-kicker"><a href="/blog/en/">Blog</a> · <time datetime="2027-01-02">2027-01-02</time></p><h1>Mac notification forwarding: why a successful test is not the whole story</h1><p class="post-lead">Troubleshoot missing Mac alerts by checking the receiving service, notification access and forwarding rules separately.</p><h2>What the test button actually checks</h2><p>NotiForward is a macOS menu bar utility for people who need selected Mac alerts while away from their computer. Suppose you use Bark on your phone. Open NotiForward settings, add Bark under Client, enter the required parameters and select Send Test Notification. The test goes directly to the client configuration you are editing, rather than passing through Notification Center capture and keyword matching. Check the phone itself after the service reports success, then save the configuration. If this step fails, check the service configuration, receiver and network before changing forwarding rules.</p><h2>Now check a real Mac notification</h2><p>Make sure the Mac is running and NotiForward has access to the Notification Center folder. Pick an application that can generate an ordinary alert on demand and produce a real notification containing no personal information. Check that the source application qualifies under your forwarding rules and that the wording matches any keyword filters. A client test is not a substitute for this step. Real alerts also pass a source check: NotiForward skips delivery back to a recognized service from which the notification originated, reducing the risk of a feedback loop.</p><h2>When one destination works and another fails</h2><p>If you configure both Bark and Telegram, test each independently. A real qualifying notification enters the local SQLite delivery queue and is sent to eligible clients. If one client reports success and another fails, the queue retains the failed client for retry with backoff rather than deliberately resending to the successful one. An ambiguous delivery failure, such as receipt followed by a lost response, is still possible, so this mechanism cannot guarantee that duplicates will never occur. Queued notifications older than six hours are discarded instead of being delivered much later.</p><h2>Isolate the issue without expanding the rules</h2><p>Start with a direct test, check Notification Center access and the Mac’s running state, then inspect the source, wording and individual receiving clients. Also check a harmless message that should not be forwarded. This gives you a way to troubleshoot while preserving the filtering choices that keep your phone quiet. Forwarded contents are processed by the destination service, so keep verification codes, personal information and sensitive work messages out of your test sequence.</p><p class="post-next"><a href="/guides/en/filter-mac-notifications/">Explore app and keyword filtering →</a></p><aside class="post-download"><h2>Set up reliable Mac notification forwarding</h2><p>Download NotiForward for free, test one receiving client, then verify a real Mac notification.</p><div class="post-download-links"><a href="https://apps.apple.com/app/id6826877013" class="app-store-badge" target="_blank" rel="noopener">
+                        <img src="/assets/app-store/download-on-app-store-en.svg" alt="Download NotiForward on the App Store">
+                    </a></div></aside></article></main>
+<footer class="guide-footer"><div class="guide-footer-inner"><a href="/en/"><img src="/icon_1024.png" width="28" height="28" alt="">NotiForward</a><a href="/en/">Product homepage</a><a href="/blog/en/">Blog</a></div></footer>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5588045684c74577ad583f5a217ec90b"}'></script>
+</body></html>

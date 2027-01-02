@@ -40,9 +40,9 @@
   <url><loc>https://notiforward.ct106.com/guides/pt-br/</loc></url>
   <url><loc>https://notiforward.ct106.com/guides/pt-br/mac-notifications-to-iphone/</loc></url>
   <url><loc>https://notiforward.ct106.com/guides/pt-br/filter-mac-notifications/</loc></url>
-  <url><loc>https://notiforward.ct106.com/blog/en/</loc></url>
+  <url><loc>https://notiforward.ct106.com/blog/en/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://notiforward.ct106.com/blog/en/selective-mac-notification-forwarding/</loc></url>
-  <url><loc>https://notiforward.ct106.com/blog/zh-hans/</loc></url>
+  <url><loc>https://notiforward.ct106.com/blog/zh-hans/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://notiforward.ct106.com/blog/zh-hans/selective-mac-notification-forwarding/</loc></url>
   <url><loc>https://notiforward.ct106.com/blog/zh-hant/</loc></url>
   <url><loc>https://notiforward.ct106.com/blog/zh-hant/selective-mac-notification-forwarding/</loc></url>
@@ -60,4 +60,6 @@
   <url><loc>https://notiforward.ct106.com/blog/it/selective-mac-notification-forwarding/</loc></url>
   <url><loc>https://notiforward.ct106.com/blog/pt-br/</loc></url>
   <url><loc>https://notiforward.ct106.com/blog/pt-br/selective-mac-notification-forwarding/</loc></url>
+  <url><loc>https://notiforward.ct106.com/blog/en/test-mac-notification-delivery/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://notiforward.ct106.com/blog/zh-hans/test-mac-notification-delivery/</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>
